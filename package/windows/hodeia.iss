@@ -73,7 +73,8 @@ MinVersion=10.0
 OutputDir=..\..\dist
 OutputBaseFilename=Hodeia-{#AppVersion}-x64
 
-; ~2.3 GB payload, mostly already-compressed .gguf models and CUDA DLLs:
+; ~1.5 GB payload, mostly CUDA DLLs and the E5 .gguf model (the summarizer is
+; downloaded by the app and excluded below):
 ; non-solid LZMA2 keeps compile time and memory reasonable.  A single
 ; Setup.exe can hold up to ~4.2 GB of compressed data (Inno Setup >= 6.5.2),
 ; but GitHub release assets are capped at 2 GiB: package-app.ps1 checks it.
@@ -104,7 +105,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 ; The whole deploy folder, minus the CMake/Ninja build artefacts that live in
 ; the same directory.  A leading "\" anchors a pattern to the folder root.
 Source: "{#BuildDir}\*"; DestDir: "{app}"; \
-  Excludes: "\CMakeFiles,\src,\vcpkg_installed,\Hodeia_autogen,\HodeiaEngine_autogen,\Hodeia_app,\.qt,\.rcc,\.lupdate,\.ninja_deps,\.ninja_log,\build.ninja,\CMakeCache.txt,\cmake_install.cmake,\compile_commands.json,\vcpkg-manifest-install.log,\Hodeia.log,\vc_redist.x64.exe,*.lib,*.exp,*.pdb,*.ilk"; \
+  Excludes: "\CMakeFiles,\src,\vcpkg_installed,\Hodeia_autogen,\HodeiaEngine_autogen,\Hodeia_app,\.qt,\.rcc,\.lupdate,\.ninja_deps,\.ninja_log,\build.ninja,\CMakeCache.txt,\cmake_install.cmake,\compile_commands.json,\vcpkg-manifest-install.log,\Hodeia.log,\vc_redist.x64.exe,\Resources\Models\Summarizers,*.lib,*.exp,*.pdb,*.ilk"; \
   Flags: ignoreversion recursesubdirs createallsubdirs
 
 ; MSVC runtime (staged by windeployqt); installed only when missing/older.

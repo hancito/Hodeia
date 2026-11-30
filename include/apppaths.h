@@ -19,6 +19,8 @@ QString projectImgPath(const QString &projectName);
 QString modelsRoot();
 QString embeddersPath();
 QString summarizersPath();
+/// Where a model is downloaded, before it is moved to Summarizers.
+QString modelDownloadsPath();
 /// The model tree shipped with the app (Resources/Models next to the
 /// executable), copied into modelsRoot() by the GUI app at startup.
 QString bundledModelsRoot();

@@ -46,6 +46,10 @@ class ConfigManager : public QObject {
   /// Zotero's data folder chosen by the user or found once; empty = search.
   Q_PROPERTY(QString zoteroDataDir READ zoteroDataDir WRITE setZoteroDataDir
                  NOTIFY zoteroDataDirChanged)
+  /// The user chose "Later" when the default model was offered: not offered
+  /// again at startup.
+  Q_PROPERTY(bool modelPromptDismissed READ modelPromptDismissed WRITE
+                 setModelPromptDismissed NOTIFY modelPromptDismissedChanged)
   /// Show Zotero's title, authors, year and journal instead of the summary's
   /// wherever a paper is named (field by field, when Zotero has a value).
   Q_PROPERTY(bool zoteroPriority READ zoteroPriority WRITE setZoteroPriority
@@ -83,9 +87,13 @@ public:
   bool agentMode() const { return m_agentMode; }
   bool checkUpdatesAtStartup() const { return m_checkUpdatesAtStartup; }
   QString skippedUpdateVersion() const { return m_skippedUpdateVersion; }
+  bool modelPromptDismissed() const { return m_modelPromptDismissed; }
 
   /// Look up a backend entry by name.  Returns an empty object if not found.
   Q_INVOKABLE QVariantMap backendConfig(const QString &name) const;
+
+  /// The active backend runs the local models (also when there is none).
+  Q_INVOKABLE bool activeBackendIsLocal() const;
 
   // Setters (Will trigger auto-saving to disk)
   void setActiveThemeIndex(int index);
@@ -102,6 +110,7 @@ public:
   void setAgentMode(bool agentMode);
   void setCheckUpdatesAtStartup(bool check);
   void setSkippedUpdateVersion(const QString &version);
+  void setModelPromptDismissed(bool dismissed);
   /// The visual modes' names, in the current language, by VisualMode.
   Q_INVOKABLE QStringList visualModeList() const;
   VisualMode visualModeEnum() const;
@@ -148,6 +157,10 @@ public:
   /// Path to the Summarizers subdirectory.
   Q_INVOKABLE QString summarizersPath() const;
 
+  /// If no active model is selected (first run), pick the first available
+  /// local model from Models/Summarizers/ so the app works out of the box.
+  void selectDefaultModel();
+
   // File Operations
   Q_INVOKABLE void loadConfig();
   Q_INVOKABLE void saveConfig();
@@ -166,6 +179,7 @@ signals:
   void agentModeChanged();
   void checkUpdatesAtStartupChanged();
   void skippedUpdateVersionChanged();
+  void modelPromptDismissedChanged();
   void backendListChanged();
 
   void visualModeChanged();
@@ -176,15 +190,12 @@ signals:
 private:
   void refreshProjectList();
   void ensureModelsDirectory();
-  /// Copy the bundled model tree (Embedders/ + Summarizers/) from the app
+  /// Copy the bundled model tree (Embedders/) from the app
   /// bundle into the data dir, copying only files that are missing. Idempotent:
   /// on a fresh install it seeds every bundled model; on a version bump it
   /// fills in any newly-bundled model without overwriting files the user
   /// already has.
   void seedBundledModels();
-  /// If no active model is selected (first run), pick the first available
-  /// local model from Models/Summarizers/ so the app works out of the box.
-  void selectDefaultModel();
   QString getFilePath() const;
   void reportSaveFailure(const QString &error) const;
   // The settings file exists but could not be parsed nor backed up: never
@@ -211,4 +222,5 @@ private:
   bool m_agentMode = false;
   bool m_checkUpdatesAtStartup = true;
   QString m_skippedUpdateVersion;
+  bool m_modelPromptDismissed = false;
 };

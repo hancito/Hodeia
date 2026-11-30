@@ -10,6 +10,7 @@ MenuBar {
     signal requestDeleteProject
     signal requestClearProject
     signal requestDeleteModels
+    signal requestModelDownload
     signal requestOpenAlexApiKey
     signal requestAbout
 
@@ -135,6 +136,10 @@ MenuBar {
         StyledMenuItem {
             text: qsTr("Add Local Model...")
             onTriggered: localModelDialog.open()
+        }
+        StyledMenuItem {
+            text: modelDownloader.downloading ? qsTr("Show the Model Download...") : modelDownloader.resumable ? qsTr("Resume the Model Download...") : qsTr("Download the Default Model...")
+            onTriggered: menuBar.requestModelDownload()
         }
         StyledMenu {
             title: qsTr("Delete Local Models")

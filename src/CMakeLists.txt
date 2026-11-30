@@ -72,6 +72,8 @@ add_library(HodeiaEngine STATIC
     ../include/notifier.h
     ../include/updatechecker.h
     ../include/filedownloader.h
+    ../include/modelcatalog.h
+    ../include/modeldownloader.h
     ../include/updateinstaller.h
     ../include/pdfexport.h
     ../include/summaryformat.h
@@ -135,6 +137,8 @@ add_library(HodeiaEngine STATIC
     notifier.cpp
     updatechecker.cpp
     filedownloader.cpp
+    modelcatalog.cpp
+    modeldownloader.cpp
     updateinstaller.cpp
     pdfexport.cpp
     summaryformat.cpp
@@ -294,7 +298,7 @@ set(_QML_FILES
     StyledMenu.qml StyledMenuItem.qml StyledMenuSeparator.qml MenuCheckRow.qml
     StyledTabBar.qml StyledTabButton.qml StyledProgressBar.qml StyledGroupBox.qml
     StyledToolTip.qml StyledBusyIndicator.qml ThemedWindow.qml MessageBox.qml
-    IngestionDialog.qml)
+    IngestionDialog.qml ModelDownloadDialog.qml)
 foreach(_f ${_QML_FILES})
   set_source_files_properties(${CMAKE_SOURCE_DIR}/ui/${_f}
       PROPERTIES QT_RESOURCE_ALIAS "${_f}")
@@ -344,6 +348,7 @@ qt_add_qml_module(Hodeia
         ${CMAKE_SOURCE_DIR}/ui/ThemedWindow.qml
         ${CMAKE_SOURCE_DIR}/ui/MessageBox.qml
         ${CMAKE_SOURCE_DIR}/ui/IngestionDialog.qml
+        ${CMAKE_SOURCE_DIR}/ui/ModelDownloadDialog.qml
 )
 
 # ---------------------------------------------------------------------------

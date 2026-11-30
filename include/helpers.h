@@ -72,6 +72,15 @@ public:
   /// (not just an mmproj).
   QStringList localModelList() const;
 
+  /// Rescan the local models after one was added on disk; the model list of
+  /// the local backend follows when it is the active one.
+  void reloadLocalModels();
+
+  /// The default model should be offered at startup: no local model at all
+  /// (the folder is scanned again), no other backend in use, and the user
+  /// did not choose "Later".
+  Q_INVOKABLE bool needsLocalModel();
+
   /// Copy a GGUF model file, plus an optional mmproj file, into its own
   /// Summarizers sub-folder on a background thread. Paths may be local paths
   /// or file: URLs. Emits modelCopyProgress() then modelCopyFinished().

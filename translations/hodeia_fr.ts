@@ -1521,6 +1521,121 @@ Vérifiez que le fichier existe et n&apos;est pas utilisé par un autre programm
             <numerusform>Recherche améliorée : %n passages réindexés</numerusform>
         </translation>
     </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>%1 is installed and can be selected in the toolbar.</source>
+        <translation>%1 est installé et peut être sélectionné dans la barre d’outils.</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>%1% — you can keep working.</source>
+        <translation>%1 % — vous pouvez continuer à travailler.</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>Download</source>
+        <translation>Télécharger</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>Later</source>
+        <translation>Plus tard</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>Cannot Check for Updates</source>
+        <translation>Impossible de vérifier les mises à jour</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>Cannot Update HodeIA</source>
+        <translation>Impossible de mettre à jour HodeIA</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>Download and Install</source>
+        <translation>Télécharger et installer</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>Download it from the release page, then install it over this version. Your projects and settings are kept.</source>
+        <translation>Téléchargez-la depuis la page de la version, puis installez-la par-dessus celle-ci. Vos projets et vos réglages sont conservés.</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>Downloading HodeIA %1</source>
+        <translation>Téléchargement de HodeIA %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>HodeIA %1 is available (you have %2).</source>
+        <translation>HodeIA %1 est disponible (vous avez la version %2).</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>HodeIA %1 is the latest version.</source>
+        <translation>HodeIA %1 est la dernière version.</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>HodeIA will close, install version %1 and start again. Running imports, summaries and queries will be stopped.</source>
+        <translation>HodeIA va se fermer, installer la version %1 et redémarrer. Les imports, résumés et requêtes en cours seront arrêtés.</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>HodeIA will download the update, then ask before closing to install it. Your projects and settings are kept.</source>
+        <translation>HodeIA va télécharger la mise à jour, puis demander confirmation avant de se fermer pour l’installer. Vos projets et vos réglages sont conservés.</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>Install and Restart</source>
+        <translation>Installer et redémarrer</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>Model Already Installed</source>
+        <translation>Modèle déjà installé</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>Model Download Failed</source>
+        <translation>Échec du téléchargement du modèle</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>Model installed: %1</source>
+        <translation>Modèle installé : %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>No Update Available</source>
+        <translation>Aucune mise à jour disponible</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>Skip This Version</source>
+        <translation>Ignorer cette version</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>Update Available</source>
+        <translation>Mise à jour disponible</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>Update Ready</source>
+        <translation>Mise à jour prête</translation>
+    </message>
+    <message>
+        <location filename="../ui/Main.qml"/>
+        <source>What was downloaded is kept: resume it from the Models menu.</source>
+        <translation>Ce qui a été téléchargé est conservé : reprenez depuis le menu Modèles.</translation>
+    </message>
 </context>
 <context>
     <name>MyMenuBar</name>
@@ -1629,6 +1744,36 @@ Vérifiez que le fichier existe et n&apos;est pas utilisé par un autre programm
         <location filename="../ui/MyMenuBar.qml" line="120"/>
         <source>Backend</source>
         <translation>Backend</translation>
+    </message>
+    <message>
+        <location filename="../ui/MyMenuBar.qml"/>
+        <source>Check for Updates at Startup</source>
+        <translation>Vérifier les mises à jour au démarrage</translation>
+    </message>
+    <message>
+        <location filename="../ui/MyMenuBar.qml"/>
+        <source>Check for Updates...</source>
+        <translation>Vérifier les mises à jour...</translation>
+    </message>
+    <message>
+        <location filename="../ui/MyMenuBar.qml"/>
+        <source>Checking for Updates...</source>
+        <translation>Vérification des mises à jour...</translation>
+    </message>
+    <message>
+        <location filename="../ui/MyMenuBar.qml"/>
+        <source>Download the Default Model...</source>
+        <translation>Télécharger le modèle par défaut...</translation>
+    </message>
+    <message>
+        <location filename="../ui/MyMenuBar.qml"/>
+        <source>Resume the Model Download...</source>
+        <translation>Reprendre le téléchargement du modèle...</translation>
+    </message>
+    <message>
+        <location filename="../ui/MyMenuBar.qml"/>
+        <source>Show the Model Download...</source>
+        <translation>Afficher le téléchargement du modèle...</translation>
     </message>
 </context>
 <context>
@@ -2807,6 +2952,211 @@ Nouvel essai au prochain démarrage.</translation>
         <location filename="../ui/ZoteroWindow.qml" line="322"/>
         <source>Import (%1)</source>
         <translation>Importer (%1)</translation>
+    </message>
+</context>
+<context>
+    <name>FileDownloader</name>
+    <message>
+        <location filename="../src/filedownloader.cpp"/>
+        <source>Cannot create the folder %1.</source>
+        <translation>Impossible de créer le dossier %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/filedownloader.cpp"/>
+        <source>Cannot read the partial download: %1</source>
+        <translation>Impossible de lire le téléchargement partiel : %1</translation>
+    </message>
+    <message>
+        <location filename="../src/filedownloader.cpp"/>
+        <source>Cannot replace the file %1.</source>
+        <translation>Impossible de remplacer le fichier %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/filedownloader.cpp"/>
+        <source>Cannot write the download: %1</source>
+        <translation>Impossible d’écrire le téléchargement : %1</translation>
+    </message>
+    <message>
+        <location filename="../src/filedownloader.cpp"/>
+        <source>Cannot write the file %1.</source>
+        <translation>Impossible d’écrire le fichier %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/filedownloader.cpp"/>
+        <source>Not enough disk space for the download.</source>
+        <translation>Espace disque insuffisant pour le téléchargement.</translation>
+    </message>
+    <message>
+        <location filename="../src/filedownloader.cpp"/>
+        <source>The download failed: %1</source>
+        <translation>Le téléchargement a échoué : %1</translation>
+    </message>
+    <message>
+        <location filename="../src/filedownloader.cpp"/>
+        <source>The downloaded file is not the expected one.</source>
+        <translation>Le fichier téléchargé n’est pas celui attendu.</translation>
+    </message>
+    <message>
+        <location filename="../src/filedownloader.cpp"/>
+        <source>The file to download is not valid.</source>
+        <translation>Le fichier à télécharger n’est pas valide.</translation>
+    </message>
+</context>
+<context>
+    <name>ModelDownloader</name>
+    <message>
+        <location filename="../src/modeldownloader.cpp"/>
+        <source>Cannot create the folder %1.</source>
+        <translation>Impossible de créer le dossier %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/modeldownloader.cpp"/>
+        <source>Cannot write in the folder %1.</source>
+        <translation>Impossible d’écrire dans le dossier %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/modeldownloader.cpp"/>
+        <source>Cannot write the file %1.</source>
+        <translation>Impossible d’écrire le fichier %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/modeldownloader.cpp"/>
+        <source>Not enough disk space to download the model.</source>
+        <translation>Espace disque insuffisant pour télécharger le modèle.</translation>
+    </message>
+    <message>
+        <location filename="../src/modeldownloader.cpp"/>
+        <source>The model is already being downloaded by another HodeIA window.</source>
+        <translation>Le modèle est déjà en cours de téléchargement dans une autre fenêtre HodeIA.</translation>
+    </message>
+</context>
+<context>
+    <name>ModelDownloadDialog</name>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml"/>
+        <source>%1 MB</source>
+        <translation>%1 Mo</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml"/>
+        <source>%1% of %2 — you can keep working.</source>
+        <translation>%1 % de %2 — vous pouvez continuer à travailler.</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml"/>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml"/>
+        <source>Pause</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml"/>
+        <source>Later</source>
+        <translation>Plus tard</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml"/>
+        <source>Download</source>
+        <translation>Télécharger</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml"/>
+        <source>Resume</source>
+        <translation>Reprendre</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml"/>
+        <source>Configure a Backend...</source>
+        <translation>Configurer un backend...</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml"/>
+        <source>Download the Default Model</source>
+        <translation>Télécharger le modèle par défaut</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml"/>
+        <source>Downloading the Model</source>
+        <translation>Téléchargement du modèle</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml"/>
+        <source>Resume the Model Download</source>
+        <translation>Reprendre le téléchargement du modèle</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml"/>
+        <source>No local model is installed.</source>
+        <translation>Aucun modèle local n’est installé.</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml"/>
+        <source>HodeIA can download %1, a small model that summarizes and answers questions on your computer, page images included (%2).</source>
+        <translation>HodeIA peut télécharger %1, un petit modèle qui résume les articles et répond aux questions sur votre ordinateur, images des pages comprises (%2).</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml"/>
+        <source>The download of %1 was interrupted. HodeIA can resume it where it stopped.</source>
+        <translation>Le téléchargement de %1 a été interrompu. HodeIA peut le reprendre là où il s’est arrêté.</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml"/>
+        <source>You can also use another backend, or add your own GGUF model from the Models menu.</source>
+        <translation>Vous pouvez aussi utiliser un autre backend, ou ajouter votre propre modèle GGUF depuis le menu Modèles.</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateChecker</name>
+    <message>
+        <location filename="../src/updatechecker.cpp"/>
+        <source>Could not reach GitHub: %1</source>
+        <translation>Impossible de joindre GitHub : %1</translation>
+    </message>
+    <message>
+        <location filename="../src/updatechecker.cpp"/>
+        <source>GitHub refused the request (too many requests). Try again later.</source>
+        <translation>GitHub a refusé la demande (trop de requêtes). Réessayez plus tard.</translation>
+    </message>
+    <message>
+        <location filename="../src/updatechecker.cpp"/>
+        <source>GitHub sent an unexpected answer.</source>
+        <translation>GitHub a envoyé une réponse inattendue.</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateInstaller</name>
+    <message>
+        <location filename="../src/updateinstaller.cpp"/>
+        <source>Cannot create the folder %1.</source>
+        <translation>Impossible de créer le dossier %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/updateinstaller.cpp"/>
+        <source>Cannot start the installer: %1</source>
+        <translation>Impossible de lancer l’installateur : %1</translation>
+    </message>
+    <message>
+        <location filename="../src/updateinstaller.cpp"/>
+        <source>Cannot write the update: %1</source>
+        <translation>Impossible d’écrire la mise à jour : %1</translation>
+    </message>
+    <message>
+        <location filename="../src/updateinstaller.cpp"/>
+        <source>Not enough disk space to download the update.</source>
+        <translation>Espace disque insuffisant pour télécharger la mise à jour.</translation>
+    </message>
+    <message>
+        <location filename="../src/updateinstaller.cpp"/>
+        <source>The download failed: %1</source>
+        <translation>Le téléchargement a échoué : %1</translation>
+    </message>
+    <message>
+        <location filename="../src/updateinstaller.cpp"/>
+        <source>The downloaded update is not the published file.</source>
+        <translation>La mise à jour téléchargée n’est pas le fichier publié.</translation>
     </message>
 </context>
 </TS>

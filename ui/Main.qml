@@ -30,6 +30,9 @@ ThemedWindow {
         if (configManager.checkUpdatesAtStartup)
             updateChecker.check(true);
 
+        // No local model: offer to download the default one.
+        Qt.callLater(modelDownload.offerIfNeeded);
+
         // Load the QML file as a component
         windowComponent = Qt.createComponent("RagWindow.qml");
 
@@ -80,6 +83,12 @@ ThemedWindow {
         onRequestDeleteProject: deleteConfirmDialog.open()
         onRequestClearProject: clearProjectDialog.open()
         onRequestDeleteModels: deleteModelDialog.open()
+        onRequestModelDownload: {
+            if (!modelDownloader.downloading && modelDownloader.isInstalled())
+                messageBox.showInfo(qsTr("Model Already Installed"), qsTr("%1 is installed and can be selected in the toolbar.").arg(modelDownloader.name));
+            else
+                modelDownload.request();
+        }
         onRequestOpenAlexApiKey: openAlexKeyDialog.open()
         onRequestAbout: aboutDialog.open()
     }
@@ -653,6 +662,25 @@ ThemedWindow {
         }
         function onCheckFailed(error) {
             messageBox.showError(qsTr("Cannot Check for Updates"), error);
+        }
+    }
+
+    // The default model, offered at startup when there is no local model.
+    ModelDownloadDialog {
+        id: modelDownload
+        bottomOffset: installDialog.visible ? installDialog.height + 16 : 0
+        onConfigureBackend: backendDialog.open()
+    }
+
+    Connections {
+        target: modelDownloader
+        function onInstalled(name) {
+            footerLabel.text = qsTr("Model installed: %1").arg(name);
+            messageBox.showInfo(qsTr("Model Added"), qsTr("%1 is installed and can be selected in the toolbar.").arg(name));
+        }
+        function onFailed(error) {
+            const hint = modelDownloader.resumable ? "\n\n" + qsTr("What was downloaded is kept: resume it from the Models menu.") : "";
+            messageBox.showError(qsTr("Model Download Failed"), error + hint);
         }
     }
 

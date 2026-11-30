@@ -96,7 +96,8 @@ install(PROGRAMS ${_SQLITEVEC_LIB} DESTINATION ${HODEIA_INSTALL_DIR} RENAME vec0
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/Fonts           DESTINATION ${HODEIA_INSTALL_DIR})
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/ui/themes       DESTINATION ${HODEIA_INSTALL_DIR}/ui)
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/Resources/tessdata DESTINATION ${HODEIA_INSTALL_DIR})
-install(DIRECTORY ${CMAKE_SOURCE_DIR}/Resources/Models   DESTINATION ${HODEIA_INSTALL_DIR}/Resources)
+# E5 only: the summarizer is downloaded by the app (ModelDownloader).
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/Resources/Models/Embedders DESTINATION ${HODEIA_INSTALL_DIR}/Resources/Models)
 # Translations (.qm), deployed to <exe>/i18n by Hodeia_deploy_translations.
 install(DIRECTORY $<TARGET_FILE_DIR:Hodeia>/i18n DESTINATION ${HODEIA_INSTALL_DIR})
 

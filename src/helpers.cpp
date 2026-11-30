@@ -191,6 +191,22 @@ void Helpers::refreshLocalModelList() {
   }
 }
 
+void Helpers::reloadLocalModels() {
+  refreshLocalModelList();
+  // Not for a remote backend or an agent: it would be queried (or started)
+  // for a list that did not change.
+  if (m_config && m_config->activeBackendIsLocal())
+    loadActiveBackendModels();
+}
+
+bool Helpers::needsLocalModel() {
+  if (!m_config)
+    return false;
+  refreshLocalModelList();
+  return m_localModelList.isEmpty() && m_config->activeBackendIsLocal() &&
+         !m_config->modelPromptDismissed();
+}
+
 QStringList Helpers::localModelList() const { return m_localModelList; }
 
 QString Helpers::deleteLocalModels(const QStringList &folderNames) {

@@ -102,6 +102,7 @@ void ConfigManager::loadConfig() {
     m_agentMode = obj.value("agentMode").toBool(false);
     m_checkUpdatesAtStartup = obj.value("checkUpdatesAtStartup").toBool(true);
     m_skippedUpdateVersion = obj.value("skippedUpdateVersion").toString();
+    m_modelPromptDismissed = obj.value("modelPromptDismissed").toBool(false);
     // Support string "visualMode", old int "visualMode", and legacy
     // "useVisualContext" bool.
     if (obj.contains("visualMode")) {
@@ -163,6 +164,7 @@ void ConfigManager::saveConfig() {
   obj["agentMode"] = m_agentMode;
   obj["checkUpdatesAtStartup"] = m_checkUpdatesAtStartup;
   obj["skippedUpdateVersion"] = m_skippedUpdateVersion;
+  obj["modelPromptDismissed"] = m_modelPromptDismissed;
 
   // Save backend list as JSON array of objects, every key kept: besides
   // name, url and api_key, "api" ("openai", "anthropic", "agent"), and for
@@ -269,6 +271,14 @@ void ConfigManager::setSkippedUpdateVersion(const QString &version) {
   }
 }
 
+void ConfigManager::setModelPromptDismissed(bool dismissed) {
+  if (m_modelPromptDismissed != dismissed) {
+    m_modelPromptDismissed = dismissed;
+    emit modelPromptDismissedChanged();
+    saveConfig();
+  }
+}
+
 void ConfigManager::setOpenAlexApiKey(const QString &key) {
   if (m_openAlexApiKey != key) {
     m_openAlexApiKey = key;
@@ -361,6 +371,12 @@ QVariantMap ConfigManager::backendConfig(const QString &name) const {
     }
   }
   return QVariantMap();
+}
+
+bool ConfigManager::activeBackendIsLocal() const {
+  const QVariantMap backend = backendConfig(m_activeBackend);
+  return backend.value("url").toString().isEmpty() &&
+         backend.value("api").toString() != QLatin1String("agent");
 }
 
 void ConfigManager::setBackend(const QString &name, const QString &url,
@@ -625,12 +641,13 @@ void ConfigManager::ensureModelsDirectory() {
 }
 
 void ConfigManager::seedBundledModels() {
-  // The bundled model tree (Embedders/ + Summarizers/) ships in
+  // The bundled model tree (Embedders/; the summarizer is downloaded, see
+  // ModelDownloader) ships in
   // Resources/Models/ next to the executable in a normal install.  At startup
   // we copy every file that is missing from the data dir into place.  This is
   // idempotent: a fresh install seeds the whole tree, while a version bump only
   // fills in newly-bundled models and never overwrites files the user already
-  // has (e.g. a model they deleted is not re-seeded, a renamed file is added).
+  // has.  A bundled file the user deleted or renamed is copied again.
   const QString srcRoot = AppPaths::bundledModelsRoot();
   if (!QDir(srcRoot).exists()) {
     qWarning() << "[Config] No bundled model tree found at" << srcRoot;

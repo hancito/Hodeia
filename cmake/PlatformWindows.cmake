@@ -179,14 +179,18 @@ function(hodeia_windows_deploy TARGET)
           ${CMAKE_SOURCE_DIR}/Resources/tessdata $<TARGET_FILE_DIR:${TARGET}>/tessdata
       COMMENT "Copying tessdata")
 
-  # --- Bundled model tree (Embedders/ + Summarizers/) ---
+  # --- Bundled model tree (Embedders/) ---
   # seedBundledModels() copies this from <exe>/Resources/Models/ into the user's
   # AppData Models dir on first run (copy-if-missing).  copy_directory keeps
   # rebuilds cheap; the .gguf payloads are large but unchanged.
+  # The summarizer (Qwen) is downloaded by the app (ModelDownloader): remove
+  # the copy an older build left here, it would be seeded and packaged.
   add_custom_command(TARGET ${TARGET} POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E rm -rf
+          $<TARGET_FILE_DIR:${TARGET}>/Resources/Models/Summarizers
       COMMAND ${CMAKE_COMMAND} -E copy_directory
-          ${CMAKE_SOURCE_DIR}/Resources/Models
-          $<TARGET_FILE_DIR:${TARGET}>/Resources/Models
+          ${CMAKE_SOURCE_DIR}/Resources/Models/Embedders
+          $<TARGET_FILE_DIR:${TARGET}>/Resources/Models/Embedders
       COMMENT "Copying bundled model tree")
 
   # Translations (.qm) are deployed by the Hodeia_deploy_translations target

@@ -1,3 +1,4 @@
+#include "apppaths.h"
 #include "configmanager.h"
 #include "database.h"
 #include "sqlitevec.h"
@@ -7,6 +8,8 @@
 #include "mcplibrary.h"
 #include "mcpserver.h"
 #include "mcpstdio.h"
+#include "modelcatalog.h"
+#include "modeldownloader.h"
 #include "mtmd-helper.h"
 #include "notifier.h"
 #include "updatechecker.h"
@@ -487,6 +490,18 @@ int main(int argc, char *argv[]) {
                      updateInstaller.setRelease(updateChecker.latest());
                    });
 
+  // The default model, downloaded on request.
+  ModelDownloader modelDownloader(ModelCatalog::defaultModel(),
+                                  AppPaths::modelDownloadsPath(),
+                                  AppPaths::summarizersPath());
+  QObject::connect(&modelDownloader, &ModelDownloader::installed, &helpers,
+                   [&configManager, &helpers]() {
+                     // A remote backend keeps its own model selection.
+                     if (configManager.activeBackendIsLocal())
+                       configManager.selectDefaultModel();
+                     helpers.reloadLocalModels();
+                   });
+
   QQmlApplicationEngine engine;
   engine.setUiLanguage(configManager.language());
   engine.rootContext()->setContextProperty("themeManager", &themeManager);
@@ -506,6 +521,7 @@ int main(int argc, char *argv[]) {
   engine.rootContext()->setContextProperty("agentChat", &agentChat);
   engine.rootContext()->setContextProperty("updateChecker", &updateChecker);
   engine.rootContext()->setContextProperty("updateInstaller", &updateInstaller);
+  engine.rootContext()->setContextProperty("modelDownloader", &modelDownloader);
   QObject::connect(
       &engine, &QQmlApplicationEngine::objectCreationFailed, &app,
       []() { QCoreApplication::exit(-1); }, Qt::QueuedConnection);

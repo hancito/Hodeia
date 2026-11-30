@@ -28,6 +28,8 @@ QString embeddersPath() { return modelsRoot() + "/Embedders"; }
 
 QString summarizersPath() { return modelsRoot() + "/Summarizers"; }
 
+QString modelDownloadsPath() { return modelsRoot() + "/Downloads"; }
+
 QString bundledModelsRoot() {
   return QCoreApplication::applicationDirPath() + "/Resources/Models";
 }
