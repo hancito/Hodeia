@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
+import QtQuick.Dialogs
 import QtQuick.Layouts
 
 // Mode agentique: the thread of the open conversation and the message box.
@@ -27,19 +28,43 @@ Rectangle {
         input.text = "";
     }
 
+    function exportPdf() {
+        const c = agentChat.conversations.find(c => c.id === agentChat.currentId);
+        if (!c)
+            return;
+        pdfSaveDialog.docTitle = c.title || qsTr("Conversation");
+        pdfSaveDialog.docSubtitle = [c.backend, c.model, c.updatedAt.toLocaleString(Qt.locale(), Locale.ShortFormat)].filter(s => s).join(" · ");
+        pdfSaveDialog.docMessages = agentChat.messages;
+        pdfSaveDialog.open();
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: Style.paneMargin
         spacing: Style.spacing
 
         // ── The agent: the conversation's, or the active one for a new one ──
-        Label {
+        RowLayout {
             Layout.fillWidth: true
-            elide: Text.ElideRight
-            color: Colors.overlay1
-            text: conversationPane.newConversation
-                  ? qsTr("New conversation with %1").arg(configManager.activeBackend + (configManager.activeModel ? " · " + configManager.activeModel : ""))
-                  : qsTr("Conversation with %1").arg(agentChat.backend + (agentChat.model ? " · " + agentChat.model : ""))
+            spacing: 8
+            Label {
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+                color: Colors.overlay1
+                text: conversationPane.newConversation
+                      ? qsTr("New conversation with %1").arg(configManager.activeBackend + (configManager.activeModel ? " · " + configManager.activeModel : ""))
+                      : qsTr("Conversation with %1").arg(agentChat.backend + (agentChat.model ? " · " + agentChat.model : ""))
+            }
+            StyledButton {
+                text: qsTr("PDF")
+                toolTip: qsTr("Export the conversation as PDF")
+                icon.width: 24
+                icon.height: 24
+                icon.source: "qrc:/Resources/file-pdf-solid-full.svg"
+                // Not while the agent is answering: the answer is not stored yet.
+                enabled: !agentChat.busy && agentChat.messages.some(m => m.role === "assistant")
+                onClicked: conversationPane.exportPdf()
+            }
         }
 
         // ── The thread ──
@@ -192,5 +217,28 @@ Rectangle {
                 onClicked: agentChat.busy ? agentChat.stop() : conversationPane.sendMessage()
             }
         }
+    }
+
+    FileDialog {
+        id: pdfSaveDialog
+        // Taken when the dialog opens: what is shown may change behind it.
+        property string docTitle: ""
+        property string docSubtitle: ""
+        property var docMessages: []
+        title: qsTr("Save Conversation as PDF")
+        fileMode: FileDialog.SaveFile
+        nameFilters: ["PDF Files (*.pdf)"]
+        defaultSuffix: "pdf"
+        onAccepted: {
+            const result = helpers.exportConversationPdf(docTitle, docSubtitle, docMessages, selectedFile.toString());
+            if (result)
+                messageBox.showInfo(qsTr("PDF Saved"), qsTr("The conversation was saved to:\n%1").arg(result));
+            else
+                messageBox.showError(qsTr("PDF Export Failed"), qsTr("The conversation could not be saved. See the log for details."));
+        }
+    }
+
+    MessageBox {
+        id: messageBox
     }
 }

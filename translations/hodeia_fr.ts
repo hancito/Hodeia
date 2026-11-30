@@ -731,6 +731,48 @@ L&apos;indexation ou les résumés risquent de ne pas fonctionner tant qu&apos;i
         <source>Send</source>
         <translation>Envoyer</translation>
     </message>
+    <message>
+        <location filename="../ui/ConversationPane.qml"/>
+        <source>PDF</source>
+        <translation>PDF</translation>
+    </message>
+    <message>
+        <location filename="../ui/ConversationPane.qml"/>
+        <source>PDF Saved</source>
+        <translation>PDF enregistré</translation>
+    </message>
+    <message>
+        <location filename="../ui/ConversationPane.qml"/>
+        <source>PDF Export Failed</source>
+        <translation>Échec de l&apos;export PDF</translation>
+    </message>
+    <message>
+        <location filename="../ui/ConversationPane.qml"/>
+        <source>Conversation</source>
+        <translation>Conversation</translation>
+    </message>
+    <message>
+        <location filename="../ui/ConversationPane.qml"/>
+        <source>Export the conversation as PDF</source>
+        <translation>Exporter la conversation en PDF</translation>
+    </message>
+    <message>
+        <location filename="../ui/ConversationPane.qml"/>
+        <source>Save Conversation as PDF</source>
+        <translation>Enregistrer la conversation en PDF</translation>
+    </message>
+    <message>
+        <location filename="../ui/ConversationPane.qml"/>
+        <source>The conversation was saved to:
+%1</source>
+        <translation>La conversation a été enregistrée dans :
+%1</translation>
+    </message>
+    <message>
+        <location filename="../ui/ConversationPane.qml"/>
+        <source>The conversation could not be saved. See the log for details.</source>
+        <translation>La conversation n&apos;a pas pu être enregistrée. Consultez le journal pour plus de détails.</translation>
+    </message>
 </context>
 <context>
     <name>DatabaseManager</name>
@@ -1900,6 +1942,43 @@ Réinstaller HodeIA devrait corriger le problème.</translation>
         <location filename="../ui/QueryPane.qml" line="228"/>
         <source>%1 · truncated</source>
         <translation>%1 · tronqué</translation>
+    </message>
+    <message>
+        <location filename="../ui/QueryPane.qml"/>
+        <source>PDF</source>
+        <translation>PDF</translation>
+    </message>
+    <message>
+        <location filename="../ui/QueryPane.qml"/>
+        <source>PDF Saved</source>
+        <translation>PDF enregistré</translation>
+    </message>
+    <message>
+        <location filename="../ui/QueryPane.qml"/>
+        <source>PDF Export Failed</source>
+        <translation>Échec de l&apos;export PDF</translation>
+    </message>
+    <message>
+        <location filename="../ui/QueryPane.qml"/>
+        <source>Export the query and its answer as PDF</source>
+        <translation>Exporter la requête et sa réponse en PDF</translation>
+    </message>
+    <message>
+        <location filename="../ui/QueryPane.qml"/>
+        <source>Save Query as PDF</source>
+        <translation>Enregistrer la requête en PDF</translation>
+    </message>
+    <message>
+        <location filename="../ui/QueryPane.qml"/>
+        <source>The query was saved to:
+%1</source>
+        <translation>La requête a été enregistrée dans :
+%1</translation>
+    </message>
+    <message>
+        <location filename="../ui/QueryPane.qml"/>
+        <source>The query could not be saved. See the log for details.</source>
+        <translation>La requête n&apos;a pas pu être enregistrée. Consultez le journal pour plus de détails.</translation>
     </message>
 </context>
 <context>

@@ -2,6 +2,7 @@
 #include "agentbackend.h"
 #include "anthropicapi.h"
 #include "configmanager.h"
+#include "conversationformat.h"
 #include "database.h"
 #include "metadataresolver.h"
 #include "notifier.h"
@@ -121,6 +122,25 @@ QString Helpers::exportPdf(const QStringList &jsonList, const QString &destPath,
   if (papers.isEmpty())
     return QString();
   return PdfExport::writeHtml(SummaryFormat::reportToHtml(papers), destPath);
+}
+
+QString Helpers::exportConversationPdf(const QString &title,
+                                       const QString &subtitle,
+                                       const QVariantList &messages,
+                                       const QString &destPath) const {
+  QList<ConversationFormat::Turn> turns;
+  for (const QVariant &v : messages) {
+    const QVariantMap m = v.toMap();
+    const QString role = m.value("role").toString();
+    const QString text = m.value("text").toString();
+    if (role == QLatin1String("error") || text.trimmed().isEmpty())
+      continue;
+    turns.append({role == QLatin1String("user"), text});
+  }
+  if (turns.isEmpty())
+    return QString();
+  return PdfExport::writeHtml(
+      ConversationFormat::toHtml(title, subtitle, turns), destPath);
 }
 
 QStringList Helpers::getImagesForHash(const QString &paperHash,

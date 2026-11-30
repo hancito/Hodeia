@@ -74,6 +74,7 @@ add_library(HodeiaEngine STATIC
     ../include/updateinstaller.h
     ../include/pdfexport.h
     ../include/summaryformat.h
+    ../include/conversationformat.h
     ../include/textformat.h
 
     # --- sources ---
@@ -135,6 +136,7 @@ add_library(HodeiaEngine STATIC
     updateinstaller.cpp
     pdfexport.cpp
     summaryformat.cpp
+    conversationformat.cpp
     textformat.cpp
 
     # --- third-party C source (SQLite amalgamation, kept as C, not C++) ---

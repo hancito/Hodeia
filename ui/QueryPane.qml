@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
+import QtQuick.Dialogs
 import QtQuick.Layouts
 
 Rectangle {
@@ -8,6 +9,9 @@ Rectangle {
     property int activeQueryId: 0
     property string lastResponse: ""
     property bool querying: false
+    // The question lastResponse answers, and whether it is an error.
+    property string lastQuestion: ""
+    property bool lastFailed: false
 
     // Bumped on every model change: the lookups below loop over rowCount(),
     // which QML can't track, so they depend on this to re-evaluate (e.g.
@@ -91,6 +95,30 @@ Rectangle {
         return queryController.contextInfo(contextSpinner.value);
     }
 
+    // The answer shown (see textEditor), when there is one to export.
+    readonly property bool canExport: activeQueryResponse !== "" || (lastResponse !== "" && !lastFailed)
+
+    function exportPdf() {
+        let question = lastQuestion;
+        let answer = lastResponse;
+        let subtitle = "";
+        if (activeQueryResponse !== "") {
+            question = activeQueryText;
+            answer = activeQueryResponse;
+            const proxy = databaseManager.queryProxyModel;
+            for (let i = 0; i < proxy.rowCount(); i++) {
+                if (proxy.get(i, "id") === activeQueryId) {
+                    subtitle = [proxy.get(i, "model"), proxy.get(i, "formattedDate")].filter(s => s).join(" · ");
+                    break;
+                }
+            }
+        }
+        pdfSaveDialog.docTitle = question;
+        pdfSaveDialog.docSubtitle = subtitle;
+        pdfSaveDialog.docMessages = [{ role: "user", text: question }, { role: "assistant", text: answer }];
+        pdfSaveDialog.open();
+    }
+
     // 16384 → "16k", 20000 → "19.5k"
     function formatTokens(v) {
         if (v < 1024)
@@ -108,9 +136,11 @@ Rectangle {
         target: queryController
         function onQueryStarted() {
             queryPane.querying = true;
+            queryPane.lastQuestion = queryLlm.text;
         }
         function onQueryFinished(response, success, error) {
             queryPane.querying = false;
+            queryPane.lastFailed = !success;
             if (success) {
                 queryPane.lastResponse = response;
             } else {
@@ -233,7 +263,40 @@ Rectangle {
                 Item {
                     Layout.fillWidth: true
                 }
+
+                StyledButton {
+                    text: qsTr("PDF")
+                    toolTip: qsTr("Export the query and its answer as PDF")
+                    icon.width: 24
+                    icon.height: 24
+                    icon.source: "qrc:/Resources/file-pdf-solid-full.svg"
+                    enabled: queryPane.canExport && !queryPane.querying
+                    onClicked: queryPane.exportPdf()
+                }
             }
         }
+    }
+
+    FileDialog {
+        id: pdfSaveDialog
+        // Taken when the dialog opens: what is shown may change behind it.
+        property string docTitle: ""
+        property string docSubtitle: ""
+        property var docMessages: []
+        title: qsTr("Save Query as PDF")
+        fileMode: FileDialog.SaveFile
+        nameFilters: ["PDF Files (*.pdf)"]
+        defaultSuffix: "pdf"
+        onAccepted: {
+            const result = helpers.exportConversationPdf(docTitle, docSubtitle, docMessages, selectedFile.toString());
+            if (result)
+                messageBox.showInfo(qsTr("PDF Saved"), qsTr("The query was saved to:\n%1").arg(result));
+            else
+                messageBox.showError(qsTr("PDF Export Failed"), qsTr("The query could not be saved. See the log for details."));
+        }
+    }
+
+    MessageBox {
+        id: messageBox
     }
 }

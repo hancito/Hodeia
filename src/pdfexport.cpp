@@ -43,7 +43,19 @@ static const char kPdfCss[] =
     "h5 { font-size: 9pt; font-weight: normal; margin: 0 0 0.5em 0; }"
     "code { font-size: 10pt; }"
     "hr { border: none; border-top: 0.5pt solid #999; margin: 1.2em 0; }"
-    ".center { text-align: center; }";
+    ".center { text-align: center; }"
+    // Queries and conversations (see ConversationFormat).
+    // No background: MuPDF repeats a strip of it at the top of later pages.
+    ".question { font-weight: bold; margin: 1.2em 0 0.8em 0; }"
+    ".answer h1 { font-size: 15pt; margin: 0.8em 0 0.3em 0; }"
+    ".answer h2 { font-size: 14pt; margin: 0.8em 0 0.3em 0; }"
+    ".answer h4, .answer h5, .answer h6 { font-size: 11pt; "
+    "  font-weight: bold; margin: 0.6em 0 0.25em 0; }"
+    ".answer ol { margin: 0 0 0.6em 0; padding-left: 1.8em; }"
+    ".answer pre { font-size: 9pt; margin: 0; }"
+    ".answer table { margin: 0 0 0.6em 0; border-collapse: collapse; }"
+    ".answer td, .answer th { border: 0.5pt solid #999; padding: 3pt; }"
+    ".answer td p, .answer th p { margin: 0; text-align: left; }";
 
 // Attribution printed centered at the bottom of every page.
 static const char kPdfFooterNote[] = "Made with HodeIA";

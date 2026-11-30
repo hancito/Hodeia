@@ -3,6 +3,7 @@
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <QVariantList>
 
 class ConfigManager;
 class DatabaseManager;
@@ -46,6 +47,14 @@ public:
                                 const QString &destPath,
                                 const QStringList &paperHashes = QStringList(),
                                 bool zoteroPriority = false) const;
+
+  /// Export a query and its answer, or a conversation, as a PDF.
+  /// `messages`: [{role, text}] as in AgentChatController::messages; errors
+  /// are left out.  Returns the saved path, or an empty string on failure.
+  Q_INVOKABLE QString exportConversationPdf(const QString &title,
+                                            const QString &subtitle,
+                                            const QVariantList &messages,
+                                            const QString &destPath) const;
 
   /// Return the list of absolute PNG paths for a given paper hash,
   /// sorted by page number.
