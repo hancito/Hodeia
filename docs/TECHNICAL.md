@@ -121,6 +121,7 @@ Hodeia/
 │   ├── ingestionengine.h  enginemanager.h  sqlitedb.h  sqlitevec.h
 │   ├── localbackend.h  vramfit.h  localprompt.h  inferenceengine.h  remotebackend.h  summarizer.h
 │   ├── summarythreadmanager.h  queryworker.h  querycontroller.h
+│   ├── filedownloader.h  modelcatalog.h  modeldownloader.h
 │   └── openalex.h  helpers.h  textformat.h
 │
 ├── src/                            # C++ source files + target definitions
@@ -149,6 +150,9 @@ Hodeia/
 │   ├── openalex.cpp                # OpenAlexClient: references / citing works
 │   ├── thememanager.cpp            # JSON-based theme loading
 │   ├── helpers.cpp                 # QML helpers: summary display / PDF export, local models, remote backend models
+│   ├── filedownloader.cpp          # One verified file download (size + SHA-256, .part, resume)
+│   ├── modelcatalog.cpp            # The downloadable model: URLs, sizes, SHA-256
+│   ├── modeldownloader.cpp         # Download + installation of the default model (QML `modelDownloader`)
 │   ├── summaryformat.cpp           # PaperSummary: LLM JSON parsing (with repairs) and HTML rendering
 │   ├── pdfexport.cpp               # HTML → PDF rendering with MuPDF (fz_story, footer, ToUnicode fix)
 │   ├── textformat.cpp              # LLM output cleanup: LaTeX → Unicode, Markdown escaping
@@ -181,6 +185,7 @@ Hodeia/
 │   ├── MyMenuBar.qml               # File menu (projects), Settings (themes, backends, models)
 │   ├── MyToolBar.qml               # Toolbar: import, model selector, query button
 │   ├── BackendWindow.qml           # Dialog: add / edit / remove backends (OpenAI, Anthropic, Agent)
+│   ├── ModelDownloadDialog.qml     # Default model: offer at startup, download progress
 │   ├── ConversationListPane.qml    # Agent mode: list of conversations
 │   ├── ConversationPane.qml        # Agent mode: messages, tool steps, input
 │   ├── Colors.qml                  # Singleton: theme color properties
@@ -205,7 +210,7 @@ Hodeia/
 │
 ├── Resources/                      # Icons, Tesseract data, bundled embedder model
 │   ├── tessdata/eng.traineddata
-│   └── Embedders/multilingual-e5-small-q8_0.gguf
+│   └── Models/Embedders/multilingual-e5-small-q8_0.gguf
 │
 ├── Fonts/                          # Custom application fonts
 │   ├── EB_Garamond/                # PDF export (static/, read by MuPDF)
@@ -550,7 +555,7 @@ Each platform's `cmake/Platform<OS>.cmake` (`hodeia_<os>_deploy`) deploys the ru
 | **Vulkan**       | (system)                                                                                                 | `vulkan-1.dll` (vcpkg bin or SDK)                                                   | —                                                             |
 | **OCR**          | in-tree static                                                                                           | `tesseract*.dll`, `leptonica*.dll` + image codecs (vcpkg bin)                       | in-tree static                                                |
 | **Extension**    | `vec0.so`                                                                                                | `vec0.dll`                                                                          | `vec0.dylib`                                                  |
-| **Resources**    | `ui/themes/`, `Fonts/`, `tessdata/`, `Resources/Models/` (bundled `Embedders/` + `Summarizers/` GGUF)    | same                                                                                | same                                                          |
+| **Resources**    | `ui/themes/`, `Fonts/`, `tessdata/`, `Resources/Models/` (bundled `Embedders/` GGUF)                     | same                                                                                | same                                                          |
 | **Translations** | `i18n/*.qm`                                                                                              | `i18n/*.qm`                                                                         | `i18n/*.qm`                                                   |
 | **Qt runtime**   | system Qt                                                                                                | `windeployqt`                                                                       | `macdeployqt` (frameworks + plugins)                          |
 
@@ -764,6 +769,7 @@ Located at the Qt `AppDataLocation` (Linux/macOS: `~/.local/share/Hodeia/config.
 - **`language`** — `"en"` (default) or `"fr"`. Changing it reloads the translator and re-loads the QML engine.
 - **`backendList`** — one object per backend; `Llama.cpp` is the local backend (empty `url`). The others have an `api`: `"openai"` (OpenAI-compatible endpoint), `"anthropic"`, or `"agent"` with `agent` (the profile id: `claude`, `codex`, `qwen`, `antigravity`, `hermes`) and an optional command in `url`.
 - **`agentMode`** — the last state of the **Agent mode** switch of the Query window.
+- **`modelPromptDismissed`** — the user chose "Later" when the default model was offered: not offered at startup any more. Reset when its download starts.
 - RAG tuning (`topK`, `maxPages`) and the model temperature are also persisted by the config manager.
 
 Setters save to disk automatically on every change.
@@ -784,9 +790,10 @@ PDFs are only read at import, from their original location: they are neither cop
 │   │   └── <model_name>/
 │   │       ├── model.gguf
 │   │       └── mmproj.gguf          # optional: vision projector
+│   ├── Downloads/
+│   │   └── <model_name>/            # default model being downloaded (*.part, lock)
 │   └── Embedders/
-│       └── <model_name>/
-│           └── model.gguf
+│       └── multilingual-e5-small-q8_0.gguf
 ├── Agent/                           # the agents' working directory (+ .agents/hooks.json for Antigravity)
 └── Agents/
     ├── profiles/                    # user agent profiles (JSON), override the built-in ones
@@ -795,7 +802,19 @@ PDFs are only read at import, from their original location: they are neither cop
 
 **Deleting projects** goes through `DatabaseManager::deleteProjects`. If the active project is among those deleted, it first closes the SQLite connection (an open `.db` and its `-wal`/`-shm` files cannot be deleted on Windows), refusing if a worker operation is in flight. It then removes the folders and reopens the new active project. A folder that cannot be fully removed is reported to the user and stays in the project list.
 
-The bundled model tree in `Resources/Models/` (the `Embedders/multilingual-e5-small` GGUF plus any `Summarizers/` chat models) is seeded into the data directory on first run (copy-if-missing), so RAG works without the user providing an embedder.
+The bundled model tree in `Resources/Models/` (the `Embedders/multilingual-e5-small` GGUF) is seeded into the data directory at startup (copy-if-missing), so RAG works without the user providing an embedder.
+
+### Default model download
+
+The chat model is not shipped with the app. `ModelDownloader` (QML `modelDownloader`) downloads the catalog's model (`ModelCatalog::defaultModel()`: Qwen3.5-0.8B and its mmproj) from the immutable GitHub release `models-1`; see [PACKAGING.md](PACKAGING.md) for publishing another one.
+
+- **Offer** — at startup, `Helpers::needsLocalModel()` scans `Models/Summarizers` and is true only without any local model (a folder with a `.gguf` other than an mmproj), with the local backend active (or none), and when `modelPromptDismissed` is not set. The **Models** menu starts, shows or resumes the download at any time.
+- **Verification** — each file goes to `<file>.part` (`FileDownloader`) and gets its final name only once its size and SHA-256 match. A `.part` is hashed again, in slices on the event loop, then resumed with a `Range` request; if the resumed file is wrong, it is downloaded again once from the beginning.
+- **Installation** — both files are downloaded to `Models/Downloads/<model>/`, then moved to `Models/Summarizers/<model>/` once both are verified, the GGUF last: a model is never listed without its mmproj. A file already there with the right size is kept (its SHA-256 is not computed again); one with another size is replaced.
+- **Interruption** — pausing, closing the app or a network error keeps the `.part`; canceling deletes it. A `QLockFile` keeps two HodeIA from downloading at the same time.
+- **After it** — the local model list is refreshed and, with the local backend, the model selected without a restart.
+
+Tests: `tst_filedownloader` and `tst_modeldownloader`, against a local HTTP server.
 
 ---
 

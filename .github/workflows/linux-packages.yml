@@ -141,7 +141,7 @@ jobs:
             dbus-libs glib2 krb5-libs \
             libwayland-client libwayland-cursor libwayland-egl
 
-      # ── Sources (the bundled .gguf models are Git LFS objects) ──────────
+      # ── Sources (the bundled .gguf model is a Git LFS object) ──────────
       - uses: actions/checkout@v7
         with:
           lfs: false

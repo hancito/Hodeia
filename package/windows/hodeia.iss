@@ -2,7 +2,7 @@
 ;
 ; Packages the deployed Release build (build\Release: Hodeia.exe, Qt runtime
 ; from windeployqt, llama.cpp/CUDA/Vulkan/OCR DLLs, themes, fonts, tessdata,
-; i18n, bundled models) into a single Hodeia-<version>-x64.exe.
+; i18n, bundled E5 model) into a single Hodeia-<version>-x64.exe.
 ;
 ; Normally built by scripts\Windows\package-app.ps1, which passes:
 ;   /DAppVersion=<x.y[suffix]>  full version, e.g. 0.99rc1 (CMakeLists.txt)

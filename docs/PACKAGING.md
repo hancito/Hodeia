@@ -12,7 +12,7 @@
 >
 > The sections marked **planned** below are the proposed design to review.
 >
-> Last updated: 2026-11-12.
+> Last updated: 2026-11-30.
 
 ---
 
@@ -28,7 +28,7 @@ produces a **self-contained folder** next to the `Hodeia` binary:
   with `$ORIGIN` rpath set via `patchelf`, plus unversioned dev symlinks
 - `vec0.so` (sqlite-vec)
 - `ui/themes/`, `Fonts/`, `tessdata/`, `Resources/Models/` (the bundled
-  `Embedders/` + `Summarizers/` GGUF models)
+  `Embedders/` GGUF model)
 - `i18n/*.qm` translations
 
 So a package is essentially **re-bundling that folder with the right metadata**.
@@ -63,8 +63,8 @@ and builds **everything from source**:
   `v${pkgver}`, llama.cpp `v0.9.0`, MuPDF `1.28.6`, Tesseract `5.5.4`,
   Leptonica `1.87.0`, sqlite-vec `v0.1.10-alpha.4` (keep them in sync with
   `scripts/Linux/get_depedencies.sh`).
-- Hodeia is a git source (not a tarball) because the bundled `.gguf` models are
-  **git-lfs** objects. makepkg checks out from a local mirror without LFS data,
+- Hodeia is a git source (not a tarball) because the bundled `.gguf` model (E5) is a
+  **git-lfs** object. makepkg checks out from a local mirror without LFS data,
   so the PKGBUILD exports `GIT_LFS_SKIP_SMUDGE=1` and `prepare()` runs
   `git lfs pull` against GitHub, then fails if any file is still a pointer.
 - `prepare()` also initializes MuPDF's submodules (network access).
@@ -149,18 +149,24 @@ moving it to Option A would follow once the `install()` rules exist.)
 
 ### 2. Bundled models
 
-`Resources/Models/` (the `multilingual-e5-small` embedder at ~126 MB plus the
-`Summarizers/` chat models, several GB) is deployed next to the binary, which
-makes the package several hundred MB to several GB.
+**Decided.** Only the `multilingual-e5-small` embedder (~126 MB) is bundled, in
+`Resources/Models/Embedders/`: search and import need it. The default chat
+model (Qwen3.5-0.8B and its mmproj, 766 MB) is downloaded by the app, on the
+user's request, when no local model is available.
 
-- **Bundle it (recommended).** Works fully offline out of the box. Accept the
-  larger package.
-- **Download on first run.** Smaller package, but the current code seeds the
-  models from the bundled tree (`seedBundledModels`), so this requires a code
-  change to fetch from a URL instead.
-
-**Recommendation: bundle it** (quantized models are acceptable; the app is
-designed to run fully locally).
+- **Where from:** the GitHub pre-release
+  [`models-1`](https://github.com/hancito/Hodeia/releases/tag/models-1), as
+  release assets (LFS objects would use the LFS bandwidth quota). Its URL, sizes
+  and SHA-256 are compiled into the app (`src/modelcatalog.cpp`).
+- **Never delete or rename `models-1`:** every installed version downloads from
+  it. The release is immutable, its files cannot be changed either.
+- **Another model** goes to a new release: `models-2`, as a pre-release (so that
+  it does not become "Latest"), with the model's licence. The tag must not start
+  with `v`, which would start the packaging workflows. Releases being immutable,
+  create it as a draft, upload the files, check their SHA-256, then publish.
+- **Not in the packages:** the `POST_BUILD` deploy step copies `Embedders/` only
+  and removes a `Summarizers/` left in the build folder by an older build;
+  `PackagingLinux.cmake` and `hodeia.iss` exclude it as well.
 
 ---
 
@@ -177,7 +183,7 @@ deployed artifacts under the FHS layout:
 /usr/share/hodeia/ui/themes/...         # themes
 /usr/share/hodeia/Fonts/...             # fonts
 /usr/share/hodeia/tessdata/...          # tessdata
-/usr/share/hodeia/Resources/Models/     # bundled Embedders/ + Summarizers/ models
+/usr/share/hodeia/Resources/Models/     # bundled Embedders/ model
 /usr/share/hodeia/i18n/*.qm             # translations
 /usr/share/applications/hodeia.desktop  # desktop entry
 /usr/share/icons/hicolor/<size>/.../hodeia.png
@@ -281,7 +287,7 @@ already produces a **self-contained folder** next to `Hodeia.exe`:
   `libpng16.dll`, `libjpeg-turbo.dll`, `openjp2-7.dll`, `gif.dll`, `z.dll`)
 - `vec0.dll` (sqlite-vec)
 - `ui/themes/`, `Fonts/`, `tessdata/`, `Resources/Models/` (the bundled
-  `Embedders/` + `Summarizers/` GGUF models)
+  `Embedders/` GGUF model)
 - `i18n/*.qm` translations
 - the Qt runtime (DLLs + plugins: `platforms/qwindows.dll`, `styles/`,
   `imageformats/`, etc.) via `windeployqt`
@@ -370,7 +376,7 @@ optional "add to PATH".
     shipped do not linger.
   - User data (`%APPDATA%\Hodeia`: projects, models, config) is never touched
     by install, update or uninstall.
-  - ~2.3 GB payload (mostly `.gguf` + CUDA DLLs): non-solid LZMA2; a single
+  - ~1.5 GB payload (estimate; mostly CUDA DLLs + the E5 `.gguf`): non-solid LZMA2; a single
     `Setup.exe` can hold up to ~4.2 GB compressed, but GitHub release assets
     are capped at 2 GiB — `package-app.ps1` fails if the installer exceeds it.
 - Inno Setup's compiler is in the PATH on GitHub's `windows-latest` runner.
@@ -499,7 +505,7 @@ windows:
 **Linux**
 
 - [ ] Choose packaging model (A/B/C) for `.deb` / `.rpm` — see "Two open decisions" (Arch uses B today).
-- [x] Bundle vs download the models — bundled (git-lfs in the Arch build).
+- [x] Bundle vs download the models — E5 bundled (git-lfs), chat model downloaded by the app.
 - [ ] Confirm the exact Qt6 package names per distro (versions differ by release).
 - [x] `.desktop` Categories — `Office;Science;`.
 - [ ] Which icon sizes to ship (one PNG today).

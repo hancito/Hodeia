@@ -54,7 +54,7 @@ Everything is managed in the **Models** menu: add a GGUF model you downloaded wi
 
 ### Getting models
 
-HodeIA ships with a small **Qwen3.5-0.8B** model at _Q4_ so it works out of the box. For larger models, download a GGUF file (plus its optional MMPROJ file for image support) and add it with **Models → Add Local Model...** — any GGUF works. A good source is [Hugging Face](https://huggingface.co), where [Unsloth](https://huggingface.co/unsloth) publishes GGUF versions of the [Qwen3.5](https://huggingface.co/collections/unsloth/qwen35) and [Gemma4](https://huggingface.co/collections/unsloth/gemma-4) families.
+At startup, when no local model is available and no other backend is in use, HodeIA offers to download a small **Qwen3.5-0.8B** model at _Q4_, with its MMPROJ file for images (766 MB in all). The download runs in the background, can be paused, and is resumed if it was interrupted; **Models → Download the Default Model...** starts it at any time. For larger models, download a GGUF file (plus its optional MMPROJ file for image support) and add it with **Models → Add Local Model...** — any GGUF works. A good source is [Hugging Face](https://huggingface.co), where [Unsloth](https://huggingface.co/unsloth) publishes GGUF versions of the [Qwen3.5](https://huggingface.co/collections/unsloth/qwen35) and [Gemma4](https://huggingface.co/collections/unsloth/gemma-4) families.
 
 **Recommended models** (Q4_K_XL quantization — the best quality-to-size balance). Pick the largest model your memory can hold; VRAM needs are for the model weights plus a small context. These models were tested and known to works fine with HodeIA.
 
@@ -67,7 +67,7 @@ HodeIA ships with a small **Qwen3.5-0.8B** model at _Q4_ so it works out of the 
 | [Qwen3.5-9B](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/tree/main)     | ~5 GB     | ~8 GB          | High-quality summaries, dedicated GPU                  |
 | [Gemma4-12B](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/tree/main) | ~7 GB     | ~12 GB         | Best quality, 12 GB+ VRAM                              |
 
-> **Higher quantization = better quality, more memory.** Q4 is the sweet spot; if you have extra VRAM, Q5/Q6/Q8 of the same model will be more accurate. A CPU-only machine can run the 2B/4B models (slower). When in doubt, start with the bundled 0.8B model and step up as your hardware allows.
+> **Higher quantization = better quality, more memory.** Q4 is the sweet spot; if you have extra VRAM, Q5/Q6/Q8 of the same model will be more accurate. A CPU-only machine can run the 2B/4B models (slower). When in doubt, start with the default 0.8B model and step up as your hardware allows.
 
 ### Agent mode
 
@@ -105,7 +105,7 @@ The easiest way to get started is to grab a precompiled build from the [GitHub R
 | Linux (Arch)          | `PKGBUILD`           | Use the PKGBUILD or an aur helper             |
 | Windows               | `Hodeia-*-x64.exe`   | Run the installer                             |
 
-After installing, launch **HodeIA** from your applications menu. The app seeds its models and settings on first run — see [Getting models](#getting-models) to pick a model.
+After installing, launch **HodeIA** from your applications menu. The app sets up its data folder on first run and offers to download a small chat model (an Internet connection is needed for that) — see [Getting models](#getting-models) to pick another one.
 
 > Want to compile from source instead? See [Building from Source](#building-from-source).
 
@@ -172,6 +172,7 @@ HodeIA keeps everything in one data folder, organized by **project**. Each proje
 │       └── IMG/                # page images (PNG)
 ├── Models/
 │   ├── Summarizers/           # chat models you use (GGUF files)
+│   ├── Downloads/             # the default model while it is downloaded
 │   └── Embedders/             # the embedding model (bundled)
 ├── Agent/                     # the agents' working folder (agent mode)
 └── Agents/

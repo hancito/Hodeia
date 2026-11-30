@@ -80,7 +80,7 @@ jobs:
     if: ${{ !cancelled() && needs.release.result != 'failure' }}
     runs-on: windows-2025
     steps:
-      # ── Sources (the bundled .gguf models are Git LFS objects) ──────────
+      # ── Sources (the bundled .gguf model is a Git LFS object) ──────────
       - uses: actions/checkout@v7
         with:
           lfs: false
