@@ -71,6 +71,7 @@ add_library(HodeiaEngine STATIC
     ../include/helpers.h
     ../include/notifier.h
     ../include/updatechecker.h
+    ../include/updateinstaller.h
     ../include/pdfexport.h
     ../include/summaryformat.h
     ../include/textformat.h
@@ -131,6 +132,7 @@ add_library(HodeiaEngine STATIC
     helpers.cpp
     notifier.cpp
     updatechecker.cpp
+    updateinstaller.cpp
     pdfexport.cpp
     summaryformat.cpp
     textformat.cpp

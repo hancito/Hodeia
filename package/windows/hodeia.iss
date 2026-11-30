@@ -39,6 +39,9 @@
 ; ship the new Setup.exe.  Run over an existing install, it:
 ;   - reuses the previous install dir and tasks (same AppId),
 ;   - closes a running Hodeia (CloseApplications),
+;   - started by the app itself (UpdateInstaller: /SILENT /RELAUNCH=1
+;     /HODEIAPID=<pid>), waits for that process to exit, then starts the
+;     new version,
 ;   - asks before installing an OLDER version over a newer one,
 ;   - silently uninstalls the previous version first, so files that are no
 ;     longer shipped (old Qt plugins, ggml CPU variants...) do not linger.
@@ -90,6 +93,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
 french.DowngradeWarning={#AppName} %1 est déjà installé, ce qui est plus récent que la version %2 de cet installeur.%n%nInstaller quand même l'ancienne version ?
+french.AppStillRunning={#AppName} ne s'est pas fermé. Fermez-le, puis relancez la mise à jour.
+english.AppStillRunning={#AppName} did not close. Close it, then run the update again.
 english.DowngradeWarning={#AppName} %1 is already installed, which is newer than this installer's version %2.%n%nInstall the older version anyway?
 
 [Tasks]
@@ -118,6 +123,9 @@ Filename: "{tmp}\vc_redist.x64.exe"; Parameters: "/install /quiet /norestart"; \
   Flags: shellexec waituntilterminated; Check: VCRedistNeedsInstall
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; \
   Flags: nowait postinstall skipifsilent
+; Update started by the app: start the new version, as the user (not elevated).
+Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser skipifnotsilent; \
+  Check: IsSelfUpdate
 
 [UninstallDelete]
 Type: files; Name: "{app}\Hodeia.log"
@@ -193,6 +201,39 @@ begin
   end;
 end;
 
+// ---------------------------------------------------------------------------
+// Update started by the app
+// ---------------------------------------------------------------------------
+function OpenProcess(Access: DWORD; Inherit: BOOL; Pid: DWORD): THandle;
+  external 'OpenProcess@kernel32.dll stdcall';
+function WaitForSingleObject(Handle: THandle; Milliseconds: DWORD): DWORD;
+  external 'WaitForSingleObject@kernel32.dll stdcall';
+function CloseHandle(Handle: THandle): BOOL;
+  external 'CloseHandle@kernel32.dll stdcall';
+
+function IsSelfUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
+end;
+
+// Waits up to two minutes for the app that started the update to exit (it
+// may be stopping an import).  False when it is still running.
+function WaitForApp: Boolean;
+var
+  Pid: Integer;
+  Process: THandle;
+begin
+  Result := True;
+  Pid := StrToIntDef(ExpandConstant('{param:HODEIAPID|0}'), 0);
+  if Pid = 0 then
+    Exit;
+  Process := OpenProcess($00100000, False, Pid); // SYNCHRONIZE
+  if Process = 0 then
+    Exit; // already gone
+  Result := WaitForSingleObject(Process, 120000) = 0;
+  CloseHandle(Process);
+end;
+
 // No silent downgrade: ask first (answer defaults to No in /SILENT mode).
 function InitializeSetup: Boolean;
 var
@@ -215,6 +256,12 @@ var
   ResultCode: Integer;
 begin
   Result := '';
+  // Nothing is removed while the app that started the update still runs.
+  if not WaitForApp then
+  begin
+    Result := CustomMessage('AppStillRunning');
+    Exit;
+  end;
   if GetPreviousInstall(Uninst, Prev) then
     if not Exec(RemoveQuotes(Uninst), '/VERYSILENT /NORESTART /SUPPRESSMSGBOXES',
                 '', SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then

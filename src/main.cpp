@@ -10,6 +10,7 @@
 #include "mtmd-helper.h"
 #include "notifier.h"
 #include "updatechecker.h"
+#include "updateinstaller.h"
 #include "openalex.h"
 #include "querycontroller.h"
 #include "summarythreadmanager.h"
@@ -475,6 +476,16 @@ int main(int argc, char *argv[]) {
 
   // New releases on GitHub (Help > Check for Updates, and at startup).
   UpdateChecker updateChecker(QStringLiteral(HODEIA_VERSION));
+  // Their installation from the app (Windows).  Connected before QML: it
+  // knows the release when the update window opens.
+  UpdateInstaller updateInstaller(
+      QStandardPaths::writableLocation(QStandardPaths::CacheLocation) +
+          "/updates",
+      UpdateInstaller::isSupported());
+  QObject::connect(&updateChecker, &UpdateChecker::updateAvailable,
+                   &updateInstaller, [&updateChecker, &updateInstaller]() {
+                     updateInstaller.setRelease(updateChecker.latest());
+                   });
 
   QQmlApplicationEngine engine;
   engine.setUiLanguage(configManager.language());
@@ -494,6 +505,7 @@ int main(int argc, char *argv[]) {
                                            &reindexController);
   engine.rootContext()->setContextProperty("agentChat", &agentChat);
   engine.rootContext()->setContextProperty("updateChecker", &updateChecker);
+  engine.rootContext()->setContextProperty("updateInstaller", &updateInstaller);
   QObject::connect(
       &engine, &QQmlApplicationEngine::objectCreationFailed, &app,
       []() { QCoreApplication::exit(-1); }, Qt::QueuedConnection);

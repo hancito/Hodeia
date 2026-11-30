@@ -31,6 +31,7 @@ private slots:
   void preReleaseBuildSeesPreReleases();
   void skipsDraftsAndJunk();
   void noneNewer();
+  void installerAsset();
 };
 
 void TestUpdateChecker::compare_data() {
@@ -96,6 +97,50 @@ void TestUpdateChecker::noneNewer() {
   const QJsonArray releases{release("v0.99rc1", true), release("v0.98")};
   QVERIFY(UpdateChecker::newestRelease(releases, "0.99rc1").version.isEmpty());
   QVERIFY(UpdateChecker::newestRelease({}, "0.99rc1").version.isEmpty());
+}
+
+void TestUpdateChecker::installerAsset() {
+  const QString sha(64, u'a');
+  const QJsonObject good{
+      {"name", "Hodeia-1.2-x64.exe"},
+      {"state", "uploaded"},
+      {"size", 3000000000.0}, // does not fit an int
+      {"digest", "sha256:" + sha},
+      {"browser_download_url",
+       "https://github.com/hancito/Hodeia/releases/download/v1.2/"
+       "Hodeia-1.2-x64.exe"}};
+  auto pick = [](const QJsonObject &asset) {
+    QJsonObject r = release("v1.2");
+    r["assets"] = QJsonArray{asset};
+    return UpdateChecker::newestRelease({r}, "1.0");
+  };
+  const auto found = pick(good);
+  QVERIFY(found.installerUrl.endsWith("Hodeia-1.2-x64.exe"));
+  QCOMPARE(found.installerSize, 3000000000LL);
+  QCOMPARE(found.installerSha256, sha.toLatin1());
+
+  // Anything off: the release is still offered, without an installer.
+  const QList<std::pair<QString, QJsonValue>> bad{
+      {"name", "Hodeia-1.1-x64.exe"},
+      {"state", "starter"},
+      {"size", 0},
+      {"digest", QJsonValue::Null},
+      {"digest", "md5:abc"},
+      {"browser_download_url", "https://example.org/Hodeia-1.2-x64.exe"}};
+  for (const auto &[key, value] : bad) {
+    QJsonObject asset = good;
+    asset[key] = value;
+    const auto r = pick(asset);
+    QCOMPARE(r.version, QString("1.2"));
+    QVERIFY2(r.installerUrl.isEmpty(), qPrintable(key));
+  }
+  // A newer release without installer must not keep the older one's.
+  QJsonObject older = release("v1.2");
+  older["assets"] = QJsonArray{good};
+  const auto newer =
+      UpdateChecker::newestRelease({older, release("v1.3")}, "1.0");
+  QCOMPARE(newer.version, QString("1.3"));
+  QVERIFY(newer.installerUrl.isEmpty());
 }
 
 QTEST_GUILESS_MAIN(TestUpdateChecker)

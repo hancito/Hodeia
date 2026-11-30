@@ -491,8 +491,8 @@ ThemedWindow {
     }
 
     // A newer release on GitHub: its version and notes, and the release page
-    // (installer, Linux packages) opened in the browser.  Nothing is
-    // downloaded by the app.
+    // (installer, Linux packages) opened in the browser.  On an installed
+    // Windows copy, the app downloads and runs the installer itself.
     StyledDialog {
         id: updateDialog
         property string version
@@ -533,7 +533,7 @@ ThemedWindow {
 
             Label {
                 Layout.fillWidth: true
-                text: qsTr("Download it from the release page, then install it over this version. Your projects and settings are kept.")
+                text: updateInstaller.canInstall ? qsTr("HodeIA will download the update, then ask before closing to install it. Your projects and settings are kept.") : qsTr("Download it from the release page, then install it over this version. Your projects and settings are kept.")
                 color: Colors.overlay1
                 wrapMode: Text.WordWrap
             }
@@ -555,17 +555,91 @@ ThemedWindow {
                 DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
             }
             StyledButton {
-                text: qsTr("Download")
+                text: updateInstaller.canInstall ? qsTr("Download and Install") : qsTr("Download")
                 emphasized: true
                 DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
             }
         }
-        onAccepted: Qt.openUrlExternally(updateDialog.url)
+        onAccepted: {
+            if (updateInstaller.canInstall) {
+                installDialog.open();
+                updateInstaller.download();
+            } else {
+                Qt.openUrlExternally(updateDialog.url);
+            }
+        }
+    }
+
+    // Download of the installer (over 1 GB: not modal, the app stays usable),
+    // then the confirmation before the app closes to be replaced.
+    StyledDialog {
+        id: installDialog
+        parent: Overlay.overlay
+        x: parent.width - width - 16
+        y: parent.height - height - 16
+        width: 420
+        modal: false
+        closePolicy: Popup.NoAutoClose
+        title: updateInstaller.ready ? qsTr("Update Ready") : qsTr("Downloading HodeIA %1").arg(updateInstaller.version)
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 10
+            StyledProgressBar {
+                Layout.fillWidth: true
+                visible: !updateInstaller.ready
+                value: updateInstaller.progress
+            }
+            Label {
+                Layout.fillWidth: true
+                text: updateInstaller.ready ? qsTr("HodeIA will close, install version %1 and start again. Running imports, summaries and queries will be stopped.").arg(updateInstaller.version) : qsTr("%1% — you can keep working.").arg(Math.floor(updateInstaller.progress * 100))
+                wrapMode: Text.WordWrap
+            }
+        }
+
+        footer: DialogButtonBox {
+            alignment: Qt.AlignRight
+            spacing: 8
+            padding: 16
+            topPadding: 4
+            background: Item {}
+            StyledButton {
+                text: updateInstaller.ready ? qsTr("Later") : qsTr("Cancel")
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+            StyledButton {
+                text: qsTr("Install and Restart")
+                visible: updateInstaller.ready
+                // The window refuses to close during a model copy.
+                enabled: !modelCopyDialog.opened
+                emphasized: true
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
+        // Does nothing once downloaded: the file is kept for "Later".
+        onRejected: updateInstaller.cancel()
+        onAccepted: {
+            if (updateInstaller.launch())
+                root.close();
+        }
+    }
+
+    Connections {
+        target: updateInstaller
+        function onFailed(error) {
+            installDialog.close();
+            messageBox.showError(qsTr("Cannot Update HodeIA"), error);
+        }
     }
 
     Connections {
         target: updateChecker
         function onUpdateAvailable(version, url, notes, silent) {
+            // Its download is already under way, or waiting to be installed.
+            if (updateInstaller.downloading || (updateInstaller.ready && !silent)) {
+                installDialog.open();
+                return;
+            }
             // The startup check respects "Skip This Version"; asking does not.
             if (silent && version === configManager.skippedUpdateVersion)
                 return;

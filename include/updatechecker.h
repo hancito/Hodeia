@@ -16,8 +16,7 @@ class QNetworkReply;
 /// pre-release build is offered pre-releases too (it was installed to test
 /// them).  Drafts are ignored.
 ///
-/// Nothing is downloaded nor installed: the user gets the version, its notes
-/// and the release page (installer, Linux packages), opened in the browser.
+/// Only looks: the download and installation (Windows) are UpdateInstaller's.
 ///
 /// check(silent): a silent check (at startup) only reports an available
 /// update, never "up to date" nor a network failure.  Exposed to QML as
@@ -33,6 +32,11 @@ public:
     QString version; // tag without the leading "v"
     QString url;     // release page
     QString notes;   // body, Markdown
+    // Windows installer; all empty when the release has none (its package
+    // may still be building) or GitHub gives no SHA-256 for it.
+    QString installerUrl;
+    qint64 installerSize = 0;
+    QByteArray installerSha256; // lowercase hex
   };
 
   explicit UpdateChecker(const QString &currentVersion,
@@ -41,6 +45,8 @@ public:
 
   bool checking() const { return !m_reply.isNull(); }
   QString currentVersion() const { return m_currentVersion; }
+  /// The release of the last updateAvailable().
+  const Release &latest() const { return m_latest; }
 
   /// Ask GitHub for the releases.  Ignored while a check is running.
   Q_INVOKABLE void check(bool silent = false);
@@ -72,6 +78,7 @@ private:
   void onFinished(QNetworkReply *reply, bool silent);
 
   QString m_currentVersion;
+  Release m_latest;
   QNetworkAccessManager *m_network = nullptr;
   QPointer<QNetworkReply> m_reply;
 };

@@ -44,6 +44,31 @@ ParsedVersion parse(const QString &text) {
   return v;
 }
 
+// The asset Hodeia-<version>-x64.exe (hodeia.iss, OutputBaseFilename), only
+// when it can be verified and comes from this repository.
+void findInstaller(const QJsonArray &assets, UpdateChecker::Release &release) {
+  static const QRegularExpression sha(QStringLiteral("^sha256:([0-9a-f]{64})$"));
+  const QString name =
+      QStringLiteral("Hodeia-%1-x64.exe").arg(release.version);
+  for (const QJsonValue &value : assets) {
+    const QJsonObject a = value.toObject();
+    if (a.value("name").toString() != name ||
+        a.value("state").toString() != u"uploaded")
+      continue;
+    const QString url = a.value("browser_download_url").toString();
+    const auto digest = sha.match(a.value("digest").toString());
+    const qint64 size = a.value("size").toInteger();
+    if (!digest.hasMatch() || size <= 0 ||
+        !url.startsWith(
+            u"https://github.com/hancito/Hodeia/releases/download/"))
+      continue;
+    release.installerUrl = url;
+    release.installerSize = size;
+    release.installerSha256 = digest.captured(1).toLatin1();
+    return;
+  }
+}
+
 } // namespace
 
 UpdateChecker::UpdateChecker(const QString &currentVersion, QObject *parent)
@@ -111,6 +136,10 @@ UpdateChecker::newestRelease(const QJsonArray &releases,
     best.version = version;
     best.url = r.value("html_url").toString();
     best.notes = r.value("body").toString();
+    best.installerUrl.clear();
+    best.installerSize = 0;
+    best.installerSha256.clear();
+    findInstaller(r.value("assets").toArray(), best);
   }
   return best;
 }
@@ -161,6 +190,7 @@ void UpdateChecker::onFinished(QNetworkReply *reply, bool silent) {
   const Release newest = newestRelease(doc.array(), m_currentVersion);
   if (!newest.version.isEmpty()) {
     qInfo() << "[Update] new version available:" << newest.version;
+    m_latest = newest;
     emit updateAvailable(newest.version, newest.url, newest.notes, silent);
   } else if (!silent) {
     emit upToDate(m_currentVersion);
