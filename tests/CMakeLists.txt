@@ -52,6 +52,7 @@ endfunction()
 hodeia_add_test(tst_anthropicapi)
 hodeia_add_test(tst_chatbackend)
 hodeia_add_test(tst_summaryformat)
+hodeia_add_test(tst_logrotation)
 hodeia_add_test(tst_conversationformat)
 # Reads the exported PDF back with MuPDF.
 target_include_directories(tst_conversationformat PRIVATE

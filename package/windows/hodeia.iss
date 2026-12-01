@@ -113,7 +113,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 ; The whole deploy folder, minus the CMake/Ninja build artefacts that live in
 ; the same directory.  A leading "\" anchors a pattern to the folder root.
 Source: "{#BuildDir}\*"; DestDir: "{app}"; \
-  Excludes: "\CMakeFiles,\src,\vcpkg_installed,\Hodeia_autogen,\HodeiaEngine_autogen,\Hodeia_app,\.qt,\.rcc,\.lupdate,\.ninja_deps,\.ninja_log,\build.ninja,\CMakeCache.txt,\cmake_install.cmake,\compile_commands.json,\vcpkg-manifest-install.log,\Hodeia.log,\vc_redist.x64.exe,\Resources\Models\Summarizers,\{#AppExe},*.lib,*.exp,*.pdb,*.ilk"; \
+  Excludes: "\CMakeFiles,\src,\vcpkg_installed,\Hodeia_autogen,\HodeiaEngine_autogen,\Hodeia_app,\.qt,\.rcc,\.lupdate,\.ninja_deps,\.ninja_log,\build.ninja,\CMakeCache.txt,\cmake_install.cmake,\compile_commands.json,\vcpkg-manifest-install.log,\Hodeia.log,\Hodeia.*.log,\vc_redist.x64.exe,\Resources\Models\Summarizers,\{#AppExe},*.lib,*.exp,*.pdb,*.ilk"; \
   Flags: ignoreversion recursesubdirs createallsubdirs
 ; The executable last: until then an agent cannot start its MCP server, which
 ; would lock the DLLs being copied (see LockOutApp).
@@ -141,6 +141,7 @@ Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser skipifnotsilent; \
 
 [UninstallDelete]
 Type: files; Name: "{app}\Hodeia.log"
+Type: files; Name: "{app}\Hodeia.*.log"
 
 [Code]
 // True when the x64 VC++ 2015-2022+ runtime is absent or older than the one
@@ -526,7 +527,7 @@ begin
   Ext := ExtractFileExt(Rel);
   Result := (Pos('qml\', Rel) = 1) or (Pos('unins', Rel) = 1) or
             ((Pos('is-', ExtractFileName(Rel)) = 1) and (Ext = '.tmp')) or
-            (Rel = 'hodeia.log') or (ExtractFileName(Rel) = 'qmldir') or
+            (ExtractFileName(Rel) = 'qmldir') or
             (Pos('resources\models\summarizers\qwen3.5-0.8b-ud-q4_k_xl\', Rel) = 1) or
             (Ext = '.dll') or (Ext = '.exe') or (Ext = '.qml') or (Ext = '.qm') or
             (Ext = '.ttf') or (Ext = '.otf');

@@ -5,6 +5,7 @@
 #include "enginemanager.h"
 #include "helpers.h"
 #include "llama.h"
+#include "logrotation.h"
 #include "mcplibrary.h"
 #include "mcpserver.h"
 #include "mcpstdio.h"
@@ -24,6 +25,7 @@
 #include "reindexcontroller.h"
 #include "zoterocontroller.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <QStandardPaths>
 #include <QFontDatabase>
@@ -50,7 +52,8 @@
 // to a log file (Hodeia.log) in the executable directory, and on Windows we
 // install an unhandled-exception filter so a hard crash (access violation /
 // C-level abort in ggml/llama) is captured with its exception code before the
-// process dies.  The file is overwritten each run and is always inspectable.
+// process dies.  The logs of the previous runs are kept next to it
+// (Hodeia.1.log is the last one, see LogRotation).
 static FILE *s_logFile = nullptr;
 static QString s_logPath;
 
@@ -63,17 +66,24 @@ static void crashLogWrite(const QString &line) {
 
 static void initCrashLog() {
   const QString appDir = QCoreApplication::applicationDirPath();
-  s_logPath = appDir + "/Hodeia.log";
-  s_logFile = fopen(s_logPath.toUtf8().constData(), "wb");
+  // Appended to: a log that could not be set aside is another instance's.
+  const auto open = [](const QString &dir) {
+    LogRotation::rotate(dir, QStringLiteral("Hodeia"));
+    s_logPath = LogRotation::pathOf(dir, QStringLiteral("Hodeia"), 0);
+    s_logFile = fopen(s_logPath.toUtf8().constData(), "ab");
+  };
+  open(appDir);
   if (!s_logFile) {
     // The exe dir is not writable in an all-users install (Program Files):
     // fall back to the per-user data dir (%APPDATA%/Hodeia, ~/.local/share/...).
     const QString dataDir =
         QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(dataDir);
-    s_logPath = dataDir + "/Hodeia.log";
-    s_logFile = fopen(s_logPath.toUtf8().constData(), "wb");
+    open(dataDir);
   }
+  crashLogWrite(QStringLiteral("=== HodeIA %1, %2 ===")
+                    .arg(QStringLiteral(HODEIA_VERSION),
+                         QDateTime::currentDateTime().toString(Qt::ISODate)));
   // Every log line is flushed (see crashLogWrite), so the file always holds
   // the full output up to the moment of a hard crash.  That is enough to see
   // the last thing the app / llama.cpp did before it died.
@@ -146,10 +156,8 @@ static void logOut(const QString &tag, const QString &msg) {
 
 static void initConsoleLogging() {
 #ifdef Q_OS_WIN
+  // Without a parent console (double-click), the log file only.
   s_consoleAttached = AttachConsole(ATTACH_PARENT_PROCESS) != 0;
-  if (!s_consoleAttached) {
-    return; // No parent console — qDebug() goes to null device as before.
-  }
 #endif
   qInstallMessageHandler(
       [](QtMsgType type, const QMessageLogContext &, const QString &msg) {
