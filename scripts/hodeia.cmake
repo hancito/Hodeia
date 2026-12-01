@@ -3,7 +3,8 @@
 #
 #   deps [name...]            fetch and build the dependencies into build/deps
 #                             (llama mupdf leptonica tesseract sqlite sqlitevec;
-#                             Windows: llama mupdf vcpkg sqlite sqlitevec)
+#                             Windows: llama mupdf tesseract vcpkg sqlite
+#                             sqlitevec)
 #     --backends <list>       auto (default), or a list (then required) of
 #                             cpu,vulkan,cuda (macOS: cpu,metal)
 #     --source-dir <n>=<dir>  build dependency n from a local source tree
@@ -26,7 +27,7 @@ set(QT "")
 set(VCPKG "")
 if(CMAKE_HOST_WIN32)
   list(REMOVE_ITEM CONFIGS Sanitize)
-  set(DEPS llama mupdf vcpkg sqlite sqlitevec)
+  set(DEPS llama mupdf tesseract vcpkg sqlite sqlitevec)
 else()
   set(DEPS llama mupdf leptonica tesseract sqlite sqlitevec)
 endif()

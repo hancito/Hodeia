@@ -8,8 +8,8 @@
 # Independent from the app's project: it is configured and built on its own.
 # One target per dependency (llama, mupdf, leptonica, tesseract, sqlite,
 # sqlitevec).  Windows: MuPDF, Tesseract and Leptonica come from vcpkg (target
-# vcpkg, into <HODEIA_DEPS_DIR>/vcpkg/installed), MuPDF from the sources fetched
-# here.  -DHODEIA_SOURCE_<NAME>=<dir> builds a local source tree instead.
+# vcpkg, into <HODEIA_DEPS_DIR>/vcpkg/installed), MuPDF and Tesseract from the
+# sources fetched here.  -DHODEIA_SOURCE_<NAME>=<dir> builds a local source tree instead.
 # ---------------------------------------------------------------------------
 cmake_minimum_required(VERSION 3.25)
 project(HodeiaDeps LANGUAGES C CXX)
@@ -211,7 +211,7 @@ hodeia_stage(mupdf)
 
 else()
 # --- MuPDF, Tesseract, Leptonica, Vulkan loader (vcpkg) --------------------------
-# MuPDF: fetched only, built by the overlay port.
+# MuPDF and Tesseract: fetched only, built by the overlay ports.
 set(VCPKG_ROOT "" CACHE PATH "vcpkg checkout (with vcpkg.exe)")
 if(NOT EXISTS "${VCPKG_ROOT}/vcpkg.exe")
   message(FATAL_ERROR "vcpkg.exe not found in '${VCPKG_ROOT}' (hodeia.ps1 --vcpkg <dir>)")
@@ -219,18 +219,22 @@ endif()
 hodeia_source(mupdf MUPDF SUBMODULES)
 ExternalProject_Add(mupdf ${mupdf_DOWNLOAD}
     CONFIGURE_COMMAND "" BUILD_COMMAND "" INSTALL_COMMAND "")
+hodeia_source(tesseract TESSERACT)
+ExternalProject_Add(tesseract ${tesseract_DOWNLOAD}
+    CONFIGURE_COMMAND "" BUILD_COMMAND "" INSTALL_COMMAND "")
 # Always run: vcpkg itself decides what is up to date.  Its build trees stay in
 # the vcpkg checkout (short paths).
 set(_vcpkg_dir "${_root}/vcpkg")
 add_custom_target(vcpkg ALL
-    COMMAND ${CMAKE_COMMAND} -DSRC=${mupdf_SRC} -DOUT=${_vcpkg_dir}/ports -P ${CMAKE_SOURCE_DIR}/vcpkg/prepare.cmake
+    COMMAND ${CMAKE_COMMAND} -DMUPDF=${mupdf_SRC} -DTESSERACT=${tesseract_SRC}
+        -DOUT=${_vcpkg_dir}/ports -P ${CMAKE_SOURCE_DIR}/vcpkg/prepare.cmake
     COMMAND ${VCPKG_ROOT}/vcpkg.exe install --triplet x64-windows --clean-after-build
         --vcpkg-root=${VCPKG_ROOT}
         --x-manifest-root=${CMAKE_SOURCE_DIR}/vcpkg
         --x-install-root=${_vcpkg_dir}/installed
         --overlay-ports=${_vcpkg_dir}/ports
     USES_TERMINAL VERBATIM)
-add_dependencies(vcpkg mupdf)
+add_dependencies(vcpkg mupdf tesseract)
 endif()
 
 # --- llama.cpp (every CPU variant + GPU backends) --------------------------------

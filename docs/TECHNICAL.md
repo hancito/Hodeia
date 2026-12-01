@@ -101,7 +101,7 @@ Hodeia/
 │   ├── CMakeLists.txt              #   one target per dependency
 │   ├── fetch.cmake  stage.cmake    #   pinned git checkout / copy into build/deps/install
 │   ├── sqlitevec/                  #   vec0 build
-│   └── vcpkg/                      #   Windows: manifest, overlay ports (MuPDF, gumbo)
+│   └── vcpkg/                      #   Windows: manifest, overlay ports (MuPDF, gumbo, Tesseract)
 │
 ├── scripts/
 │   ├── hodeia.sh  hodeia.ps1       # Launchers: deps, build, package, clean
@@ -266,7 +266,7 @@ scripts/hodeia.sh deps --source-dir llama=~/llama.cpp   # a local source tree
 
 Only what changed is rebuilt. By default (`--backends auto`) the llama.cpp GPU backends this machine can build are built: Vulkan needs `glslc` and the headers, CUDA needs `nvcc`.
 
-**Updating a dependency:** change its tag and commit in `deps/versions.cmake` (for SQLite: version, year of the download URL and SHA3-256), then run `hodeia.sh deps`. MuPDF also has its version in `deps/vcpkg/ports/{libmupdf,gumbo}/vcpkg.json`, and the Arch `PKGBUILD`s repeat the versions (`prepare()` checks them).
+**Updating a dependency:** change its tag and commit in `deps/versions.cmake` (for SQLite: version, year of the download URL and SHA3-256), then run `hodeia.sh deps`. MuPDF and Tesseract also have their version in `deps/vcpkg/ports/{libmupdf,gumbo,tesseract}/vcpkg.json`, and the Arch `PKGBUILD`s repeat the versions (`prepare()` checks them).
 
 #### Build
 
