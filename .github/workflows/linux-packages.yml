@@ -36,7 +36,7 @@ permissions:
 env:
   QT_VERSION: '6.12.0'
   QT_DIR: /opt/Qt
-  CUDA_VERSION: '13.4.3'
+  CUDA_VERSION: '13.5.0'
   CUDA_DIR: /opt/cuda
   # Components of redistrib_<CUDA_VERSION>.json needed to build ggml-cuda.
   CUDA_COMPONENTS: cuda_nvcc cuda_crt libnvvm cuda_cudart libcublas cccl cuda_nvrtc cuda_profiler_api

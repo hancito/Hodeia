@@ -201,14 +201,19 @@ function(hodeia_windows_deploy TARGET)
 
   # --- CUDA runtime (cudart + cublas from the CUDA toolkit) ---
   if(EXISTS "${_LLAMA_CUDA}/ggml-cuda.dll")
+    # CUDA_PATH, else the newest installed version.
     set(_CUDA_TOOLKIT "")
     if(DEFINED ENV{CUDA_PATH})
-      set(_CUDA_TOOLKIT "$ENV{CUDA_PATH}")
-    elseif(EXISTS "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.4/bin/x64/cudart64_13.dll")
-      set(_CUDA_TOOLKIT "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.4")
-    elseif(EXISTS "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v12.4/bin/cudart64_12.dll")
-      set(_CUDA_TOOLKIT "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v12.4")
+      file(TO_CMAKE_PATH "$ENV{CUDA_PATH}" _CUDA_TOOLKIT)
+    else()
+      file(GLOB _CUDA_VERSIONS LIST_DIRECTORIES ON
+          "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v*")
+      list(SORT _CUDA_VERSIONS COMPARE NATURAL ORDER DESCENDING)
+      if(_CUDA_VERSIONS)
+        list(GET _CUDA_VERSIONS 0 _CUDA_TOOLKIT)
+      endif()
     endif()
+    set(_CUDA_RUNTIME_DLLS "")
     if(_CUDA_TOOLKIT)
       # CUDA 13.x moved runtime DLLs to bin/x64/ (and bin/arm64/);
       # CUDA <=12 keeps them in bin/.  Search both.
@@ -229,6 +234,10 @@ function(hodeia_windows_deploy TARGET)
                 $<TARGET_FILE_DIR:${TARGET}>
             COMMENT "Copying CUDA runtime DLLs")
       endif()
+    endif()
+    if(NOT _CUDA_RUNTIME_DLLS)
+      message(WARNING "CUDA runtime DLLs not found (CUDA_PATH: '${_CUDA_TOOLKIT}'): "
+        "ggml-cuda.dll will not load unless they are on PATH")
     endif()
   endif()
 
