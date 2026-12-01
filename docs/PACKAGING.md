@@ -12,7 +12,7 @@
 >
 > The sections marked **planned** below are the proposed design to review.
 >
-> Last updated: 2026-11-30.
+> Last updated: 2026-12-01.
 
 ---
 
@@ -269,8 +269,8 @@ upload artifact.
 
 # Windows Packaging
 
-> **Status: installer implemented** (Tier 2 below). Still open: code
-> signing, CI, portable ZIP, auto-update.
+> **Status: installer and auto-update implemented** (Tiers 2 and 3 below).
+> Still open: code signing, portable ZIP.
 
 ## Current state (what we already have)
 
@@ -371,22 +371,53 @@ optional "add to PATH".
     `Hodeia.exe` (embedded via `src/hodeia.rc`). FR/EN wizard.
   - **Updates:** run the new `Setup.exe` over an existing install. The fixed
     `AppId` (**must never change**) lets it reuse the previous install dir
-    and tasks, close a running Hodeia, ask before downgrading, and silently
-    uninstall the previous version first so files that are no longer
-    shipped do not linger.
+    and tasks, close a running Hodeia (MCP servers included) and ask before
+    downgrading. The previous version is set aside, then dropped once the new
+    one is installed, so files that are no longer shipped do not linger; see
+    Tier 3. Files it does not know (a theme, a PDF...) are kept, see
+    `IsShipped` in `hodeia.iss`: **a new kind of shipped file must be added
+    there**, or old ones will linger.
   - User data (`%APPDATA%\Hodeia`: projects, models, config) is never touched
     by install, update or uninstall.
-  - ~1.5 GB payload (estimate; mostly CUDA DLLs + the E5 `.gguf`): non-solid LZMA2; a single
+  - ~1.5 GB payload (estimate; mostly CUDA DLLs + the E5 `.gguf`), a 776 MB installer: non-solid LZMA2; a single
     `Setup.exe` can hold up to ~4.2 GB compressed, but GitHub release assets
     are capped at 2 GiB — `package-app.ps1` fails if the installer exceeds it.
 - Inno Setup's compiler is in the PATH on GitHub's `windows-latest` runner.
 
-### Tier 3 — Auto-update (later)
+### Tier 3 — Auto-update (implemented)
 
-[Sparkle](https://sparkle-project.org/) is macOS-only; on Windows the common
-choice is [Squirrel.Windows](https://github.com/Squirrel/squirrel.windows) or
-[Velocipack](https://github.com/velocidex/velocipack) or a simple HTTP check
-against the latest GitHub Release. Defer until there's a real release cadence.
+`UpdateChecker` reads the GitHub releases, `UpdateInstaller` downloads the
+release's `Hodeia-<version>-x64.exe` and runs it. Only offered when this
+executable was installed by the installer, and when GitHub publishes the
+SHA-256 of the asset: **do not rename the asset**. 0.99rc and 0.99rc1 have no
+auto-update: their next update is manual.
+
+- **Download:** `FileDownloader` (size + SHA-256, resumed after a cut or when
+  the app was closed). A complete installer is kept until it is installed; it
+  is verified again before it is used in another session.
+- **Start:** the installer gets `/SILENT /NOCANCEL /RELAUNCH=1 /HODEIAPID=<pid>`
+  and the install mode of the running copy. The app closes only once the
+  installer has signaled that it runs with the rights it needs (event
+  `Local\HodeiaUpdate-<pid>`): when administrator rights are refused, nothing
+  has changed and the app stays open.
+- **Lock-out:** `Hodeia.exe` is renamed, then the processes of the install
+  folder are closed. An agent would otherwise restart its MCP server during
+  the copy and lock the DLLs. `Hodeia.exe` is installed last, for the same
+  reason.
+- **Set aside:** the previous version is moved to `Hodeia.previous`, in the
+  install folder, and the shortcuts point there during the copy. When the
+  install fails or is canceled, it is put back (files, shortcuts, uninstall
+  entry) and the app is opened again.
+- **Interrupted install** (power cut, installer killed): the shortcuts still
+  open the previous version, which can run the update again. Until then,
+  pinned taskbar icons, agents (`--mcp`) and the uninstaller do not work:
+  `Hodeia.exe` is missing from its place. Running the installer by hand
+  repairs the install too.
+- **While the installer runs**, its mutex (`Global\HodeiaSetup`) keeps the
+  version in `Hodeia.previous` from starting (`updateRunning()`, `main.cpp`).
+
+The names shared with the app must stay in sync: `AppId`, `Hodeia.previous`,
+`HodeiaSetup`, `HodeiaUpdate-<pid>`.
 
 ---
 
@@ -521,6 +552,6 @@ windows:
 - [ ] Code-signing provider: SignPath (free OSS tier) vs CA cert vs none.
 - [x] CRT — the VC++ Redist is shipped in the installer, installed only if missing/older.
 - [x] App ID GUID — fixed in `hodeia.iss` (must never change). Publisher name is "Hodeia".
-- [ ] Auto-update (Tier 3) — defer until there's a release cadence.
+- [x] Auto-update (Tier 3) — GitHub releases + the Inno Setup installer.
 - [ ] `arm64` Windows builds (the CMake + prebuilt llama DLLs are x64-only
       today; an arm64 build needs an arm64 toolchain + rebuild of llama.cpp).

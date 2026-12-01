@@ -121,7 +121,7 @@ Hodeia/
 │   ├── ingestionengine.h  enginemanager.h  sqlitedb.h  sqlitevec.h
 │   ├── localbackend.h  vramfit.h  localprompt.h  inferenceengine.h  remotebackend.h  summarizer.h
 │   ├── summarythreadmanager.h  queryworker.h  querycontroller.h
-│   ├── filedownloader.h  modelcatalog.h  modeldownloader.h
+│   ├── filedownloader.h  modelcatalog.h  modeldownloader.h  updatechecker.h  updateinstaller.h
 │   └── openalex.h  helpers.h  textformat.h
 │
 ├── src/                            # C++ source files + target definitions
@@ -153,6 +153,8 @@ Hodeia/
 │   ├── filedownloader.cpp          # One verified file download (size + SHA-256, .part, resume)
 │   ├── modelcatalog.cpp            # The downloadable model: URLs, sizes, SHA-256
 │   ├── modeldownloader.cpp         # Download + installation of the default model (QML `modelDownloader`)
+│   ├── updatechecker.cpp           # New releases on GitHub (QML `updateChecker`)
+│   ├── updateinstaller.cpp         # Windows: download + start of the new installer (QML `updateInstaller`)
 │   ├── summaryformat.cpp           # PaperSummary: LLM JSON parsing (with repairs) and HTML rendering
 │   ├── pdfexport.cpp               # HTML → PDF rendering with MuPDF (fz_story, footer, ToUnicode fix)
 │   ├── textformat.cpp              # LLM output cleanup: LaTeX → Unicode, Markdown escaping
@@ -815,6 +817,12 @@ The chat model is not shipped with the app. `ModelDownloader` (QML `modelDownloa
 - **After it** — the local model list is refreshed and, with the local backend, the model selected without a restart.
 
 Tests: `tst_filedownloader` and `tst_modeldownloader`, against a local HTTP server.
+
+### Updates
+
+`UpdateChecker` (QML `updateChecker`) looks for a newer GitHub release at startup (`checkUpdatesAtStartup`, except `skippedUpdateVersion`) and from the **Help** menu; a pre-release is only offered to a pre-release. On Windows, when this copy was installed by the installer, `UpdateInstaller` (QML `updateInstaller`) downloads the new one with `FileDownloader` to `updates/` in the cache folder and runs it; elsewhere the release page is opened. How the installer replaces the app, and recovers from a failure: [PACKAGING.md](PACKAGING.md), Tier 3.
+
+Tests: `tst_updatechecker` and `tst_updateinstaller` (the download; the installer itself is not covered by the automatic tests).
 
 ---
 
