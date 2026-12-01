@@ -48,7 +48,7 @@ void LocalBackend::ensureRuntime() {
     // initialize.  A no-op for backends that are already loadable.
     {
       const QString appDir = QCoreApplication::applicationDirPath();
-      // Unversioned names (the deploy step creates lib*.so -> lib*.so.0
+      // Unversioned names (the deploy step creates lib*.so -> lib*.so.N
       // symlinks next to the binary).  Windows ships ggml-*.dll directly.
       const QStringList candidates = {
 #ifdef Q_OS_WIN

@@ -26,7 +26,7 @@ arch=(x86_64)
 url="https://github.com/hancito/Hodeia"
 license=('MIT')   # the package only contains llama.cpp code
 
-_llama_ver=v0.9.0   # must match package/arch/PKGBUILD
+_llama_ver=v1.1.0   # must match package/arch/PKGBUILD
 
 depends=(
   "hodeia=${pkgver}"
@@ -96,7 +96,7 @@ build() {
 }
 
 package() {
-  # libggml-base.so.0 (its only ggml dependency) is shipped by `hodeia` in the
+  # libggml-base.so.1 (its only ggml dependency) is shipped by `hodeia` in the
   # same folder; the CUDA runtime is found through ld.so.conf.d (cuda package).
   install -Dm755 build/bin/libggml-cuda.so "${pkgdir}/opt/hodeia/libggml-cuda.so"
   patchelf --set-rpath '$ORIGIN' "${pkgdir}/opt/hodeia/libggml-cuda.so"

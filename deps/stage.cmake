@@ -80,15 +80,20 @@ elseif(DEP STREQUAL "llama")
     # Core libraries under their SONAME, as regular files (the version-named
     # file behind the symlink is never looked up).
     foreach(l llama llama-common mtmd ggml ggml-base)
+      # libX.so.N / libX.N.dylib; the major version N is llama.cpp's.
       if(MAC)
-        set(f "lib${l}.0.dylib")
+        file(GLOB found "${BUILD}/bin/lib${l}.*.dylib")
+        list(FILTER found INCLUDE REGEX "/lib${l}\\.[0-9]+\\.dylib$")
       else()
-        set(f "lib${l}.so.0")
+        file(GLOB found "${BUILD}/bin/lib${l}.so.*")
+        list(FILTER found INCLUDE REGEX "/lib${l}\\.so\\.[0-9]+$")
       endif()
-      if(NOT EXISTS "${BUILD}/bin/${f}")
-        message(FATAL_ERROR "llama: ${f} not built")
+      list(LENGTH found n)
+      if(NOT n EQUAL 1)
+        message(FATAL_ERROR "llama: one lib${l} expected in ${BUILD}/bin, found: ${found}")
       endif()
-      file(COPY_FILE "${BUILD}/bin/${f}" "${out}/${f}")
+      get_filename_component(f "${found}" NAME)
+      file(COPY_FILE "${found}" "${out}/${f}")
     endforeach()
     # Backends: unversioned modules (.so on macOS too), loaded at runtime.
     # A build dir may hold the CPU libraries of the other mode.
@@ -114,7 +119,7 @@ elseif(DEP STREQUAL "llama")
   copy("${INC}/llamacpp" ${h}
       "${SRC}/include/llama.h" "${SRC}/include/llama-cpp.h"
       "${SRC}/tools/mtmd/mtmd.h" "${SRC}/tools/mtmd/mtmd-helper.h")
-  foreach(n chat common sampling peg-parser json json-schema)
+  foreach(n chat common sampling peg-parser json json-schema trie unicode)
     copy("${INC}/llamacpp/common" "${SRC}/common/${n}.h")
   endforeach()
   file(GLOB h "${SRC}/common/jinja/*.h")

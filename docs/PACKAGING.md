@@ -60,7 +60,7 @@ The Arch package uses the **self-contained `/opt` layout (Option B below)**
 and builds **everything from source**:
 
 - Every source is a `git+https` source pinned with `#tag=`: Hodeia at
-  `v${pkgver}`, llama.cpp `v0.9.0`, MuPDF `1.28.7`, Tesseract `5.5.5`,
+  `v${pkgver}`, llama.cpp `v1.1.0`, MuPDF `1.28.7`, Tesseract `5.5.5`,
   Leptonica `1.87.0`, sqlite-vec `v0.1.10-alpha.4`; SQLite is the official zip. `prepare()` fails if
   one differs from `deps/versions.cmake`.
 - Hodeia is a git source (not a tarball) because the bundled `.gguf` model (E5) is a

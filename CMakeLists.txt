@@ -39,11 +39,11 @@ get_filename_component(HODEIA_DEPS_PREFIX "${HODEIA_DEPS_DIR}/install" ABSOLUTE)
 set(_required "")
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   set(_hodeia "scripts/hodeia.sh")
-  set(_required lib/llamacpp/libllama.so.0 lib/libmupdf.a lib/libtesseract.a
+  set(_required lib/llamacpp/libllama.so.[0-9] lib/libmupdf.a lib/libtesseract.a
       lib/libleptonica.a lib/sqlitevec/vec0.so src/sqlite3/sqlite3.c)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
   set(_hodeia "scripts/hodeia.sh")
-  set(_required lib/llamacpp/libllama.0.dylib lib/libmupdf.a lib/libtesseract.a
+  set(_required lib/llamacpp/libllama.[0-9].dylib lib/libmupdf.a lib/libtesseract.a
       lib/libleptonica.a lib/sqlitevec/vec0.so src/sqlite3/sqlite3.c)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows")
   set(_hodeia "scripts/hodeia.ps1")
@@ -51,8 +51,21 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows")
       ../vcpkg/installed/x64-windows/include/mupdf/fitz.h
       ../vcpkg/installed/x64-windows/include/tesseract/baseapi.h)
 endif()
+# The name llama.cpp's core libraries have (libX.so.N, libX.N.dylib).
+function(hodeia_llama_lib out name)
+  file(GLOB found "${HODEIA_DEPS_PREFIX}/lib/llamacpp/lib${name}.so.[0-9]*"
+      "${HODEIA_DEPS_PREFIX}/lib/llamacpp/lib${name}.[0-9]*.dylib")
+  list(LENGTH found n)
+  if(NOT n EQUAL 1)
+    message(FATAL_ERROR "llama.cpp: one lib${name} expected, found: ${found}")
+  endif()
+  get_filename_component(found "${found}" NAME)
+  set(${out} "${found}" PARENT_SCOPE)
+endfunction()
+
 foreach(_f IN LISTS _required)
-  if(NOT EXISTS "${HODEIA_DEPS_PREFIX}/${_f}")
+  file(GLOB _found "${HODEIA_DEPS_PREFIX}/${_f}")
+  if(NOT _found)
     message(FATAL_ERROR "Dependency missing: ${HODEIA_DEPS_PREFIX}/${_f}\nRun: ${_hodeia} deps")
   endif()
 endforeach()

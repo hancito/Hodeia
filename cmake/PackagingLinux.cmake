@@ -53,7 +53,7 @@ install(TARGETS Hodeia RUNTIME DESTINATION ${HODEIA_INSTALL_DIR})
 # Taken from the build dir, where hodeia_linux_deploy() already copied them and
 # patched their RPATH to $ORIGIN.  Globbed at install time: the set of CPU
 # variants / GPU backends depends on how llama.cpp was built.  Symlinks
-# (libX.so -> libX.so.0) are installed as symlinks.
+# (libX.so -> libX.so.N) are installed as symlinks.
 # libggml-cuda.so goes to the cuda component.
 install(CODE "
   file(GLOB _hodeia_llama_so \"$<TARGET_FILE_DIR:Hodeia>/lib*.so*\")

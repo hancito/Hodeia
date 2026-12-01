@@ -13,13 +13,11 @@ set(HODEIA_PLATFORM_LINUX ON)
 # A. Shared-library name mapping + static library paths
 # ===========================================================================
 set(_PLAT              "linux")
-set(_SHARED_LLAMA      "libllama.so.0")
-set(_SHARED_LLAMA_COMM "libllama-common.so.0")
-set(_SHARED_MTMD       "libmtmd.so.0")
-set(_SHARED_GGML       "libggml.so.0")
-set(_SHARED_GGML_BASE  "libggml-base.so.0")
-set(_SHARED_GGML_CUDA  "libggml-cuda.so.0")
-set(_SHARED_GGML_VK    "libggml-vulkan.so.0")
+hodeia_llama_lib(_SHARED_LLAMA llama)
+hodeia_llama_lib(_SHARED_LLAMA_COMM llama-common)
+hodeia_llama_lib(_SHARED_MTMD mtmd)
+hodeia_llama_lib(_SHARED_GGML ggml)
+hodeia_llama_lib(_SHARED_GGML_BASE ggml-base)
 set(_SHARED_GGML_METAL "")
 set(_VECTOREC_EXT      "vec0.so")
 set(_STATIC_EXT        ".a")
@@ -93,17 +91,6 @@ add_compile_definitions("HODEIA_BACKEND_${_upper}")
 # HODEIA_BACKEND_* compile definition.
 set(_LLAMA_LINK_DIR "${_LLAMA_BASE}")
 
-# ===========================================================================
-# B2. llama.cpp backend-specific shared libs (linked only if present)
-# ===========================================================================
-set(_BACKEND_SHARED_LIBS "")
-if(_SHARED_GGML_CUDA AND EXISTS "${_LLAMA_LINK_DIR}/${_SHARED_GGML_CUDA}")
-  list(APPEND _BACKEND_SHARED_LIBS "${_LLAMA_LINK_DIR}/${_SHARED_GGML_CUDA}")
-endif()
-if(_SHARED_GGML_VK AND EXISTS "${_LLAMA_LINK_DIR}/${_SHARED_GGML_VK}")
-  list(APPEND _BACKEND_SHARED_LIBS "${_LLAMA_LINK_DIR}/${_SHARED_GGML_VK}")
-endif()
-
 # --- Link variables consumed by src/CMakeLists.txt ---
 # The app links the core libs only.  The CPU backend is a runtime-loadable
 # MODULE: ggml-base does NOT link any ggml-cpu-* lib (it has no such NEEDED
@@ -117,10 +104,6 @@ set(LLAMA_LINK_LIBS
     ${_LLAMA_LINK_DIR}/${_SHARED_MTMD}
     ${_LLAMA_LINK_DIR}/${_SHARED_GGML}
     ${_LLAMA_LINK_DIR}/${_SHARED_GGML_BASE})
-
-if(_BACKEND_SHARED_LIBS)
-  list(APPEND LLAMA_LINK_LIBS ${_BACKEND_SHARED_LIBS})
-endif()
 
 # ===========================================================================
 # B3. In-tree static third-party libs (MuPDF / Tesseract / Leptonica)
@@ -213,7 +196,7 @@ function(hodeia_linux_deploy TARGET)
       COMMENT "Copying bundled model tree")
 
   # --- llama.cpp .so (single flat dir, all backends) ---
-  # Every backend .so — versioned core libs (libX.so.0 / libX.so.0.N.M) AND the
+  # Every backend .so — versioned core libs (libX.so.N) AND the
   # unversioned MODULE libs (libggml-cpu-<microarch>.so, libggml-cuda.so,
   # libggml-vulkan.so) — must sit next to the binary so ggml can dlopen the best
   # CPU variant and auto-detect the GPU at runtime.  They all live in the single
@@ -223,19 +206,21 @@ function(hodeia_linux_deploy TARGET)
   file(GLOB _LLAMA_DEPLOY_SO "${_LLAMA_LINK_DIR}/lib*.so" "${_LLAMA_LINK_DIR}/lib*.so.*")
   list(REMOVE_DUPLICATES _LLAMA_DEPLOY_SO)
   add_custom_command(TARGET ${TARGET} POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -DDIR=$<TARGET_FILE_DIR:${TARGET}> -DSTAGED=${_LLAMA_LINK_DIR}
+          -P ${CMAKE_SOURCE_DIR}/cmake/RemoveOldLlama.cmake
       COMMAND ${CMAKE_COMMAND} -E copy_if_different
           ${_LLAMA_DEPLOY_SO}
           $<TARGET_FILE_DIR:${TARGET}>
       COMMENT "Copying llama.cpp .so (CPU variants + Vulkan/CUDA + core)")
 
-  # --- Unversioned symlinks (libX.so -> libX.so.0) ---
-  # The linker resolves the .so.0 by SONAME, but create the unversioned dev
+  # --- Unversioned symlinks (libX.so -> libX.so.N) ---
+  # The linker resolves the .so.N by SONAME, but create the unversioned dev
   # symlinks for every deployed .so (cheap, and keeps the dir self-consistent).
-  file(GLOB _LLAMA_SYMLINK_SRC "${_LLAMA_LINK_DIR}/lib*.so.0")
+  file(GLOB _LLAMA_SYMLINK_SRC "${_LLAMA_LINK_DIR}/lib*.so.[0-9]*")
   set(_SYMLINK_CMDS "")
   foreach(_so ${_LLAMA_SYMLINK_SRC})
-    get_filename_component(_base "${_so}" NAME)   # libX.so.0
-    string(REGEX REPLACE "\\.so\\.0$" ".so" _ln "${_base}")
+    get_filename_component(_base "${_so}" NAME)   # libX.so.N
+    string(REGEX REPLACE "\\.so\\.[0-9]+$" ".so" _ln "${_base}")
     list(APPEND _SYMLINK_CMDS COMMAND ${CMAKE_COMMAND} -E create_symlink ${_base} $<TARGET_FILE_DIR:${TARGET}>/${_ln})
   endforeach()
   add_custom_command(TARGET ${TARGET} POST_BUILD

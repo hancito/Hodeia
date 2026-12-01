@@ -35,11 +35,11 @@ message(WARNING
 # A. Shared-library name mapping + library paths
 # ===========================================================================
 set(_PLAT              "mac")
-set(_SHARED_LLAMA      "libllama.0.dylib")
-set(_SHARED_LLAMA_COMM "libllama-common.0.dylib")
-set(_SHARED_MTMD       "libmtmd.0.dylib")
-set(_SHARED_GGML       "libggml.0.dylib")
-set(_SHARED_GGML_BASE  "libggml-base.0.dylib")
+hodeia_llama_lib(_SHARED_LLAMA llama)
+hodeia_llama_lib(_SHARED_LLAMA_COMM llama-common)
+hodeia_llama_lib(_SHARED_MTMD mtmd)
+hodeia_llama_lib(_SHARED_GGML ggml)
+hodeia_llama_lib(_SHARED_GGML_BASE ggml-base)
 set(_VECTOREC_EXT      "vec0.so")      # the name SqliteDb loads
 set(_STATIC_EXT        ".a")
 
@@ -176,9 +176,9 @@ function(hodeia_mac_deploy TARGET)
       COMMENT "Copying bundled model tree")
 
   # --- llama.cpp libraries (single flat dir, all backends) ---
-  # Core (libX.0.dylib) and modules (libggml-cpu-<microarch>.so,
+  # Core (libX.N.dylib) and modules (libggml-cpu-<microarch>.so,
   # libggml-metal.so) next to the binary: ggml looks for the modules there.
-  # Their @rpath/libX.0.dylib references resolve through the executable's rpath
+  # Their @rpath/libX.N.dylib references resolve through the executable's rpath
   # (@executable_path), so no install_name_tool: it would break their signature.
   file(GLOB _LLAMA_DEPLOY_LIBS "${_LLAMA_LINK_DIR}/*.dylib" "${_LLAMA_LINK_DIR}/*.so")
   add_custom_command(TARGET ${TARGET} POST_BUILD

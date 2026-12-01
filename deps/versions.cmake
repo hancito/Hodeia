@@ -7,8 +7,8 @@
 # ---------------------------------------------------------------------------
 
 set(LLAMA_URL        https://github.com/ggml-org/llama.cpp.git)
-set(LLAMA_TAG        v0.9.0)
-set(LLAMA_COMMIT     cd959bae99ff4bed22bef2604f45241c09bbb8c8)
+set(LLAMA_TAG        v1.1.0)
+set(LLAMA_COMMIT     171527522610996f5f0acf12334e185156ca8f44)
 
 set(MUPDF_URL        https://github.com/ArtifexSoftware/mupdf.git)
 set(MUPDF_TAG        1.28.7)
