@@ -117,6 +117,7 @@ QVariantList profiles() {
     Agents::Profile profile;
     Agents::Availability availability;
   };
+  Agents::refreshPath();
   QList<Entry> entries;
   for (const Agents::Profile &p : Agents::Registry::instance().profiles())
     entries.append({p, Agents::availability(p)});

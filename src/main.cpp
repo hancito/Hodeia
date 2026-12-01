@@ -20,6 +20,7 @@
 #include "thememanager.h"
 #include "agentchatcontroller.h"
 #include "agentguard.h"
+#include "agentprocess.h"
 #include "reindexcontroller.h"
 #include "zoterocontroller.h"
 
@@ -437,6 +438,9 @@ int main(int argc, char *argv[]) {
 
   // Register custom fonts
   registerApplicationFonts(app.applicationDirPath() + "/Fonts");
+
+  // The agents installed since the program that starts HodeIA was started.
+  Agents::refreshPath();
 
   // Create ConfigManager
   ConfigManager configManager;

@@ -22,6 +22,11 @@ struct Availability {
 /// Look for the program of `profile` and the runtimes it requires.
 Availability availability(const Profile &profile);
 
+/// Windows: adds to this process's PATH the folders that were added to the
+/// user's or the system's since it (or the program that started it) started,
+/// so that an agent installed meanwhile is found.  Main thread only.
+void refreshPath();
+
 /// Name and download page of a runtime ("node" -> Node.js).
 QString runtimeName(const QString &runtime);
 QString runtimeUrl(const QString &runtime);

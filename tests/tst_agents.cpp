@@ -98,6 +98,7 @@ private slots:
   void userProfileOverrides();
   void splitCommand();
   void availability();
+  void refreshPath();
 
   // ACP
   void acpSessionParams();
@@ -234,9 +235,22 @@ void TestAgents::availability() {
   QString message = startFailureMessage(p, "process error");
   QVERIFY2(message.contains("not installed") && message.contains("get it"), qPrintable(message));
 
-  // A Node.js agent where there is no Node.js (empty PATH).
+  // A Node.js agent where there is no Node.js (empty PATH): a script needs
+  // it, a compiled program brings its own.
+  QFile script(m_dir->filePath("agent.cmd"));
+  QVERIFY(script.open(QIODevice::WriteOnly));
+  script.write("#!/usr/bin/env node\n");
+  script.close();
   p.command = quoted(FAKE_ACP_AGENT);
   p.runtimes = {"node"};
+  {
+    const QByteArray path = qgetenv("PATH");
+    qputenv("PATH", m_dir->path().toLocal8Bit());
+    const bool ok = Agents::availability(p).ok();
+    qputenv("PATH", path);
+    QVERIFY(ok);
+  }
+  p.command = quoted(qPrintable(script.fileName()));
   const QByteArray path = qgetenv("PATH");
   qputenv("PATH", m_dir->path().toLocal8Bit());
   const Availability a = Agents::availability(p);
@@ -250,6 +264,25 @@ void TestAgents::availability() {
   // The built-in Node.js agents say so.
   QCOMPARE(Registry::instance().profile("qwen")->runtimes, QStringList{"node"});
   QVERIFY(Registry::instance().profile("claude")->runtimes.isEmpty());
+}
+
+// A folder of the registered PATH missing from the process's is added, once.
+void TestAgents::refreshPath() {
+#ifdef Q_OS_WIN
+  const QByteArray path = qgetenv("PATH");
+  qputenv("PATH", "C:\\first");
+  Agents::refreshPath();
+  const QByteArray once = qgetenv("PATH");
+  Agents::refreshPath();
+  const QByteArray twice = qgetenv("PATH");
+  qputenv("PATH", path);
+  QVERIFY(once.startsWith("C:\\first;")); // what was there stays first
+  QVERIFY(once.toLower().contains("\\system32"));
+  QVERIFY(!once.contains('%'));
+  QCOMPARE(twice, once);
+#else
+  QSKIP("Windows only");
+#endif
 }
 
 /* ── ACP ───────────────────────────────────────────────────────── */

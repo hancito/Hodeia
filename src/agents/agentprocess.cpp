@@ -2,10 +2,20 @@
 
 #include <QCoreApplication>
 #include <QDebug>
+#include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QProcessEnvironment>
+#include <QSet>
 #include <QStandardPaths>
+
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
 namespace Agents {
 
@@ -38,13 +48,73 @@ bool programFound(const QString &program) {
     return info.exists();
   return !QStandardPaths::findExecutable(program).isEmpty();
 }
+
+/// A compiled program, not a script: an agent packaged with its own Node.js.
+bool isNative(const QString &program) {
+  const QFileInfo info(program);
+  QFile file(info.isAbsolute() ? program
+                               : QStandardPaths::findExecutable(program));
+  if (!file.open(QIODevice::ReadOnly))
+    return false;
+  const QByteArray magic = file.read(4);
+  // Windows, Linux, macOS (arm64 / x86_64, universal).
+  return magic.startsWith("MZ") || magic == "\x7f" "ELF" ||
+         magic == "\xcf\xfa\xed\xfe" || magic == "\xca\xfe\xba\xbe";
+}
+
+#ifdef Q_OS_WIN
+QStringList registryPath(HKEY root, const wchar_t *key) {
+  DWORD size = 0;
+  const DWORD flags = RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ; // %VAR% expanded
+  if (RegGetValueW(root, key, L"Path", flags, nullptr, nullptr, &size) !=
+      ERROR_SUCCESS)
+    return {};
+  std::wstring value(size / sizeof(wchar_t) + 1, L'\0');
+  size = DWORD(value.size() * sizeof(wchar_t));
+  if (RegGetValueW(root, key, L"Path", flags, nullptr, value.data(), &size) !=
+      ERROR_SUCCESS)
+    return {};
+  return QString::fromWCharArray(value.c_str()).split(u';', Qt::SkipEmptyParts);
+}
+#endif
 } // namespace
+
+void refreshPath() {
+#ifdef Q_OS_WIN
+  const auto normalized = [](const QString &dir) {
+    return QDir::cleanPath(QDir::fromNativeSeparators(dir.trimmed())).toLower();
+  };
+  QString path = qEnvironmentVariable("PATH");
+  QSet<QString> known;
+  for (const QString &dir : path.split(u';', Qt::SkipEmptyParts))
+    known.insert(normalized(dir));
+  bool changed = false;
+  for (const QString &dir :
+       registryPath(HKEY_LOCAL_MACHINE, L"SYSTEM\\CurrentControlSet\\Control\\"
+                                        L"Session Manager\\Environment") +
+           registryPath(HKEY_CURRENT_USER, L"Environment")) {
+    if (dir.trimmed().isEmpty() || known.contains(normalized(dir)))
+      continue;
+    known.insert(normalized(dir));
+    if (!path.isEmpty() && !path.endsWith(u';'))
+      path += u';';
+    path += dir.trimmed();
+    changed = true;
+  }
+  if (changed)
+    // Not qputenv(): it would lose the characters outside the code page.
+    _wputenv_s(L"PATH", path.toStdWString().c_str());
+#endif
+}
 
 Availability availability(const Profile &profile) {
   Availability a;
   const QStringList parts = QProcess::splitCommand(profile.command.trimmed());
   a.installed = !parts.isEmpty() && programFound(parts.first());
   for (const QString &runtime : profile.runtimes) {
+    // Only its npm package needs Node.js.
+    if (runtime == "node" && a.installed && isNative(parts.first()))
+      continue;
     const QString program = runtime == "uv" ? QStringLiteral("uvx") : runtime;
     if (!programFound(program))
       a.missingRuntimes.append(runtime);
