@@ -1,5 +1,6 @@
 #include "localbackend.h"
 
+#include "cudadevices.h"
 #include "inferenceengine.h"
 #include "vramfit.h"
 
@@ -38,6 +39,7 @@ LocalBackend::LocalBackend(QObject *parent) : QObject(parent) {
 
 void LocalBackend::ensureRuntime() {
   if (!s_backendsLoaded) {
+    CudaDevices::hideUnsupported();
     // Auto-detect CUDA, Metal, Vulkan, etc.  In a release build this runs
     // SILENT (ggml_backend_load_all_from_path sets silent=true under NDEBUG),
     // so a backend that fails to load produces no diagnostic at all.  To

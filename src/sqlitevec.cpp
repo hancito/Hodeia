@@ -1,5 +1,6 @@
 #include "sqlitevec.h"
 #include "configmanager.h"
+#include "cudadevices.h"
 
 #include "llama.h"
 #include "llamacpp/common/common.h"
@@ -81,6 +82,7 @@ bool SqliteVecManager::initialize(const QString &modelPath) {
   // filtered log callback installed by main.cpp (initLlamaLogging).
   static std::once_flag s_initFlag;
   std::call_once(s_initFlag, []() {
+    CudaDevices::hideUnsupported();
     ggml_backend_load_all();
     llama_backend_init();
   });

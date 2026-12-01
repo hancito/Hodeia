@@ -121,6 +121,7 @@ add_library(HodeiaEngine STATIC
     openalex.cpp
     citationrepository.cpp
     systemmemory.cpp
+    cudadevices.cpp
     queryworker.cpp
     retriever.cpp
     reindexer.cpp
