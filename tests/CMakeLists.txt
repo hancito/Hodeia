@@ -8,8 +8,15 @@ function(hodeia_add_test name)
   qt_add_executable(${name} ${name}.cpp)
   target_link_libraries(${name} PRIVATE HodeiaEngine Qt6::Test Qt6::Network Qt6::Gui)
   add_test(NAME ${name} COMMAND ${name})
-  # No display needed: QtTest's offscreen platform for any Gui code.
-  set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+  if(WIN32)
+    # The offscreen platform has no fonts on Windows (no text in the generated
+    # PDFs).  The plugins are Qt's: the app's may not be deployed here.
+    set_tests_properties(${name} PROPERTIES ENVIRONMENT
+        "QT_QPA_PLATFORM=windows;QT_QPA_PLATFORM_PLUGIN_PATH=${QT6_INSTALL_PREFIX}/${QT6_INSTALL_PLUGINS}/platforms")
+  else()
+    # No display needed: QtTest's offscreen platform for any Gui code.
+    set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+  endif()
   # Windows has no rpath: copy the DLLs the test links (Qt6Test.dll... —
   # windeployqt only ships the app's) next to it, so it runs from ctest
   # and on its own.  COMMAND_EXPAND_LISTS: one argument per DLL.

@@ -423,8 +423,12 @@ void TestAgents::acpExpand() {
                   {"hook", "${guard} web_*"}},
       p, "/work");
   const QJsonObject o = v.toObject();
-  QCOMPARE(o.keys(), (QStringList{"/state/hermes/a.json", "hook"}));
-  QCOMPARE(o.value("/state/hermes/a.json").toArray(), (QJsonArray{"/opt/my agent/hermes", "x /work"}));
+  // Native separators; what follows the placeholder is kept as it is.
+  const QString file = QDir::toNativeSeparators("/state/hermes") + "/a.json";
+  QCOMPARE(o.keys().size(), 2);
+  QVERIFY(o.contains(file) && o.contains("hook"));
+  QCOMPARE(o.value(file).toArray(),
+           (QJsonArray{"/opt/my agent/hermes", "x " + QDir::toNativeSeparators("/work")}));
   QCOMPARE(o.value("hook").toString(), QString("\"/opt/Hodeia App/Hodeia\" --agent-guard web_*"));
 }
 
