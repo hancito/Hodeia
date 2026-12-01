@@ -148,7 +148,11 @@ Item {
             StyledButton {
                 text: qsTr("Cancel")
                 DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
-                onClicked: modelDownloader.cancel()
+                // As "Later": not offered at startup any more; the menu stays.
+                onClicked: {
+                    modelDownloader.cancel();
+                    configManager.modelPromptDismissed = true;
+                }
             }
             // Keeps what was received, resumed from the Models menu.
             StyledButton {

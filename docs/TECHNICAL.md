@@ -771,7 +771,7 @@ Located at the Qt `AppDataLocation` (Linux/macOS: `~/.local/share/Hodeia/config.
 - **`language`** — `"en"` (default) or `"fr"`. Changing it reloads the translator and re-loads the QML engine.
 - **`backendList`** — one object per backend; `Llama.cpp` is the local backend (empty `url`). The others have an `api`: `"openai"` (OpenAI-compatible endpoint), `"anthropic"`, or `"agent"` with `agent` (the profile id: `claude`, `codex`, `qwen`, `antigravity`, `hermes`) and an optional command in `url`.
 - **`agentMode`** — the last state of the **Agent mode** switch of the Query window.
-- **`modelPromptDismissed`** — the user chose "Later" when the default model was offered: not offered at startup any more. Reset when its download starts.
+- **`modelPromptDismissed`** — the user chose "Later" when the default model was offered, or canceled its download: not offered at startup any more. Reset when its download starts.
 - RAG tuning (`topK`, `maxPages`) and the model temperature are also persisted by the config manager.
 
 Setters save to disk automatically on every change.
