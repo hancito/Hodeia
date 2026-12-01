@@ -3,9 +3,8 @@
 // For more documentation on how to configure debug tasks,
 // see: https://zed.dev/docs/debugger
 //
-// The "build" step only runs `cmake --build`: build/Debug and build/Sanitize
-// must have been configured once (tasks "Linux: Configure Debug" /
-// "Linux: Configure Sanitize").  CMake re-configures automatically afterwards.
+// The "build" step configures and builds with scripts/hodeia.sh; the dependencies
+// must have been built once (task "Linux: Build Dependencies").
 [
   {
     "label": "Debug Hodeia (GDB)",
@@ -15,8 +14,8 @@
     "args": [],
     "cwd": "$ZED_WORKTREE_ROOT",
     "build": {
-      "command": "cmake",
-      "args": ["--build", "build/Debug"],
+      "command": "scripts/hodeia.sh",
+      "args": ["build", "Debug"],
       "cwd": "$ZED_WORKTREE_ROOT",
     },
   },
@@ -28,8 +27,8 @@
     "args": [],
     "cwd": "$ZED_WORKTREE_ROOT",
     "build": {
-      "command": "cmake",
-      "args": ["--build", "build/Debug"],
+      "command": "scripts/hodeia.sh",
+      "args": ["build", "Debug"],
       "cwd": "$ZED_WORKTREE_ROOT",
     },
   },
@@ -49,8 +48,8 @@
       "UBSAN_OPTIONS": "abort_on_error=1:print_stacktrace=1:halt_on_error=1",
     },
     "build": {
-      "command": "cmake",
-      "args": ["--build", "build/Sanitize"],
+      "command": "scripts/hodeia.sh",
+      "args": ["build", "Sanitize"],
       "cwd": "$ZED_WORKTREE_ROOT",
     },
   },

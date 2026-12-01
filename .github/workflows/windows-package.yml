@@ -1,11 +1,10 @@
 # Windows installer (Inno Setup): Hodeia-<version>-x64.exe.
 #
-# Same chain as a local Windows build (scripts/Windows/*.ps1):
-#   MSVC + Ninja, Qt (aqtinstall, msvc2022_64), vcpkg manifest (MuPDF from the
-#   overlay port, Tesseract, Leptonica, Vulkan loader), llama.cpp built with
-#   build-llama.ps1 (every CPU variant + Vulkan + CUDA), sqlite-vec with
-#   build-sqlitevec.ps1, then package-app.ps1 (windeployqt output + Inno
-#   Setup).  The CUDA runtime (cudart, cuBLAS) is bundled by the deploy step
+# Same chain as a local Windows build (scripts/hodeia.ps1):
+#   MSVC + Ninja, Qt (aqtinstall, msvc2022_64), the dependencies of deps/
+#   (llama.cpp with every CPU variant + Vulkan + CUDA, sqlite-vec, and vcpkg:
+#   MuPDF from the overlay port, Tesseract, Leptonica, Vulkan loader), then
+#   package-app.ps1 (windeployqt output + Inno Setup).  The CUDA runtime (cudart, cuBLAS) is bundled by the deploy step
 #   (cmake/PlatformWindows.cmake); the installer stays under the 2 GiB
 #   release-asset limit (package-app.ps1 checks it).
 #
@@ -38,16 +37,9 @@ env:
   CUDA_DIR: C:\cuda
   # Components of redistrib_<CUDA_VERSION>.json needed to build ggml-cuda.
   CUDA_COMPONENTS: cuda_nvcc cuda_crt libnvvm cuda_cudart libcublas cccl cuda_nvrtc cuda_profiler_api
-  # Pinned dependency versions — keep in sync with scripts/Linux/build_deps.sh.
-  LLAMA_VER: v0.9.0
-  MUPDF_VER: 1.28.6
-  SQLITEVEC_VER: v0.1.10-alpha.4
-  DEPS: C:\d          # short path: vcpkg / MuPDF hit MAX_PATH otherwise
+  # --deps-dir: a short path, vcpkg / MuPDF hit MAX_PATH otherwise.
+  DEPS: C:\d
   VCPKG_BINARY_SOURCES: clear;files,C:\vcpkg-cache,readwrite
-  # vcpkg builds ports in a clean environment: let the libmupdf overlay port
-  # see where the MuPDF checkout is (else it falls back to a local dev path).
-  MUPDF_LOCAL_SOURCE: C:\d\mupdf
-  VCPKG_KEEP_ENV_VARS: MUPDF_LOCAL_SOURCE
 
 defaults:
   run:
@@ -228,71 +220,35 @@ jobs:
           path: ${{ env.QT_DIR }}
           key: ${{ steps.qt.outputs.cache-primary-key }}
 
-      # ── Third-party sources ─────────────────────────────────────────────
-      - name: Fetch dependency sources
-        run: |
-          New-Item -ItemType Directory -Force $env:DEPS | Out-Null
-          git clone -q --depth 1 --branch $env:LLAMA_VER https://github.com/ggml-org/llama.cpp.git "$env:DEPS\llama.cpp"
-          git clone -q --depth 1 --branch $env:SQLITEVEC_VER https://github.com/asg017/sqlite-vec.git "$env:DEPS\sqlite-vec"
-          git clone -q --depth 1 --branch $env:MUPDF_VER https://github.com/ArtifexSoftware/mupdf.git "$env:DEPS\mupdf"
-          git -C "$env:DEPS\mupdf" submodule update --init --depth 1
-          if ($LASTEXITCODE -ne 0) { throw "MuPDF submodules failed" }
-
-      # ── llama.cpp (every CPU variant + Vulkan + CUDA) ──────────────────────────
-      - name: Cache llama.cpp
-        id: llama
+      # ── llama.cpp (every CPU variant + Vulkan + CUDA), SQLite, sqlite-vec ──
+      - name: Cache the dependencies
+        id: deps
         uses: actions/cache/restore@v6
         with:
-          path: external/lib/windows/llamacpp
-          key: llama-win-${{ env.LLAMA_VER }}-vk${{ env.VULKAN_VERSION }}-cuda${{ env.CUDA_VERSION }}-${{ hashFiles('scripts/Windows/build-llama.ps1') }}
+          path: ${{ env.DEPS }}\install
+          key: deps-win-vk${{ env.VULKAN_VERSION }}-cuda${{ env.CUDA_VERSION }}-${{ hashFiles('deps/**', '!deps/vcpkg/**') }}
 
-      - name: Build llama.cpp
-        if: steps.llama.outputs.cache-hit != 'true'
+      - name: Build the dependencies
+        if: steps.deps.outputs.cache-hit != 'true'
         run: |
-          ./scripts/Windows/build-llama.ps1 -SourceDir "$env:DEPS\llama.cpp" `
-            -Backends cpu,vulkan,cuda -VulkanSdk $env:VULKAN_SDK -CudaToolkit $env:CUDA_DIR
-          if (-not (Test-Path external/lib/windows/llamacpp/ggml-cuda.dll)) {
-            throw "ggml-cuda.dll was not built (CUDA configure failed?)"
-          }
+          ./scripts/hodeia.ps1 deps llama sqlite sqlitevec --backends 'cpu,vulkan,cuda' `
+            --deps-dir $env:DEPS --vcpkg $env:VCPKG_INSTALLATION_ROOT
+          if ($LASTEXITCODE -ne 0) { throw "hodeia deps failed" }
 
-      - name: Save llama.cpp to the cache
-        if: steps.llama.outputs.cache-hit != 'true'
+      - name: Save the dependencies to the cache
+        if: steps.deps.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
-          path: external/lib/windows/llamacpp
-          key: ${{ steps.llama.outputs.cache-primary-key }}
-
-      # ── sqlite-vec (vec0.dll) ───────────────────────────────────────────
-      # The git tree only has sqlite-vec.h.tmpl; its Makefile fills it with
-      # envsubst.  Same substitution here, then build-sqlitevec.ps1.
-      - name: Build sqlite-vec
-        run: |
-          $src = "$env:DEPS\sqlite-vec"
-          $version = (Get-Content "$src\VERSION" -Raw).Trim()
-          $parts = $version.Split('.')
-          $values = [ordered]@{
-            '${VERSION_MAJOR}' = $parts[0]
-            '${VERSION_MINOR}' = $parts[1]
-            '${VERSION_PATCH}' = $parts[2].Split('-')[0]
-            '${VERSION}'       = $version
-            '${DATE}'          = (Get-Date -Format 'yyyy-MM-ddTHH:mm:ssZ')
-            '${SOURCE}'        = (git -C $src rev-parse HEAD)
-          }
-          $header = Get-Content "$src\sqlite-vec.h.tmpl" -Raw
-          foreach ($k in $values.Keys) { $header = $header.Replace($k, $values[$k]) }
-          Set-Content -Path "$src\sqlite-vec.h" -Value $header -NoNewline
-          ./scripts/Windows/build-sqlitevec.ps1 -SourceDir $src
+          path: ${{ env.DEPS }}\install
+          key: ${{ steps.deps.outputs.cache-primary-key }}
 
       # ── vcpkg (MuPDF overlay, Tesseract, Leptonica, Vulkan loader) ──────
-      # The stamp folds the MuPDF checkout into the libmupdf port ABI; the
-      # binary cache is keyed on the manifest, the overlay port (stamp
-      # included) and the vcpkg checkout of the runner image.
+      # The binary cache is keyed on the manifest, the overlay ports, the pinned
+      # versions (MuPDF) and the vcpkg checkout of the runner image.
       - name: Prepare vcpkg
         id: vcpkg
         run: |
-          "VCPKG_ROOT=$env:VCPKG_INSTALLATION_ROOT" | Add-Content $env:GITHUB_ENV
           New-Item -ItemType Directory -Force C:\vcpkg-cache | Out-Null
-          ./scripts/Windows/update-mupdf-stamp.ps1 -MupdfSourceDir "$env:DEPS\mupdf"
           "commit=$(git -C $env:VCPKG_INSTALLATION_ROOT rev-parse HEAD)" | Add-Content $env:GITHUB_OUTPUT
 
       # Restore/save split, one entry per run: the packages built before a
@@ -303,8 +259,8 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: C:\vcpkg-cache
-          key: vcpkg-${{ steps.vcpkg.outputs.commit }}-${{ hashFiles('vcpkg.json', 'vcpkg-overlay/**') }}-${{ github.run_id }}
-          restore-keys: vcpkg-${{ steps.vcpkg.outputs.commit }}-${{ hashFiles('vcpkg.json', 'vcpkg-overlay/**') }}-
+          key: vcpkg-${{ steps.vcpkg.outputs.commit }}-${{ hashFiles('deps/vcpkg/**', 'deps/versions.cmake') }}-${{ github.run_id }}
+          restore-keys: vcpkg-${{ steps.vcpkg.outputs.commit }}-${{ hashFiles('deps/vcpkg/**', 'deps/versions.cmake') }}-
 
       # Source tarballs come from many hosts (codeberg, sourceforge...) that
       # time out now and then: retry; ports already built come back from the
@@ -312,12 +268,11 @@ jobs:
       - name: vcpkg install
         id: vcpkg-install
         run: |
-          $env:MUPDF_LOCAL_SOURCE = "$env:DEPS\mupdf"
           $before = (Get-ChildItem C:\vcpkg-cache -Recurse -File).Count
           $ok = $false
           foreach ($attempt in 1..3) {
-            & "$env:VCPKG_ROOT\vcpkg.exe" install --triplet x64-windows `
-              --overlay-ports "$PWD\vcpkg-overlay\ports" --clean-after-build
+            ./scripts/hodeia.ps1 deps vcpkg --backends 'cpu,vulkan,cuda' `
+              --deps-dir $env:DEPS --vcpkg $env:VCPKG_INSTALLATION_ROOT
             if ($LASTEXITCODE -eq 0) { $ok = $true; break }
             if ($attempt -lt 3) {
               Write-Host "::warning::vcpkg install failed (attempt $attempt/3), retrying in $(120 * $attempt) s"
@@ -338,19 +293,18 @@ jobs:
       # ── Hodeia ──────────────────────────────────────────────────────────
       - name: Configure
         run: |
-          $env:MUPDF_LOCAL_SOURCE = "$env:DEPS\mupdf"
-          cmake -S . -B build -G Ninja `
+          cmake -S . -B build/Release -G Ninja `
             -DCMAKE_BUILD_TYPE=Release `
-            "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT\scripts\buildsystems\vcpkg.cmake" `
+            "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT\scripts\buildsystems\vcpkg.cmake" `
             "-DCMAKE_PREFIX_PATH=$env:QT_DIR\$env:QT_VERSION\msvc2022_64" `
-            "-DVCPKG_OVERLAY_PORTS=$PWD\vcpkg-overlay\ports" `
-            "-DVCPKG_INSTALLED_DIR=$PWD\vcpkg_installed" `
-            "-DMUPDF_LOCAL_SOURCE=$($env:DEPS -replace '\\','/')/mupdf"
+            -DVCPKG_TARGET_TRIPLET=x64-windows -DVCPKG_MANIFEST_MODE=OFF `
+            "-DVCPKG_INSTALLED_DIR=$($env:DEPS -replace '\\','/')/vcpkg/installed" `
+            "-DHODEIA_DEPS_DIR=$($env:DEPS -replace '\\','/')"
           if ($LASTEXITCODE -ne 0) { throw "CMake configure failed" }
 
       - name: Build
         run: |
-          cmake --build build
+          cmake --build build/Release
           if ($LASTEXITCODE -ne 0) { throw "Build failed" }
 
       # ── Installer ───────────────────────────────────────────────────────
@@ -362,18 +316,18 @@ jobs:
           }
 
       - name: Package
-        run: ./scripts/Windows/package-app.ps1 -BuildDir build
+        run: ./scripts/Windows/package-app.ps1
 
       - name: Upload the installer
         uses: actions/upload-artifact@v7
         with:
           name: hodeia-windows-x64
-          path: dist/*.exe
+          path: build/dist/*.exe
           compression-level: 0   # already compressed
 
       - name: Attach to the GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
-          files: dist/*.exe
+          files: build/dist/*.exe
           prerelease: ${{ contains(github.ref_name, 'rc') || contains(github.ref_name, 'beta') }}

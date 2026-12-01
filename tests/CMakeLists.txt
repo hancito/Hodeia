@@ -55,7 +55,7 @@ hodeia_add_test(tst_summaryformat)
 hodeia_add_test(tst_conversationformat)
 # Reads the exported PDF back with MuPDF.
 target_include_directories(tst_conversationformat PRIVATE
-    ${EXTERNAL}/include ${MUPDF_INC})
+    ${EXTERNAL_INC} ${MUPDF_INC})
 target_link_libraries(tst_conversationformat PRIVATE ${MUPDF_LIB_TARGETS})
 hodeia_add_test(tst_metadataresolver)
 hodeia_add_test(tst_citationformat)

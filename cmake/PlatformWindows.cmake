@@ -9,14 +9,13 @@
 #   * MuPDF / Tesseract / Leptonica / Vulkan: provided by vcpkg (x64-windows
 #     triplet).  Configure with:
 #         cmake -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake
-#     See vcpkg.json at the repo root for the pinned packages.
+#     (scripts/hodeia.ps1 does it.)  Packages: deps/vcpkg/vcpkg.json.
 #       - libmupdf     → static .lib on Windows (no MuPDF DLL to ship).
 #       - tesseract    → dynamic; depends on leptonica + image codecs.
 #       - vulkan-loader→ dynamic; provides vulkan-1.dll.
-#   * llama.cpp: pre-built MSVC DLLs shipped in-tree under
-#     external/lib/windows/llamacpp/ (all three backends: CPU + Vulkan + CUDA).
-#     They are linked via import libraries generated at configure time with
-#     llvm-dlltool (part of the MSVC LLVM toolset).  ggml auto-selects the CPU
+#   * llama.cpp: MSVC DLLs built by deps/ into
+#     build/deps/install/lib/llamacpp/ (all three backends: CPU + Vulkan + CUDA).
+#     They are linked via the import libraries staged with them.  ggml auto-selects the CPU
 #     variant and the backend at runtime via ggml_backend_load_all().
 #
 # The top-level CMakeLists.txt includes this file AFTER HODEIA_PLATFORM_WIN=ON
@@ -27,7 +26,7 @@
 set(HODEIA_PLATFORM_WIN ON)
 
 # ===========================================================================
-# A. External library locations (staged by scripts/build-llama.ps1)
+# A. External library locations (staged by deps/)
 # ===========================================================================
 set(_PLAT                 "windows")
 set(_VECTOREC_EXT         "vec0.dll")
@@ -37,44 +36,30 @@ set(_STATIC_EXT           ".a")
 # SINGLE flat directory.  All DLLs (core + every CPU variant + ggml-cuda +
 # ggml-vulkan) and all import libs live side by side, sharing one ggml-base ABI
 # (required because every backend links the same ggml-base target).
-set(_LLAMA_BASE        "${CMAKE_SOURCE_DIR}/external/lib/${_PLAT}/llamacpp")
+set(_LLAMA_BASE        "${HODEIA_DEPS_PREFIX}/lib/llamacpp")
 set(_LLAMA_CPU         "${_LLAMA_BASE}")
 set(_LLAMA_VULKAN      "${_LLAMA_BASE}")
 set(_LLAMA_CUDA        "${_LLAMA_BASE}")
-set(_SQLITEVEC_LIB     "${CMAKE_SOURCE_DIR}/external/lib/${_PLAT}/sqlitevec/${_VECTOREC_EXT}")
+set(_SQLITEVEC_LIB     "${HODEIA_DEPS_PREFIX}/lib/sqlitevec/${_VECTOREC_EXT}")
 
 # ===========================================================================
 # B. vcpkg integration
 # ===========================================================================
 # The vcpkg toolchain file is passed on the command line:
 #   -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake
-# When it is active, VCPKG_ROOT is defined by the toolchain file.  We locate
-# the installed triplet root so the deploy step can ship the runtime DLLs.
-if(DEFINED ENV{VCPKG_ROOT} AND NOT DEFINED VCPKG_ROOT)
-  set(VCPKG_ROOT "$ENV{VCPKG_ROOT}")
-endif()
+# The packages are installed by "hodeia.ps1 deps" into
+# <HODEIA_DEPS_DIR>/vcpkg/installed, passed as VCPKG_INSTALLED_DIR.  The deploy
+# step ships the runtime DLLs found there.
 set(VCPKG_TARGET_TRIPLET "x64-windows")
-# The project uses vcpkg manifest mode which installs to a project-local
-# vcpkg_installed/ directory.  Check that first, then fall back to the
-# global $VCPKG_ROOT/installed/ path.
-set(_VCPKG_INSTALLED_LOCAL "${CMAKE_SOURCE_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}")
-set(_VCPKG_INSTALLED "${VCPKG_ROOT}/installed/${VCPKG_TARGET_TRIPLET}")
-if(EXISTS "${_VCPKG_INSTALLED_LOCAL}")
-  set(_VCPKG_INSTALLED "${_VCPKG_INSTALLED_LOCAL}")
-endif()
-if(NOT EXISTS "${_VCPKG_INSTALLED}")
-  message(WARNING
-    "vcpkg toolchain not active or packages not installed.\n"
-    "  Run:  vcpkg install --triplet x64-windows   (from the repo root)\n"
-    "  Expected installed root: ${_VCPKG_INSTALLED}")
-endif()
+get_filename_component(_VCPKG_INSTALLED
+    "${HODEIA_DEPS_DIR}/vcpkg/installed/${VCPKG_TARGET_TRIPLET}" ABSOLUTE)
 
 # --- MuPDF (static on Windows → no DLL to ship) -----------------------------
 find_package(unofficial-libmupdf QUIET)
 if(NOT unofficial-libmupdf_FOUND)
   message(WARNING
     "vcpkg package 'unofficial-libmupdf' not found.\n"
-    "  Install with:  vcpkg install libmupdf --triplet x64-windows")
+    "  Run:  scripts/hodeia.ps1 deps")
 endif()
 
 # --- Tesseract + Leptonica (dynamic) ---------------------------------------
@@ -83,7 +68,7 @@ find_package(Leptonica QUIET)
 if(NOT Tesseract_FOUND OR NOT Leptonica_FOUND)
   message(WARNING
     "vcpkg packages 'tesseract'/'leptonica' not found.\n"
-    "  Install with:  vcpkg install tesseract --triplet x64-windows")
+    "  Run:  scripts/hodeia.ps1 deps")
 endif()
 
 # --- Vulkan loader (dynamic) -----------------------------------------------
@@ -102,7 +87,7 @@ endif()
 
 # ===========================================================================
 # C. llama.cpp libraries (link against the MSVC import libs staged by
-#    scripts/build-llama.ps1 from the llama.cpp build tree)
+#    deps/ from the llama.cpp build tree)
 # ===========================================================================
 # llama.cpp is built with GGML_BACKEND_DL + GGML_CPU_ALL_VARIANTS:
 #   - ggml-base links ggml-cpu-x64 (the baseline CPU kernels) -- import lib needed
@@ -116,7 +101,7 @@ foreach(_name llama llama-common mtmd ggml ggml-base ggml-cpu-x64)
   if(EXISTS "${_lib}")
     list(APPEND LLAMA_LINK_LIBS "${_lib}")
   else()
-    message(WARNING "llama.cpp import lib missing: ${_lib} (run build-dependencies.ps1)")
+    message(WARNING "llama.cpp import lib missing: ${_lib} (run scripts/hodeia.ps1 deps)")
   endif()
 endforeach()
 if(EXISTS "${_LLAMA_CUDA}/ggml-cuda.dll")

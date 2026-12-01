@@ -241,40 +241,28 @@ jobs:
         id: deps
         uses: actions/cache/restore@v6
         with:
-          path: |
-            external/lib/linux
-            external/include/leptonica
-            external/include/tesseract
-            external/include/mupdf
-            external/include/llamacpp
-            external/include/SqliteVec
-          key: deps-${{ matrix.id }}-cuda${{ env.CUDA_VERSION }}-${{ hashFiles('scripts/Linux/build_deps.sh') }}
+          path: build/deps/install
+          key: deps-${{ matrix.id }}-cuda${{ env.CUDA_VERSION }}-${{ hashFiles('deps/**') }}
 
       - name: Build third-party dependencies
         if: steps.deps.outputs.cache-hit != 'true'
         run: |
-          HODEIA_CUDA=1 scripts/Linux/build_deps.sh "$RUNNER_TEMP/deps"
+          scripts/hodeia.sh deps --backends cpu,vulkan,cuda
           # Free the disk: the CUDA build tree alone takes several GB.
-          rm -rf "$RUNNER_TEMP/deps"
+          rm -rf build/deps/src build/deps/work
           df -h .
 
       - name: Save third-party dependencies to the cache
         if: steps.deps.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
-          path: |
-            external/lib/linux
-            external/include/leptonica
-            external/include/tesseract
-            external/include/mupdf
-            external/include/llamacpp
-            external/include/SqliteVec
+          path: build/deps/install
           key: ${{ steps.deps.outputs.cache-primary-key }}
 
       # ── Hodeia ──────────────────────────────────────────────────────────
       - name: Configure
         run: |
-          cmake -S . -B build -G Ninja \
+          cmake -S . -B build/Release -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_C_COMPILER=${{ matrix.cc }} -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} \
             -DCMAKE_PREFIX_PATH="$QT_DIR/$QT_VERSION/gcc_64" \
@@ -282,14 +270,14 @@ jobs:
             -DHODEIA_PKG_DISTRO=${{ matrix.format == 'DEB' && matrix.image || '' }}
 
       - name: Build
-        run: cmake --build build
+        run: cmake --build build/Release
 
       # Every library in /opt/hodeia must resolve against the bundled Qt or
       # the system: report the missing ones by file before packaging.
       - name: Check the install tree
         run: |
           stage="$RUNNER_TEMP/stage"
-          cmake --install build --prefix "$stage"
+          cmake --install build/Release --prefix "$stage"
           status=0
           while IFS= read -r -d '' f; do
             file -b "$f" | grep -q '^ELF' || continue
@@ -306,19 +294,19 @@ jobs:
           exit $status
 
       - name: Package
-        working-directory: build
+        working-directory: build/Release
         run: cpack -G ${{ matrix.format }}
 
       - name: Upload the package
         uses: actions/upload-artifact@v7
         with:
           name: hodeia-${{ matrix.id }}
-          path: build/*.${{ matrix.ext }}
+          path: build/Release/*.${{ matrix.ext }}
           compression-level: 0   # already compressed
 
       - name: Attach to the GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
-          files: build/*.${{ matrix.ext }}
+          files: build/Release/*.${{ matrix.ext }}
           prerelease: ${{ contains(github.ref_name, 'rc') || contains(github.ref_name, 'beta') }}

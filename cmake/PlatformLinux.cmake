@@ -24,14 +24,14 @@ set(_SHARED_GGML_METAL "")
 set(_VECTOREC_EXT      "vec0.so")
 set(_STATIC_EXT        ".a")
 
-# Platform-specific static library paths (in-tree, pre-compiled)
-set(_MUPDF_LIB         "${CMAKE_SOURCE_DIR}/external/lib/${_PLAT}/libmupdf${_STATIC_EXT}")
-set(_MUPDF_THIRD_LIB   "${CMAKE_SOURCE_DIR}/external/lib/${_PLAT}/libmupdf-third${_STATIC_EXT}")
-set(_MUPDF_THREADS_LIB "${CMAKE_SOURCE_DIR}/external/lib/${_PLAT}/libmupdf-threads${_STATIC_EXT}")
-set(_TESS_LIB          "${CMAKE_SOURCE_DIR}/external/lib/${_PLAT}/libtesseract${_STATIC_EXT}")
-set(_LEPTO_LIB         "${CMAKE_SOURCE_DIR}/external/lib/${_PLAT}/libleptonica${_STATIC_EXT}")
-set(_LLAMA_BASE        "${CMAKE_SOURCE_DIR}/external/lib/${_PLAT}/llamacpp")
-set(_SQLITEVEC_LIB     "${CMAKE_SOURCE_DIR}/external/lib/${_PLAT}/sqlitevec/${_VECTOREC_EXT}")
+# Third-party libraries, built and staged by deps/ (scripts/hodeia.sh deps)
+set(_MUPDF_LIB         "${HODEIA_DEPS_PREFIX}/lib/libmupdf${_STATIC_EXT}")
+set(_MUPDF_THIRD_LIB   "${HODEIA_DEPS_PREFIX}/lib/libmupdf-third${_STATIC_EXT}")
+set(_MUPDF_THREADS_LIB "${HODEIA_DEPS_PREFIX}/lib/libmupdf-threads${_STATIC_EXT}")
+set(_TESS_LIB          "${HODEIA_DEPS_PREFIX}/lib/libtesseract${_STATIC_EXT}")
+set(_LEPTO_LIB         "${HODEIA_DEPS_PREFIX}/lib/libleptonica${_STATIC_EXT}")
+set(_LLAMA_BASE        "${HODEIA_DEPS_PREFIX}/lib/llamacpp")
+set(_SQLITEVEC_LIB     "${HODEIA_DEPS_PREFIX}/lib/sqlitevec/${_VECTOREC_EXT}")
 
 # ===========================================================================
 # B. GPU backend discovery (CUDA > Vulkan > CPU)
@@ -151,7 +151,7 @@ set(TESS_LEPTO_TARGETS hodeia_tesseract)
 # ===========================================================================
 # C. Platform-specific system libraries
 # ===========================================================================
-# On Linux the app links the in-tree static third-party libs and a set of
+# On Linux the app links the static third-party libs of deps/ and a set of
 # system shared libs (image codecs, pthread, dl, z).  Set here; linked in
 # src/CMakeLists.txt so the target definitions stay in one place.
 set(HODEIA_SYSTEM_LIBS pthread dl m z png jpeg tiff)

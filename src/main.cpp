@@ -225,7 +225,7 @@ static void llamaLogCallback(enum ggml_log_level level, const char *text,
                   QString::fromUtf8(text ? text : ""));
 }
 
-// From llama.cpp common/log.h (not staged in external/include): messages
+// From llama.cpp common/log.h (not staged in the include folder of deps/): messages
 // above this verbosity are dropped by libcommon's own logger ("cmn ..."
 // lines), which writes to stderr directly rather than through
 // llama_log_set.  LOG_LEVEL_WARN = 2 keeps warnings and errors only.

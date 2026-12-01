@@ -5,18 +5,18 @@
 #
 #   * llama.cpp is built ONCE (CPU + Metal combined) with GGML_BACKEND_DL +
 #     GGML_CPU_ALL_VARIANTS and staged into a SINGLE flat directory:
-#       external/lib/mac/llamacpp/
-#     Every .dylib — core, every ggml-cpu-<microarch> variant, and the Metal
+#       build/deps/install/lib/llamacpp/   (scripts/hodeia.sh deps)
+#     Every library — core, every ggml-cpu-<microarch> variant, and the Metal
 #     GPU backend — shares one ggml-base ABI and lives in the same folder.
 #   * The app links the CORE libs only (llama, llama-common, mtmd, ggml,
-#     ggml-base) + the Metal backend if present.  Every CPU microarch variant
-#     is a runtime-loadable MODULE: ggml_backend_load_all() dlopens the best
+#     ggml-base: .dylib).  Metal and every CPU microarch variant are
+#     runtime-loadable MODULEs (.so, also on macOS: ggml looks for that name): ggml_backend_load_all() dlopens the best
 #     ggml-cpu-<microarch> for the host CPU and auto-detects Metal.
 #   * GPU backend on macOS is Metal only (no CUDA / Vulkan), so there is no
 #     LLAMA_FORCE_BACKEND option (Linux has one for CPU/CUDA/Vulkan).
-#   * Deployment: copy dylibs next to the binary, set @executable_path install
-#     names (install_name_tool), ship vec0.dylib + libomp.dylib, run
-#     macdeployqt.  (No patchelf — that is Linux-only.)
+#   * Deployment: copy the libraries next to the binary (they find each other
+#     through the executable's rpath, @executable_path), ship vec0.so +
+#     libomp.dylib, run macdeployqt.  (No patchelf — that is Linux-only.)
 #
 # NOTE: macOS support is EXPERIMENTAL and the app is NOT yet available for
 # macOS.  This file follows the Linux schema but has not been validated on a
@@ -35,24 +35,23 @@ message(WARNING
 # A. Shared-library name mapping + library paths
 # ===========================================================================
 set(_PLAT              "mac")
-set(_SHARED_LLAMA      "libllama.dylib")
-set(_SHARED_LLAMA_COMM "libllama-common.dylib")
-set(_SHARED_MTMD       "libmtmd.dylib")
-set(_SHARED_GGML       "libggml.dylib")
-set(_SHARED_GGML_BASE  "libggml-base.dylib")
-set(_SHARED_GGML_METAL "libggml-metal.dylib")
-set(_VECTOREC_EXT      "vec0.dylib")
+set(_SHARED_LLAMA      "libllama.0.dylib")
+set(_SHARED_LLAMA_COMM "libllama-common.0.dylib")
+set(_SHARED_MTMD       "libmtmd.0.dylib")
+set(_SHARED_GGML       "libggml.0.dylib")
+set(_SHARED_GGML_BASE  "libggml-base.0.dylib")
+set(_VECTOREC_EXT      "vec0.so")      # the name SqliteDb loads
 set(_STATIC_EXT        ".a")
 
-# In-tree static third-party libs (MuPDF / Tesseract / Leptonica).
-set(_MUPDF_LIB         "${CMAKE_SOURCE_DIR}/external/lib/${_PLAT}/libmupdf${_STATIC_EXT}")
-set(_MUPDF_THIRD_LIB   "${CMAKE_SOURCE_DIR}/external/lib/${_PLAT}/libmupdf-third${_STATIC_EXT}")
-set(_MUPDF_THREADS_LIB "${CMAKE_SOURCE_DIR}/external/lib/${_PLAT}/libmupdf-threads${_STATIC_EXT}")
-set(_TESS_LIB          "${CMAKE_SOURCE_DIR}/external/lib/${_PLAT}/libtesseract${_STATIC_EXT}")
-set(_LEPTO_LIB         "${CMAKE_SOURCE_DIR}/external/lib/${_PLAT}/libleptonica${_STATIC_EXT}")
+# Third-party libraries, built and staged by deps/ (scripts/hodeia.sh deps)
+set(_MUPDF_LIB         "${HODEIA_DEPS_PREFIX}/lib/libmupdf${_STATIC_EXT}")
+set(_MUPDF_THIRD_LIB   "${HODEIA_DEPS_PREFIX}/lib/libmupdf-third${_STATIC_EXT}")
+set(_MUPDF_THREADS_LIB "${HODEIA_DEPS_PREFIX}/lib/libmupdf-threads${_STATIC_EXT}")
+set(_TESS_LIB          "${HODEIA_DEPS_PREFIX}/lib/libtesseract${_STATIC_EXT}")
+set(_LEPTO_LIB         "${HODEIA_DEPS_PREFIX}/lib/libleptonica${_STATIC_EXT}")
 # llama.cpp — single flat dir (all backends), mirroring the Linux build.
-set(_LLAMA_BASE        "${CMAKE_SOURCE_DIR}/external/lib/${_PLAT}/llamacpp")
-set(_SQLITEVEC_LIB     "${CMAKE_SOURCE_DIR}/external/lib/${_PLAT}/sqlitevec/${_VECTOREC_EXT}")
+set(_LLAMA_BASE        "${HODEIA_DEPS_PREFIX}/lib/llamacpp")
+set(_SQLITEVEC_LIB     "${HODEIA_DEPS_PREFIX}/lib/sqlitevec/${_VECTOREC_EXT}")
 
 # ===========================================================================
 # B. Backend — Metal only (the only GPU backend on macOS)
@@ -77,16 +76,6 @@ add_compile_definitions("HODEIA_BACKEND_${_upper}")
 
 set(_LLAMA_LINK_DIR "${_LLAMA_BASE}")
 
-# ===========================================================================
-# B2. llama.cpp backend-specific shared lib (linked only if present)
-# ===========================================================================
-# The Metal backend is a runtime-loadable MODULE; link it if the dylib was
-# staged, otherwise the app simply runs CPU-only (ggml-metal is not dlopened).
-set(_BACKEND_SHARED_LIBS "")
-if(EXISTS "${_LLAMA_LINK_DIR}/${_SHARED_GGML_METAL}")
-  list(APPEND _BACKEND_SHARED_LIBS "${_LLAMA_LINK_DIR}/${_SHARED_GGML_METAL}")
-endif()
-
 # --- Link variables consumed by src/CMakeLists.txt ---
 # The app links the CORE libs only.  The CPU backend is a runtime-loadable
 # MODULE: ggml-base does NOT link any ggml-cpu-* dylib (no such NEEDED entry) —
@@ -101,24 +90,30 @@ set(LLAMA_LINK_LIBS
     ${_LLAMA_LINK_DIR}/${_SHARED_GGML}
     ${_LLAMA_LINK_DIR}/${_SHARED_GGML_BASE})
 
-if(_BACKEND_SHARED_LIBS)
-  list(APPEND LLAMA_LINK_LIBS ${_BACKEND_SHARED_LIBS})
-endif()
-
 # ===========================================================================
 # B3. In-tree static third-party libs (MuPDF / Tesseract / Leptonica)
-#     Linked into HodeiaEngine in src/CMakeLists.txt.  MuPDF is built with
-#     MUPDF_BUILD_THIRD_PARTY=ON so it embeds all image-codec deps; the OCR
-#     stack (tesseract -> leptonica) is linked directly.
+#     Linked into HodeiaEngine in src/CMakeLists.txt.  MuPDF embeds its
+#     image codecs (libmupdf-third); those of the OCR stack (tesseract ->
+#     leptonica) come from Homebrew, macdeployqt bundles their dylibs.
 # ===========================================================================
 set(MUPDF_LIB_TARGETS
     ${_MUPDF_LIB}
     ${_MUPDF_THIRD_LIB}
     ${_MUPDF_THREADS_LIB})
 
-set(TESS_LEPTO_TARGETS
-    ${_TESS_LIB}
-    ${_LEPTO_LIB})
+find_package(PNG REQUIRED)
+find_package(JPEG REQUIRED)
+find_package(TIFF REQUIRED)
+find_package(ZLIB REQUIRED)
+add_library(hodeia_leptonica STATIC IMPORTED)
+set_target_properties(hodeia_leptonica PROPERTIES
+    IMPORTED_LOCATION "${_LEPTO_LIB}"
+    INTERFACE_LINK_LIBRARIES "PNG::PNG;JPEG::JPEG;TIFF::TIFF;ZLIB::ZLIB")
+add_library(hodeia_tesseract STATIC IMPORTED)
+set_target_properties(hodeia_tesseract PROPERTIES
+    IMPORTED_LOCATION "${_TESS_LIB}"
+    INTERFACE_LINK_LIBRARIES "hodeia_leptonica")
+set(TESS_LEPTO_TARGETS hodeia_tesseract)
 
 # ===========================================================================
 # C. Platform-specific system libraries
@@ -140,9 +135,9 @@ endif()
 # ===========================================================================
 # D. POST_BUILD — deployment (requires the Hodeia target to exist)
 #    Called from src/CMakeLists.txt after the target is created.
-#    Mirrors hodeia_linux_deploy: copy the whole llama.cpp .dylib set (core +
-#    every CPU variant + Metal) next to the binary, fix @executable_path
-#    install names, ship vec0.dylib + libomp.dylib, then macdeployqt.
+#    Mirrors hodeia_linux_deploy: copy the whole llama.cpp set (core + every
+#    CPU variant + Metal) next to the binary, ship vec0.so + libomp.dylib, then
+#    macdeployqt.
 # ===========================================================================
 function(hodeia_mac_deploy TARGET)
   # The executable lives in <app>.app/Contents/MacOS/; assets go next to it.
@@ -180,40 +175,24 @@ function(hodeia_mac_deploy TARGET)
           $<TARGET_FILE_DIR:${TARGET}>/Resources/Models/Embedders
       COMMENT "Copying bundled model tree")
 
-  # --- llama.cpp .dylib (single flat dir, all backends) ---
-  # Every backend .dylib — core (libX.dylib) AND the unversioned MODULE libs
-  # (ggml-cpu-<microarch> variants, ggml-metal) — must sit next to the binary
-  # so ggml can dlopen the best CPU variant and auto-detect Metal at runtime.
-  # They all live in the single flat ${_LLAMA_LINK_DIR} dir, so copy the whole
-  # set.  (A glob of just the core names would drop the CPU-variant modules.)
-  file(GLOB _LLAMA_DEPLOY_DYLIB "${_LLAMA_LINK_DIR}/*.dylib")
-  list(REMOVE_DUPLICATES _LLAMA_DEPLOY_DYLIB)
+  # --- llama.cpp libraries (single flat dir, all backends) ---
+  # Core (libX.0.dylib) and modules (libggml-cpu-<microarch>.so,
+  # libggml-metal.so) next to the binary: ggml looks for the modules there.
+  # Their @rpath/libX.0.dylib references resolve through the executable's rpath
+  # (@executable_path), so no install_name_tool: it would break their signature.
+  file(GLOB _LLAMA_DEPLOY_LIBS "${_LLAMA_LINK_DIR}/*.dylib" "${_LLAMA_LINK_DIR}/*.so")
   add_custom_command(TARGET ${TARGET} POST_BUILD
       COMMAND ${CMAKE_COMMAND} -E copy_if_different
-          ${_LLAMA_DEPLOY_DYLIB}
+          ${_LLAMA_DEPLOY_LIBS}
           $<TARGET_FILE_DIR:${TARGET}>
-      COMMENT "Copying llama.cpp .dylib (CPU variants + Metal + core)")
-
-  # --- Fix @rpath → @executable_path on every deployed .dylib ---
-  # macOS dylibs carry an install name; point each at @executable_path so the
-  # app finds its siblings next to the binary without an @rpath entry.  (This
-  # is the macOS equivalent of the Linux patchelf --set-rpath '$$ORIGIN'.)
-  set(_MAC_INSTALL_NAME_CMDS "")
-  foreach(_dy IN LISTS _LLAMA_DEPLOY_DYLIB)
-    get_filename_component(_dy_NAME "${_dy}" NAME)
-    list(APPEND _MAC_INSTALL_NAME_CMDS
-      COMMAND install_name_tool -id @executable_path/${_dy_NAME} $<TARGET_FILE_DIR:${TARGET}>/${_dy_NAME})
-  endforeach()
-  add_custom_command(TARGET ${TARGET} POST_BUILD
-      ${_MAC_INSTALL_NAME_CMDS}
-      COMMENT "Setting @executable_path install names on llama .dylib")
+      COMMENT "Copying llama.cpp libraries (CPU variants + Metal + core)")
 
   # --- sqlite-vec extension ---
   if(EXISTS "${_SQLITEVEC_LIB}")
     add_custom_command(TARGET ${TARGET} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${_SQLITEVEC_LIB}"
-            $<TARGET_FILE_DIR:${TARGET}>/vec0.dylib
+            $<TARGET_FILE_DIR:${TARGET}>/${_VECTOREC_EXT}
         COMMENT "Copying sqlite-vec extension")
   else()
     message(WARNING "sqlite-vec ${_VECTOREC_EXT} not found at ${_SQLITEVEC_LIB} — RAG vector search will be unavailable.")

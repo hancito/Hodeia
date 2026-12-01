@@ -30,12 +30,14 @@ arch=(x86_64)
 url="https://github.com/hancito/Hodeia"
 license=('AGPL-3.0-only')
 
-# Pinned dependency versions (must match scripts/Linux/get_depedencies.sh)
+# Pinned dependency versions (prepare() checks them against deps/versions.cmake)
 _llama_ver=v0.9.0
 _mupdf_ver=1.28.6
 _tess_ver=5.5.4
 _lepto_ver=1.87.0
 _sqlitevec_ver=v0.1.10-alpha.4
+_sqlite_ver=3.53.2
+_sqlite_zip=2026/sqlite-amalgamation-3530200
 
 depends=(
   'qt6-base'          # Core, Gui, Network, Concurrent
@@ -68,7 +70,7 @@ install=hodeia.install
 # No global LTO: makepkg would add -flto to the dependencies too, and their
 # static libs (built with gcc) would then hold GCC LTO bytecode that clang
 # cannot link.  LTO is enabled for Hodeia only (HODEIA_ENABLE_LTO, as in the
-# "Linux: Configure Release" Zed task).  No -debug split package.
+# "Linux: Build & Run (Release)" Zed task).  No -debug split package.
 options=(!lto !debug)
 
 # All sources are git clones pinned to a tag:
@@ -82,6 +84,7 @@ source=(
   "tesseract::git+https://github.com/tesseract-ocr/tesseract.git#tag=${_tess_ver}"
   "leptonica::git+https://github.com/DanBloomberg/leptonica.git#tag=${_lepto_ver}"
   "sqlite-vec::git+https://github.com/asg017/sqlite-vec.git#tag=${_sqlitevec_ver}"
+  "https://www.sqlite.org/${_sqlite_zip}.zip"
   "hodeia.desktop"
 )
 sha256sums=(
@@ -91,6 +94,7 @@ sha256sums=(
   'SKIP'
   'SKIP'
   'SKIP'
+  '8a310d0a16c7a90cacd4c884e70faa51c902afed2a89f63aaa0126ab83558a32'
   'SKIP'
 )
 
@@ -142,10 +146,15 @@ prepare() {
   git -C mupdf submodule sync          # re-resolve URLs kept from a previous run
   git -C mupdf submodule update --init --depth 1
 
-  # Fresh staging dirs for the built libraries (the headers tracked in the
-  # repo are replaced by the ones matching the versions built here).
-  rm -rf Hodeia/external/lib/linux
-  mkdir -p Hodeia/external/lib/linux
+  # ── The versions above must be those of the app's sources ───────────────
+  local spec
+  for spec in LLAMA_TAG:$_llama_ver MUPDF_TAG:$_mupdf_ver TESSERACT_TAG:$_tess_ver \
+      LEPTONICA_TAG:$_lepto_ver SQLITEVEC_TAG:$_sqlitevec_ver SQLITE_VERSION:$_sqlite_ver; do
+    if ! grep -qE "^set\(${spec%%:*} +${spec#*:}\)" Hodeia/deps/versions.cmake; then
+      echo "ERROR: ${spec%%:*} is not ${spec#*:} in deps/versions.cmake" >&2
+      return 1
+    fi
+  done
 }
 
 build() {
@@ -154,137 +163,44 @@ build() {
   export CXXFLAGS+=" -ffile-prefix-map=${srcdir}=."
 
   local hodeia_src="${srcdir}/Hodeia"
-  local ext_lib="${hodeia_src}/external/lib/linux"
-  local ext_inc="${hodeia_src}/external/include"
+  local deps_dir="${srcdir}/deps"
 
-  # ── 1. Leptonica (static) ──────────────────────────────────────────────
-  echo ">> Building Leptonica"
-  local lepto_src="${srcdir}/leptonica"
-  local lepto_build="${srcdir}/leptonica-build"
-  cmake -S "$lepto_src" -B "$lepto_build" -G Ninja \
-    -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
-    -DBUILD_SHARED_LIBS=OFF \
-    -DBUILD_PROG=OFF \
-    -DENABLE_PNG=ON -DENABLE_JPEG=ON -DENABLE_TIFF=ON -DENABLE_ZLIB=ON \
-    -DENABLE_GIF=OFF -DENABLE_WEBP=OFF -DENABLE_OPENJPEG=OFF
-  cmake --build "$lepto_build"
-  # Tesseract consumes Leptonica from its build tree: point the generated
-  # config at the build-tree + source headers (as build_tesseract.sh does).
-  sed -i \
-    "s|set(Leptonica_INCLUDE_DIRS.*|set(Leptonica_INCLUDE_DIRS \"${lepto_build}/src;${lepto_src}/src\")|" \
-    "$lepto_build/LeptonicaConfig.cmake"
-
-  install -Dm644 "$lepto_build/src/libleptonica.a" "$ext_lib/libleptonica.a"
-  rm -rf "$ext_inc/leptonica"
-  mkdir -p "$ext_inc/leptonica"
-  cp "$lepto_src"/src/*.h "$ext_inc/leptonica/"
-  [ -f "$lepto_build/src/config_auto.h" ] && cp "$lepto_build/src/config_auto.h" "$ext_inc/leptonica/"
-
-  # ── 2. Tesseract (static, LSTM only) ───────────────────────────────────
-  echo ">> Building Tesseract"
-  local tess_src="${srcdir}/tesseract"
-  local tess_build="${srcdir}/tesseract-build"
-  cmake -S "$tess_src" -B "$tess_build" -G Ninja \
-    -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
-    -DBUILD_SHARED_LIBS=OFF \
-    -DBUILD_TRAINING_TOOLS=OFF \
-    -DBUILD_TESTS=OFF \
-    -DDISABLED_LEGACY_ENGINE=ON \
-    -DDISABLE_TIFF=ON -DDISABLE_ARCHIVE=ON -DDISABLE_CURL=ON \
-    -DGRAPHICS_DISABLED=ON \
-    -DLeptonica_DIR="$lepto_build" \
-    -DCMAKE_CXX_FLAGS="${CXXFLAGS} -DDISABLED_LEGACY_ENGINE=1"
-  cmake --build "$tess_build"
-
-  install -Dm644 "$tess_build/libtesseract.a" "$ext_lib/libtesseract.a"
-  rm -rf "$ext_inc/tesseract"
-  mkdir -p "$ext_inc/tesseract"
-  cp "$tess_src"/include/tesseract/*.h "$ext_inc/tesseract/"
-  # Generated header (version.h) lives in the build tree.
-  cp "$tess_build"/include/tesseract/*.h "$ext_inc/tesseract/" 2>/dev/null || true
-
-  # ── 3. MuPDF (static) ──────────────────────────────────────────────────
-  echo ">> Building MuPDF"
-  # libmupdf-threads.a is not part of `libs` (it normally comes with `tools`).
-  make -C "${srcdir}/mupdf" libs libmupdf-threads build=release \
-    HAVE_X11=no HAVE_GLFW=no HAVE_GLUT=no
-  cp "${srcdir}"/mupdf/build/release/libmupdf*.a "$ext_lib/"
-  rm -rf "$ext_inc/mupdf"
-  cp -r "${srcdir}/mupdf/include/mupdf" "$ext_inc/"
-
-  # ── 4. sqlite-vec (loadable extension) ─────────────────────────────────
-  echo ">> Building sqlite-vec"
-  make -C "${srcdir}/sqlite-vec" loadable
-  install -Dm755 "${srcdir}/sqlite-vec/dist/vec0.so" "$ext_lib/sqlitevec/vec0.so"
-  install -Dm644 "${srcdir}/sqlite-vec/sqlite-vec.h" "$ext_inc/SqliteVec/sqlite-vec.h"
-
-  # ── 5. llama.cpp (CPU + Vulkan; CUDA is in hodeia-cuda) ────────────────
-  echo ">> Building llama.cpp"
-  local llama_src="${srcdir}/llama.cpp"
-  local llama_build="${srcdir}/llama-build"
-  local targets=(--target llama --target mtmd --target llama-common --target ggml --target ggml-vulkan)
-  local cpu_flags
+  # ── 1. Dependencies (deps/CMakeLists.txt), from the sources above ───────
+  # CPU + Vulkan; CUDA is in hodeia-cuda.
+  local cpu_args=(-DHODEIA_CPU_VARIANTS=ON -DHODEIA_LLAMA_ARGS= -DHODEIA_SQLITEVEC_AVX=ON)
   if [ "${HODEIA_PORTABLE:-0}" = 1 ]; then
     echo ">> Portable build: every CPU variant, picked at runtime"
-    cpu_flags=(-DGGML_NATIVE=OFF -DGGML_CPU_ALL_VARIANTS=ON)
   else
+    local cpu_flags
     mapfile -t cpu_flags < <(_ggml_host_cpu_flags)
     echo ">> Native build: CPU backend for this machine only:" \
       $(printf '%s\n' "${cpu_flags[@]}" | grep '=ON' | sed 's/-DGGML_//; s/=ON//')
-    cpu_flags+=(-DGGML_NATIVE=OFF -DGGML_CPU_ALL_VARIANTS=OFF)
-    targets+=(--target ggml-cpu)
+    local avx=OFF
+    grep -qm1 '^flags.* avx2 ' /proc/cpuinfo && avx=ON
+    cpu_args=(-DHODEIA_CPU_VARIANTS=OFF
+      "-DHODEIA_LLAMA_ARGS=$(IFS=';'; echo "${cpu_flags[*]}")"
+      -DHODEIA_SQLITEVEC_AVX=$avx)
   fi
-  cmake -S "$llama_src" -B "$llama_build" -G Ninja \
-    -DCMAKE_BUILD_TYPE=Release \
-    -DBUILD_SHARED_LIBS=ON \
-    -DLLAMA_BUILD_COMMON=ON \
-    -DLLAMA_BUILD_MTMD=ON \
-    -DLLAMA_BUILD_TESTS=OFF \
-    -DLLAMA_BUILD_EXAMPLES=OFF \
-    -DLLAMA_BUILD_SERVER=OFF \
-    -DLLAMA_CURL=OFF \
-    -DGGML_BACKEND_DL=ON \
-    "${cpu_flags[@]}" \
-    -DGGML_VULKAN=ON \
-    -DGGML_CUDA=OFF
-  cmake --build "$llama_build" "${targets[@]}"
+  cmake -S "$hodeia_src/deps" -B "$deps_dir/work" -G Ninja \
+    -DHODEIA_DEPS_DIR="$deps_dir" \
+    -DHODEIA_BACKENDS=cpu,vulkan \
+    "${cpu_args[@]}" \
+    -DHODEIA_SOURCE_LLAMA="${srcdir}/llama.cpp" \
+    -DHODEIA_SOURCE_MUPDF="${srcdir}/mupdf" \
+    -DHODEIA_SOURCE_TESSERACT="${srcdir}/tesseract" \
+    -DHODEIA_SOURCE_LEPTONICA="${srcdir}/leptonica" \
+    -DHODEIA_SOURCE_SQLITEVEC="${srcdir}/sqlite-vec" \
+    -DHODEIA_SOURCE_SQLITE="${srcdir}/${_sqlite_zip##*/}"
+  cmake --build "$deps_dir/work"
 
-  # Fresh staging dir: no stale CPU variants from a previous (portable) build.
-  local llama_lib="$ext_lib/llamacpp"
-  rm -rf "$llama_lib"
-  mkdir -p "$llama_lib"
-  cp "$llama_build"/bin/lib*.so.*        "$llama_lib/"   # versioned core libs
-  # Only the CPU backend(s) of the selected mode (a reused build dir may still
-  # hold the other mode's libraries).
-  if [ "${HODEIA_PORTABLE:-0}" = 1 ]; then
-    cp "$llama_build"/bin/libggml-cpu-*.so "$llama_lib/"   # every variant
-  else
-    cp "$llama_build"/bin/libggml-cpu.so "$llama_lib/"     # this CPU only
-  fi
-  cp "$llama_build"/bin/libggml-vulkan.so "$llama_lib/"
-  find "$llama_lib" -maxdepth 1 -type l -delete
-
-  local llama_inc="$ext_inc/llamacpp"
-  rm -f "$llama_inc"/*.h
-  rm -rf "$llama_inc/common"
-  mkdir -p "$llama_inc/common/jinja"
-  cp "$llama_src"/include/llama.h \
-     "$llama_src"/include/llama-cpp.h \
-     "$llama_src"/ggml/include/*.h \
-     "$llama_src"/tools/mtmd/mtmd.h \
-     "$llama_src"/tools/mtmd/mtmd-helper.h  "$llama_inc/"
-  cp "$llama_src"/common/{chat,common,sampling,peg-parser,json,json-schema}.h "$llama_inc/common/"
-  cp "$llama_src"/common/jinja/*.h "$llama_inc/common/jinja/"
-
-  # ── 6. Hodeia ──────────────────────────────────────────────────────────
+  # ── 2. Hodeia ──────────────────────────────────────────────────────────
   echo ">> Building Hodeia"
   # Fresh build dir: the deploy step only adds libraries next to the binary,
   # it never removes ones left over from a previous build.
   rm -rf "${srcdir}/build"
   CC=clang CXX=clang++ cmake -S "$hodeia_src" -B "${srcdir}/build" -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
+    -DHODEIA_DEPS_DIR="$deps_dir" \
     -DHODEIA_ENABLE_LTO=ON
   cmake --build "${srcdir}/build"
 }
@@ -296,7 +212,7 @@ package() {
   # Ship only the runtime files of the self-contained folder.
   install -d "$dest"
   install -Dm755 "$out/Hodeia" "$dest/Hodeia"
-  # The build-tree RPATH also lists $srcdir/.../external/lib/linux/llamacpp:
+  # The build-tree RPATH also lists $srcdir/deps/install/lib/llamacpp:
   # only the shipped folder must be searched.
   patchelf --set-rpath '$ORIGIN' "$dest/Hodeia"
   cp -a "$out"/lib*.so "$out"/lib*.so.* "$dest/"

@@ -125,23 +125,21 @@ HodeIA is a C++/Qt application with a modular build: a top-level `CMakeLists.txt
 - **Ninja** (Linux / macOS / Windows)
 - **vcpkg** (Windows only) — provides MuPDF, Tesseract, Leptonica, and the Vulkan loader
 
-Third-party libraries are staged into `external/` per platform:
+`deps/` fetches the third-party libraries at the versions pinned in `deps/versions.cmake` and builds them into `build/deps/` (not tracked by git):
 
-- **Linux** — pre-compiled in-tree static libs + the llama.cpp `.so` set (built once for CPU + CUDA + Vulkan).
-- **Windows** — pre-built MSVC llama.cpp DLLs + `vec0.dll`, with MuPDF / Tesseract / Leptonica / Vulkan from vcpkg.
-- **macOS** — you compile llama.cpp (Metal), MuPDF, Tesseract, Leptonica, and sqlite-vec into `external/lib/mac/`.
+- **Linux / macOS** — llama.cpp, MuPDF, Tesseract, Leptonica, SQLite and sqlite-vec, all from source.
+- **Windows** — llama.cpp, SQLite and sqlite-vec from source; MuPDF, Tesseract, Leptonica and the Vulkan loader through vcpkg.
 
-### Per-platform entry points
+### Building
 
-| Platform | Script (from the repo root)                                                       | What it does                                                                                                                                        |
-| -------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Linux    | `scripts/Linux/get_depedencies.sh` → then CMake                                   | Clones/locates sources, then `scripts/Linux/build_{llama,mupdf,tesseract,sqlitevec}.sh` stage each dependency. Build the app with CMake + Ninja.    |
-| Windows  | `scripts/Windows/build-dependencies.ps1`, then `scripts/Windows/build-app.ps1`    | Stages llama.cpp + sqlite-vec, runs `vcpkg install`, configures (MSVC + Ninja) + builds. All three backends ship; best is auto-detected at runtime. |
-| macOS    | **Not yet available** — see [TECHNICAL.md](docs/TECHNICAL.md#macos-apple-silicon) | Experimental & untested. When released: compile the five dependencies, then CMake + Ninja; `macdeployqt` bundles everything into `Hodeia.app`.      |
+| Platform | Commands (from the repo root)                                                        |
+| -------- | ------------------------------------------------------------------------------------ |
+| Linux    | `scripts/hodeia.sh deps`, then `scripts/hodeia.sh build Release`                     |
+| Windows  | `scripts\hodeia.ps1 deps`, then `scripts\hodeia.ps1 build Release`                   |
+| macOS    | Same as Linux. **Not yet available**: experimental and untested.                     |
 
-> The Windows scripts live in `scripts/Windows/`, the Linux scripts in `scripts/Linux/`.
-> Run the PowerShell scripts from a **VS Developer Prompt** (MSVC toolchain on PATH).
-> To build the Windows installer, run `scripts/Windows/package-app.ps1` (Inno Setup). On Arch, `package/arch/PKGBUILD` builds everything from source with `makepkg -s`. See [docs/PACKAGING.md](docs/PACKAGING.md).
+> `hodeia.sh help` lists every command and option. The app is built into `build/<configuration>/`.
+> `hodeia.sh package --format deb|rpm` / `hodeia.ps1 package` build the packages / the Windows installer into `build/dist/`. On Arch, `package/arch/PKGBUILD` builds everything from source with `makepkg -s`. See [docs/PACKAGING.md](docs/PACKAGING.md).
 
 ### GPU backend selection
 
@@ -153,7 +151,7 @@ At runtime HodeIA automatically picks the best available backend (CUDA, then Vul
 
 | Platform              | Status                   | Notes                                                                                                                                                         |
 | --------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Linux                 | ✅ Supported             | In-tree static libs + llama.cpp `.so`; GPU auto-detect                                                                                                        |
+| Linux                 | ✅ Supported             | Static libs + llama.cpp `.so`; GPU auto-detect                                                                                                                |
 | Windows (MSVC)        | ✅ Supported             | Native MSVC + vcpkg; CPU/Vulkan/CUDA, runtime auto-detect                                                                                                     |
 | macOS (Apple Silicon) | 🚧 **Not yet available** | Experimental & untested — the app is not yet released for macOS. Metal backend; the CMake build mirrors the (tested) Linux schema but has not been validated. |
 
@@ -191,7 +189,7 @@ See [docs/TECHNICAL.md](docs/TECHNICAL.md#configuration) for the full configurat
 Contributions are welcome. A few pointers:
 
 - Follow the existing style: **C++23**, Qt Quick for UI, modular CMake.
-- Keep third-party libs in `external/` (never vendor into `src/` or `include/`).
+- Third-party libs go through `deps/` (never vendor into `src/` or `include/`).
 - Platform-specific build logic belongs in `cmake/Platform<OS>.cmake`.
 - New features should keep the three-pipeline structure (ingestion / summarization / RAG) intact.
 - Build on your platform before submitting — the build auto-parallelizes across cores.

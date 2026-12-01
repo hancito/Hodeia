@@ -73,7 +73,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 
-OutputDir=..\..\dist
+OutputDir=..\..\build\dist
 OutputBaseFilename=Hodeia-{#AppVersion}-x64
 
 ; ~1.5 GB payload, mostly CUDA DLLs and the E5 .gguf model (the summarizer is

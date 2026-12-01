@@ -146,9 +146,9 @@ add_library(HodeiaEngine STATIC
     textformat.cpp
 
     # --- third-party C source (SQLite amalgamation, kept as C, not C++) ---
-    ${EXTERNAL}/sqlite3/sqlite3.c
+    ${SQLITE_SRC}/sqlite3.c
 )
-set_source_files_properties(${EXTERNAL}/sqlite3/sqlite3.c PROPERTIES LANGUAGE C)
+set_source_files_properties(${SQLITE_SRC}/sqlite3.c PROPERTIES LANGUAGE C)
 
 # UBSan: the prebuilt libmupdf.a is not sanitized, so on x86-64 its pool
 # allocator aligns structs (fz_stext_block…) to FZ_POINTER_ALIGN_MOD = 4 bytes
@@ -199,7 +199,7 @@ qt_add_resources(HodeiaEngine "agent_profiles" PREFIX "/agents/profiles"
 
 # --- Include directories ---
 #   ${CMAKE_SOURCE_DIR}         → also gives direct access to include/ (flat).
-#   ${CMAKE_SOURCE_DIR}/include → PUBLIC staging area, isolated from external/.
+#   ${CMAKE_SOURCE_DIR}/include → PUBLIC staging area, isolated from build/deps.
 #   external include dirs       → third-party (llama.cpp, MuPDF, tesseract, sqlite3).
 target_include_directories(HodeiaEngine
     PUBLIC
@@ -208,17 +208,16 @@ target_include_directories(HodeiaEngine
         ${CMAKE_CURRENT_SOURCE_DIR}/agents
         # Public: include/sqlitevec.h includes llama.h (needed by the tests).
         ${LLAMA_INC}
-        ${LLAMA_INC}/vendor
     PRIVATE
-        ${EXTERNAL}/include
+        ${EXTERNAL_INC}
         ${MUPDF_INC}
         ${SQLITEVEC_INC}
         ${TESS_INC}
-        ${EXTERNAL}/sqlite3
+        ${SQLITE_SRC}
 )
 
 # Note: on Windows (native MSVC) the MuPDF/Tesseract/Leptonica headers come
-# from ${EXTERNAL}/include (already above) and the libraries from vcpkg
+# from vcpkg (MUPDF_INC, TESS_INC above), like the libraries
 # (linked via the targets below).  No MSYS2 include dirs are needed.
 
 # --- Link: Qt core modules + third-party libs + system libs + llama.cpp ---
@@ -430,7 +429,7 @@ target_include_directories(Hodeia
         ${CMAKE_SOURCE_DIR}
         ${CMAKE_SOURCE_DIR}/include
         ${LLAMA_INC}
-        ${EXTERNAL}/include
+        ${EXTERNAL_INC}
 )
 
 # ===========================================================================

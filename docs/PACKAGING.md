@@ -61,15 +61,15 @@ and builds **everything from source**:
 
 - Every source is a `git+https` source pinned with `#tag=`: Hodeia at
   `v${pkgver}`, llama.cpp `v0.9.0`, MuPDF `1.28.6`, Tesseract `5.5.4`,
-  Leptonica `1.87.0`, sqlite-vec `v0.1.10-alpha.4` (keep them in sync with
-  `scripts/Linux/get_depedencies.sh`).
+  Leptonica `1.87.0`, sqlite-vec `v0.1.10-alpha.4`; SQLite is the official zip. `prepare()` fails if
+  one differs from `deps/versions.cmake`.
 - Hodeia is a git source (not a tarball) because the bundled `.gguf` model (E5) is a
   **git-lfs** object. makepkg checks out from a local mirror without LFS data,
   so the PKGBUILD exports `GIT_LFS_SKIP_SMUDGE=1` and `prepare()` runs
   `git lfs pull` against GitHub, then fails if any file is still a pointer.
 - `prepare()` also initializes MuPDF's submodules (network access).
-- `build()` builds Leptonica → Tesseract → MuPDF (static) → sqlite-vec →
-  llama.cpp (flat `.so` set) → Hodeia (clang, with LTO for Hodeia only via
+- `build()` builds the dependencies with `deps/CMakeLists.txt`, from makepkg's
+  sources (`HODEIA_SOURCE_*`), then Hodeia (clang, with LTO for Hodeia only via
   `HODEIA_ENABLE_LTO`; makepkg's global `lto` stays off because GCC LTO bytecode
   in the static deps could not be linked by clang). llama.cpp gets the CPU
   backend and **Vulkan** only — CUDA is the separate `hodeia-cuda` package
@@ -261,8 +261,7 @@ are distro-specific). Use a 3-way matrix:
 | rpm  | `fedora:40` container / Fedora runner                     | `hodeia-0.1.x86_64.rpm`             |
 | arch | Arch container (e.g. `michaelforis/archlinux`) or Arch CI | `hodeia-0.1.1-1-x86_64.pkg.tar.zst` |
 
-Each job: install build deps → run `scripts/Linux/build_*.sh` (or skip if
-`external/lib/linux/` is already committed) → `cmake --build` → package →
+Each job: install build deps → run `scripts/hodeia.sh deps` → `cmake --build` → package →
 upload artifact.
 
 ---
@@ -357,10 +356,10 @@ optional "add to PATH".
 - Build: `iscc hodeia.iss` → `Hodeia-<version>.exe`.
 - **Implemented:** `package/windows/hodeia.iss`, driven by
   `scripts/Windows/package-app.ps1` (Zed task "Windows: Package Installer
-  (Inno Setup)"; `-Build` builds Release first). Requires Inno Setup
+  (Inno Setup)", `hodeia.ps1 package`: builds Release first). Requires Inno Setup
   6.5.2+ or 7 (`winget install JRSoftware.InnoSetup`).
   - Packages `build/Release` (minus CMake/Ninja artefacts, `.lib`/`.pdb`/…)
-    into `dist/Hodeia-<version>-x64.exe`. Refuses non-Release builds
+    into `build/dist/Hodeia-<version>-x64.exe`. Refuses non-Release builds
     (debug CRT/Qt DLLs are not redistributable). Version comes from
     `project(VERSION)` in `CMakeLists.txt`.
   - Per-user install by default (no admin, `%LOCALAPPDATA%\Programs`);
@@ -451,17 +450,15 @@ A single job (no matrix needed — x64-only for now):
      path that the build already expects.
    - Install Qt 6.10 MSVC build (e.g. `jlumbroso/free-action-setup-qt@v4`
      with `qt-version: 6.10.x`, `architecture: desktop`, `qmake-spec: win64_msvc2022`).
-   - `lukka/get-vcpkg` or the prebuilt vcpkg in the runner; then
-     `vcpkg install --triplet x64-windows` from the repo root.
+   - The prebuilt vcpkg of the runner.
 2. **Build**
-   - `pwsh scripts/Windows/build-dependencies.ps1` (or skip if
-     `external/lib/windows/` is already committed).
-   - `pwsh scripts/Windows/build-app.ps1 -Configuration Release`.
+   - `scripts/hodeia.ps1 deps` (vcpkg packages included), then
+     `scripts/hodeia.ps1 build Release`.
 3. **Verify CRT** (optional but nice): run a dependency scanner and fail if
    an unexpected CRT is referenced.
 4. **Package**
    - Tier 1: `Compress-Archive build/Release Hodeia-<ver>-win64-portable.zip`.
-   - Tier 2: `pwsh scripts/Windows/package-app.ps1` → `dist/Hodeia-<ver>-x64.exe`
+   - Tier 2: `pwsh scripts/Windows/package-app.ps1` → `build/dist/Hodeia-<ver>-x64.exe`
      (it passes the `AppVersion` / `BuildDir` / `VCRedistBuild` defines that
      `hodeia.iss` requires — do not call `iscc` on the `.iss` directly).
 5. **Sign** (if using SignPath): `signpath/github-action` with the secret
@@ -484,28 +481,23 @@ windows:
         qt-version: 6.10.1
         arch: desktop
         install-deps: "true"
-    - name: Restore vcpkg
-      uses: lukka/get-vcpkg@v1
-    - name: Install vcpkg deps
-      run: vcpkg install --triplet x64-windows
-      shell: pwsh
     - name: Build dependencies
-      run: pwsh scripts/Windows/build-dependencies.ps1
+      run: pwsh scripts/hodeia.ps1 deps
     - name: Build app
-      run: pwsh scripts/Windows/build-app.ps1 -Configuration Release
+      run: pwsh scripts/hodeia.ps1 build Release
     - name: Build installer
       run: pwsh scripts/Windows/package-app.ps1
     - name: Sign (optional)
       uses: signpath/github-action@v1
       with:
-        artifacts: "dist/Hodeia-*.exe"
+        artifacts: "build/dist/Hodeia-*.exe"
         # ... SignPath config
     - name: Upload
       uses: actions/upload-artifact@v4
       with:
         name: hodeia-windows
         path: |
-          dist/Hodeia-*.exe
+          build/dist/Hodeia-*.exe
           Hodeia-*-win64-portable.zip
 ```
 

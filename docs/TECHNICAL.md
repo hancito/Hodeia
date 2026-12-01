@@ -79,8 +79,6 @@ The agent mode (see [Agents & MCP](#agents--mcp)) runs no worker thread: `AgentC
 ```
 Hodeia/
 ├── CMakeLists.txt                  # Slim build entry: project, Qt, platform routing
-├── vcpkg.json                      # Windows dependency manifest (libmupdf, tesseract, vulkan-*)
-├── vcpkg-overlay/                  # Overlay port: libmupdf built from local source
 ├── NOTICE                          # Qt + third-party licensing notices
 ├── LICENSE                         # AGPL-3.0
 ├── README.md                       # User-facing README
@@ -96,26 +94,21 @@ Hodeia/
 │   ├── CompilerFlags.cmake         # C++23, warnings, optimisation, LTO (opt-in)
 │   ├── PlatformLinux.cmake         # Static .a + system libs, GPU discovery, patchelf deploy
 │   ├── PlatformWindows.cmake       # Native MSVC + vcpkg, llama import libs, windeployqt
-│   └── PlatformMac.cmake           # .dylib map, Metal, install_name_tool, macdeployqt
+│   └── PlatformMac.cmake           # library map, Metal, macdeployqt
+│
+├── deps/                           # Third-party libraries: fetched, built, staged into build/deps
+│   ├── versions.cmake              #   the pinned versions (the only place)
+│   ├── CMakeLists.txt              #   one target per dependency
+│   ├── fetch.cmake  stage.cmake    #   pinned git checkout / copy into build/deps/install
+│   ├── sqlitevec/                  #   vec0 build
+│   └── vcpkg/                      #   Windows: manifest, overlay ports (MuPDF, gumbo)
 │
 ├── scripts/
-│   ├── Linux/                      # Dependency build scripts (see "Building from source")
-│   │   ├── get_depedencies.sh      #   clone/locate sources
-│   │   ├── build_llama.sh          #   llama.cpp (CPU+CUDA+Vulkan combined, .so)
-│   │   ├── build_mupdf.sh          #   MuPDF (static .a)
-│   │   ├── build_tesseract.sh      #   Tesseract + Leptonica (static .a)
-│   │   └── build_sqlitevec.sh      #   sqlite-vec (vec0.so)
-│   └── Windows/                    # PowerShell build orchestration
-│       ├── build-dependencies.ps1  #   stage llama.cpp + sqlite-vec, vcpkg install
-│       ├── build-llama.ps1         #   build/stage llama.cpp (combined, CPU+Vulkan+CUDA)
-│       ├── build-sqlitevec.ps1     #   fetch or build vec0.dll
-│       ├── build-app.ps1           #   configure + build the app
-│       ├── clean-app.ps1           #   remove build/ (Release + Debug)
-│       ├── clean-deps.ps1          #   remove staged deps + vcpkg cache
-│       ├── package-app.ps1         #   build the Inno Setup installer → dist/
-│       └── update-mupdf-stamp.ps1  #   stamp the local MuPDF checkout so vcpkg rebuilds on change
+│   ├── hodeia.sh  hodeia.ps1       # Launchers: deps, build, package, clean
+│   ├── hodeia.cmake                #   the commands themselves
+│   └── Windows/package-app.ps1     #   Inno Setup installer → build/dist/
 │
-├── include/                        # Public C++ headers (flat, isolated from external/)
+├── include/                        # Public C++ headers (flat, isolated from build/deps)
 │   ├── thememanager.h  configmanager.h  database.h  summary.h  query.h
 │   ├── citationsmodel.h  summaryproxymodel.h  queryproxymodel.h
 │   ├── ingestionengine.h  enginemanager.h  sqlitedb.h  sqlitevec.h
@@ -194,21 +187,7 @@ Hodeia/
 │   ├── Fonts.qml                   # Singleton: font family names
 │   └── themes/                     # 19 JSON theme files
 │
-├── external/                       # Third-party libraries (pre-compiled, per-platform)
-│   ├── include/
-│   │   ├── llamacpp/               # llama.cpp + ggml + mtmd headers
-│   │   ├── mupdf/                  # MuPDF headers
-│   │   ├── Sqlite3/                # SQLite3 headers
-│   │   ├── SqliteVec/              # sqlite-vec headers
-│   │   ├── tesseract/              # Tesseract headers
-│   │   └── leptonica/              # Leptonica headers
-│   ├── sqlite3/
-│   │   └── sqlite3.c               # SQLite amalgamation (compiled as C)
-│   └── lib/
-│       ├── linux/                  # static .a + llama.cpp .so (flat: cpu+cuda+vulkan) + sqlitevec/
-│       ├── mac/                    # static .a + llama.cpp .dylib (flat: cpu+metal, untested) + sqlitevec/
-│       └── windows/                # llama.cpp .dll (flat: cpu+cuda+vulkan) + sqlitevec/
-│                                   # (MuPDF/Tesseract/Leptonica/Vulkan come from vcpkg on Windows)
+├── build/                          # Not tracked: deps/, Debug/, Release/..., dist/
 │
 ├── Resources/                      # Icons, Tesseract data, bundled embedder model
 │   ├── tessdata/eng.traineddata
@@ -237,7 +216,7 @@ Hodeia/
 - **OpenMP** (ggml CPU parallelism — `libomp` on macOS)
 - **vcpkg** (Windows only)
 
-The third-party development libraries (MuPDF, Tesseract, Leptonica, llama.cpp, sqlite-vec) are either in-tree (Linux), from vcpkg + staged DLLs (Windows), or compiled from source (macOS) — see [Building from source](#building-from-source) for each.
+The third-party development libraries (MuPDF, Tesseract, Leptonica, llama.cpp, sqlite-vec) are fetched and built by `deps/` (through vcpkg for some of them on Windows) — see [Building from source](#building-from-source) for each.
 
 ---
 
@@ -247,7 +226,7 @@ The top-level `CMakeLists.txt` detects the platform and includes the matching `c
 
 ### Linux
 
-The in-tree static libs under `external/lib/linux/` are pre-compiled; the llama.cpp `.so` set is built once (CPU + CUDA + Vulkan combined) into a single flat directory. Install the system packages for your distribution, then configure and build.
+Install the system packages for your distribution, build the dependencies (once), then the app.
 
 #### System packages
 
@@ -255,13 +234,15 @@ The in-tree static libs under `external/lib/linux/` are pre-compiled; the llama.
 
 ```bash
 sudo pacman -S clang cmake ninja qt6-base qt6-declarative patchelf pkgconf \
-  vulkan-icd-loader libomp make git wget
+  qt6-tools qt6-shadertools vulkan-icd-loader vulkan-headers shaderc spirv-headers \
+  libpng libjpeg-turbo libtiff zlib openmp make git
 ```
 
 **Debian / Ubuntu**
 
 ```bash
-sudo apt install -y clang cmake ninja-build patchelf pkg-config git wget \
+sudo apt install -y clang cmake ninja-build patchelf pkg-config git make \
+  libpng-dev libjpeg-dev libtiff-dev zlib1g-dev libvulkan-dev glslc spirv-headers \
   libclang-rt-dev libomp-dev qt6-base-dev qt6-declarative-dev libvulkan1
 ```
 
@@ -269,33 +250,29 @@ sudo apt install -y clang cmake ninja-build patchelf pkg-config git wget \
 
 ```bash
 sudo dnf install clang cmake ninja qt6-qtbase qt6-qtquickcontrols2 \
-  patchelf pkgconf-pkg-config libomp git wget vulkan-loader
+  patchelf pkgconf-pkg-config libomp-devel git make \
+  libpng-devel libjpeg-turbo-devel libtiff-devel zlib-devel \
+  vulkan-loader-devel vulkan-headers glslc spirv-headers-devel
 ```
 
-#### Staging the third-party libraries
-
-The scripts under `scripts/Linux/` build and stage each dependency into `external/`:
+#### Third-party libraries
 
 ```bash
-cd scripts/Linux
-./get_depedencies.sh          # clone/locate sources (llama.cpp, mupdf, tesseract, leptonica, sqlite-vec)
-./build_llama.sh              # llama.cpp → external/lib/linux/llamacpp/  (flat, all backends)
-./build_mupdf.sh              # MuPDF       → external/lib/linux/libmupdf*.a
-./build_tesseract.sh          # Tesseract + Leptonica → external/lib/linux/  (+ tessdata)
-./build_sqlitevec.sh          # sqlite-vec  → external/lib/linux/sqlitevec/vec0.so
+scripts/hodeia.sh deps                              # everything, into build/deps
+scripts/hodeia.sh deps mupdf                        # one dependency
+scripts/hodeia.sh deps --backends cpu,vulkan,cuda   # fail if a backend cannot be built
+scripts/hodeia.sh deps --source-dir llama=~/llama.cpp   # a local source tree
 ```
 
-If the libraries are already present in `external/` (e.g. committed), you can skip the staging scripts and go straight to the build.
+Only what changed is rebuilt. By default (`--backends auto`) the llama.cpp GPU backends this machine can build are built: Vulkan needs `glslc` and the headers, CUDA needs `nvcc`.
+
+**Updating a dependency:** change its tag and commit in `deps/versions.cmake` (for SQLite: version, year of the download URL and SHA3-256), then run `hodeia.sh deps`. MuPDF also has its version in `deps/vcpkg/ports/{libmupdf,gumbo}/vcpkg.json`, and the Arch `PKGBUILD`s repeat the versions (`prepare()` checks them).
 
 #### Build
 
 ```bash
-mkdir build && cd build
-cmake .. -G Ninja \
-  -DCMAKE_C_COMPILER=clang \
-  -DCMAKE_CXX_COMPILER=clang++ \
-  -DCMAKE_BUILD_TYPE=Release
-cmake --build .
+scripts/hodeia.sh build            # Debug (with the unit tests)
+scripts/hodeia.sh build Release    # LTO
 ```
 
 > CMake auto-detects the available GPU backend (CUDA > Vulkan > CPU). Force one with
@@ -306,145 +283,26 @@ cmake --build .
 > **Sanitizer builds (GCC/Clang):** add `-DHODEIA_SANITIZE=address,undefined` (ASan + UBSan) or
 > `-DHODEIA_SANITIZE=thread` (TSan; it cannot be combined with `address`). The prebuilt MuPDF uses
 > 4-byte struct alignment on x86-64, so UBSan's alignment check is turned off for
-> `ingestionengine.cpp` only. The Zed tasks `Linux: Configure/Build & Run (Sanitize)` set this up.
+> `ingestionengine.cpp` only. The Zed tasks `Linux: Build & Run (Sanitize)` and `Linux: Run (Sanitize, leaks)` set this up.
 
 ### macOS (Apple Silicon)
 
 > **⚠️ macOS is not yet available.** Support is **experimental and untested** — the app is not yet released for macOS. The CMake build below mirrors the (tested) Linux schema, but it has not been validated on a real Apple-Silicon host. Treat these steps as reference, not a supported build path.
 
-Metal is the only GPU backend. Like Linux, llama.cpp is built **once, combined** (CPU + Metal) with `GGML_BACKEND_DL` + `GGML_CPU_ALL_VARIANTS` and staged into the **single flat dir** `external/lib/mac/llamacpp/`; the app links the core libs only and selects the CPU microarch + Metal at runtime via `ggml_backend_load_all()`. You compile the five dependencies from source into `external/lib/mac/`, then build.
-
-#### System tools
-
-| Tool                     | Version                                    | Install                                                           |
-| ------------------------ | ------------------------------------------ | ----------------------------------------------------------------- |
-| Xcode Command Line Tools | ≥ 15.0                                     | `xcode-select --install`                                          |
-| CMake                    | ≥ 3.25                                     | `brew install cmake`                                              |
-| Ninja                    | latest                                     | `brew install ninja`                                              |
-| LLVM/Clang               | ≥ 18.0                                     | `brew install llvm`                                               |
-| Qt 6.10+                 | Quick, QuickControls2, Concurrent, Network | [Qt installer](https://www.qt.io/download) or `brew install qt@6` |
-| libomp (OpenMP)          | —                                          | `brew install libomp`                                             |
-
-> `libomp.dylib` is copied into the `.app` bundle by CMake at build time — the end user installs nothing.
-
-#### 1. llama.cpp (CPU + Metal combined) → flat `.dylib` set
-
-Build once with `GGML_BACKEND_DL` + `GGML_CPU_ALL_VARIANTS` (Metal as the GPU backend), mirroring `scripts/Linux/build_llama.sh`. This produces every `ggml-cpu-<microarch>` variant + `ggml-metal` + the core libs, all sharing one `ggml-base` ABI:
+Metal is the only GPU backend. Like Linux, llama.cpp is built **once, combined** (CPU + Metal); the app links the core libs only and selects the CPU microarch + Metal at runtime via `ggml_backend_load_all()`.
 
 ```bash
-git clone https://github.com/ggml-org/llama.cpp.git
-cd llama.cpp && mkdir build && cd build
-cmake .. -G Ninja \
-  -DCMAKE_C_COMPILER=/opt/homebrew/opt/llvm/bin/clang \
-  -DCMAKE_CXX_COMPILER=/opt/homebrew/opt/llvm/bin/clang++ \
-  -DBUILD_SHARED_LIBS=ON \
-  -DLLAMA_BUILD_COMMON=ON -DLLAMA_BUILD_MTMD=ON \
-  -DGGML_BACKEND_DL=ON -DGGML_CPU_ALL_VARIANTS=ON -DGGML_NATIVE=OFF \
-  -DGGML_METAL=ON \
-  -DLLAMA_BLAS=OFF -DLLAMA_CUDA=OFF -DLLAMA_VULKAN=OFF -DLLAMA_OPENMP=ON \
-  -DCMAKE_BUILD_TYPE=Release
-cmake --build . --target llama --target mtmd --target llama-common --target ggml --target ggml-metal --config Release
+xcode-select --install
+brew install cmake ninja llvm libomp libpng jpeg-turbo libtiff    # Qt 6.10+: Qt installer, or brew install qt
+scripts/hodeia.sh deps
+scripts/hodeia.sh build Release
 ```
 
-Copy **all** resulting `.dylib` into the **single flat dir** `external/lib/mac/llamacpp/` (core + every `ggml-cpu-<microarch>` variant + `ggml-metal` + `libomp`):
-
-```bash
-cp build/bin/*.dylib ../../external/lib/mac/llamacpp/   # run from the build dir
-```
-
-#### 2. MuPDF → static `.a`
-
-Use `MUPDF_BUILD_THIRD_PARTY=ON` (not just `MUPDF_THIRD_PARTY=ON`) so **all** image-codec/FreeType/HarfBuzz/OpenJPEG deps are compiled and linked statically — the final app has no external image-codec dependency.
-
-```bash
-git clone https://github.com/ArtifexSoftware/mupdf.git && cd mupdf
-git submodule update --init
-mkdir build && cd build
-cmake .. -G Ninja \
-  -DCMAKE_C_COMPILER=/opt/homebrew/opt/llvm/bin/clang \
-  -DCMAKE_CXX_COMPILER=/opt/homebrew/opt/llvm/bin/clang++ \
-  -DCMAKE_OSX_ARCHITECTURES=arm64 -DMUPDF_BUILD_TYPE=Release \
-  -DMUPDF_BUILD_THIRD_PARTY=ON -DBUILD_SHARED_LIBS=OFF
-cmake --build .
-```
-
-Copy into `external/lib/mac/`: `libmupdf.a`, `libmupdf-third.a`, `libmupdf-threads.a`.
-
-#### 3. Leptonica → static `.a`
-
-Reuse the static image-codec libs produced by the MuPDF build so Leptonica stays fully static.
-
-```bash
-wget https://github.com/DanBloomberg/leptonica/releases/download/1.87.0/leptonica-1.87.0.tar.gz
-tar xzf leptonica-1.87.0.tar.gz && cd leptonica-1.87.0 && mkdir build && cd build
-MUPDF_BUILD=/path/to/mupdf/build
-cmake .. -G Ninja \
-  -DCMAKE_C_COMPILER=/opt/homebrew/opt/llvm/bin/clang \
-  -DCMAKE_CXX_COMPILER=/opt/homebrew/opt/llvm/bin/clang++ \
-  -DBUILD_SHARED_LIBS=OFF -DBUILD_PROG=OFF \
-  -DENABLE_PNG=ON -DENABLE_JPEG=ON -DENABLE_TIFF=ON -DENABLE_ZLIB=ON \
-  -DENABLE_GIF=OFF -DENABLE_WEBP=OFF -DENABLE_OPENJPEG=OFF \
-  -DPNG_LIBRARY="${MUPDF_BUILD}/_deps/libpng-build/libpng16.a" \
-  -DJPEG_LIBRARY="${MUPDF_BUILD}/_deps/libjpeg-build/libjpeg.a" \
-  -DTIFF_LIBRARY="${MUPDF_BUILD}/_deps/libtiff-build/libtiff.a" \
-  -DZ_LIBRARY="${MUPDF_BUILD}/_deps/zlib-build/libz.a"
-cmake --build .
-```
-
-Copy `build/src/libleptonica.a` → `external/lib/mac/`. Verify: `nm libleptonica.a | grep " U " | grep -iE "png|jpeg|tiff|zlib"` returns nothing.
-
-#### 4. Tesseract → static `.a`
-
-```bash
-wget https://github.com/tesseract-ocr/tesseract/releases/download/5.5.3/tesseract-5.5.3.tar.gz
-tar xzf tesseract-5.5.3.tar.gz && cd tesseract-5.5.3 && mkdir build && cd build
-cmake .. -G Ninja \
-  -DCMAKE_C_COMPILER=/opt/homebrew/opt/llvm/bin/clang \
-  -DCMAKE_CXX_COMPILER=/opt/homebrew/opt/llvm/bin/clang++ \
-  -DBUILD_SHARED_LIBS=OFF -DBUILD_TRAINING_TOOLS=OFF -DBUILD_TESTS=OFF \
-  -DDISABLED_LEGACY_ENGINE=ON -DGRAPHICS_DISABLED=ON \
-  -DLeptonica_DIR=/path/to/leptonica-1.87.0/build
-cmake --build .
-```
-
-Copy `build/libtesseract.a` → `external/lib/mac/`.
-
-#### 5. sqlite-vec → `.dylib`
-
-```bash
-wget https://github.com/asg017/sqlite-vec/raw/main/dist/vec0.c
-clang -shared -fPIC -o vec0.dylib vec0.c
-```
-
-Copy `vec0.dylib` → `external/lib/mac/sqlitevec/`.
-
-#### 6. Tesseract traineddata
-
-```bash
-mkdir -p Resources/tessdata
-curl -fSL -o Resources/tessdata/eng.traineddata \
-  "https://github.com/tesseract-ocr/tessdata_fast/raw/main/eng.traineddata"
-```
-
-#### Final build (macOS)
-
-```bash
-mkdir build && cd build
-cmake .. -G Ninja \
-  -DCMAKE_C_COMPILER=/opt/homebrew/opt/llvm/bin/clang \
-  -DCMAKE_CXX_COMPILER=/opt/homebrew/opt/llvm/bin/clang++ \
-  -DCMAKE_PREFIX_PATH=/opt/homebrew/opt/llvm \
-  -DCMAKE_BUILD_TYPE=Release
-cmake --build .
-```
-
-CMake runs **`macdeployqt`** in `POST_BUILD` — it copies all Qt frameworks, plugins (ICU, image formats, platform plugins), `libomp.dylib`, the llama.cpp `.dylib` set, `vec0.dylib`, themes, and fonts **into `Hodeia.app`**. Result: a standalone `Hodeia.app` (~300 MB), drag-and-drop into `/Applications`, no external dependencies.
+Homebrew's LLVM is used when it is installed. The modules (CPU variants, Metal, `vec0`) are `.so` files on macOS too. CMake runs **`macdeployqt`** in `POST_BUILD`, which copies the Qt frameworks and plugins into `Hodeia.app`.
 
 ### Windows (MSVC + Ninja + vcpkg)
 
-Native **MSVC** build — MSVC is the compiler, **Ninja** is the build generator (same as Linux/macOS). All native dependencies are MSVC-ABI (no MinGW/MSYS2). llama.cpp comes from pre-built MSVC release DLLs; MuPDF, Tesseract, Leptonica, and the Vulkan loader come from **vcpkg** (triplet `x64-windows`). `build-app.ps1` assembles the app.
-
-> **Why MSVC:** the official llama.cpp release DLLs are compiled with MSVC (CRT `vcruntime140`). Linking a MinGW-built app against them would cause CRT/ABI incompatibilities, so the compiler toolchain is MSVC. Ninja (from the VS "C++ CMake tools" component, or installed separately) drives the build.
+Native **MSVC** build — MSVC is the compiler, **Ninja** is the build generator (same as Linux/macOS). All native dependencies are MSVC-ABI (no MinGW/MSYS2). llama.cpp, SQLite and sqlite-vec are built from source; MuPDF, Tesseract, Leptonica, and the Vulkan loader come from **vcpkg** (triplet `x64-windows`). `scripts\hodeia.ps1` drives everything.
 
 #### Prerequisites
 
@@ -454,12 +312,13 @@ Native **MSVC** build — MSVC is the compiler, **Ninja** is the build generator
 | CMake         | ≥ 3.25                                                                  | bundled with VS, or `winget install Kitware.CMake`                           |
 | Ninja         | latest                                                                  | bundled with VS "C++ CMake tools", or `winget install Ninja-build.Ninja`     |
 | Qt 6          | ≥ 6.10, **MSVC 64-bit** build                                           | [Qt installer](https://www.qt.io/download) (pick the MSVC 64-bit kit)        |
-| vcpkg         | latest                                                                  | `git clone https://github.com/microsoft/vcpkg <repo>\vcpkg`                  |
-| llama.cpp     | pre-built MSVC release                                                  | `scripts\Windows\build-llama.ps1` builds + stages it, or stage prebuilt DLLs |
+| vcpkg         | latest                                                                  | `git clone https://github.com/microsoft/vcpkg C:\vcpkg`, then `bootstrap-vcpkg` |
+| Vulkan SDK    | optional (Vulkan backend)                                               | [LunarG](https://vulkan.lunarg.com/)                                         |
+| CUDA toolkit  | optional (CUDA backend)                                                 | [NVIDIA](https://developer.nvidia.com/cuda-downloads)                        |
 
 #### vcpkg packages
 
-Declared in `vcpkg.json` at the repo root (manifest mode):
+Declared in `deps/vcpkg/vcpkg.json` (manifest mode):
 
 | vcpkg port                         | Linked target                    | Linkage (Win) | Role                                                   |
 | ---------------------------------- | -------------------------------- | ------------- | ------------------------------------------------------ |
@@ -468,34 +327,27 @@ Declared in `vcpkg.json` at the repo root (manifest mode):
 | `leptonica` (via tesseract)        | `leptonica`                      | dynamic       | images for OCR                                         |
 | `vulkan-loader` + `vulkan-headers` | `Vulkan::Vulkan`                 | dynamic       | loader + `vulkan-1.dll`                                |
 
-> The MuPDF port is named **`libmupdf`** (not `mupdf`). On Windows it builds **static** (incomplete DLL exports), so there is **no MuPDF DLL** to ship — the image codecs are embedded. The `vcpkg-overlay/` port builds MuPDF from your local source instead of the stock port's pinned version.
+> The MuPDF port is named **`libmupdf`** (not `mupdf`). On Windows it builds **static** (incomplete DLL exports), so there is **no MuPDF DLL** to ship — the image codecs are embedded. The overlay port (`deps/vcpkg/ports/`) builds MuPDF from the checkout in `build/deps/src/mupdf` instead of the stock port's pinned version.
 
-#### Staging the dependencies
-
-`scripts\Windows\build-dependencies.ps1` does the whole thing (from a VS Developer Prompt):
+#### Dependencies
 
 ```powershell
-.\scripts\Windows\build-dependencies.ps1
+powershell -ExecutionPolicy Bypass -File scripts\hodeia.ps1 deps
 ```
 
-It:
+It finds Visual Studio (`vswhere`), vcpkg (`C:\vcpkg`, else `VCPKG_ROOT`, or `--vcpkg`), the Vulkan SDK and CUDA, then builds llama.cpp (CPU + Vulkan + CUDA, one combined build) and sqlite-vec into `build\deps\install`, and installs the vcpkg packages into `build\deps\vcpkg\installed`. If a path is too long, pass a short `--deps-dir` to every command.
 
-1. locates vcpkg and the MSVC Qt build;
-2. builds/stages llama.cpp via `scripts\Windows\build-llama.ps1` (CPU + Vulkan + CUDA, one combined build, into the flat `external\lib\windows\llamacpp\`);
-3. provides `vec0.dll` via `scripts\Windows\build-sqlitevec.ps1` (downloads the pinned `v0.1.10-alpha.4` loadable, verifies SHA-256; or `-Method build` to compile from source with `cl.exe`);
-4. runs `scripts\Windows\update-mupdf-stamp.ps1`, then `vcpkg install --triplet x64-windows` (manifest mode, with the `vcpkg-overlay`).
-
-> **MuPDF source stamp:** vcpkg hashes the port directory into the package ABI but knows nothing about the external MuPDF checkout the overlay builds from. `update-mupdf-stamp.ps1` writes `vcpkg-overlay/ports/libmupdf/source-stamp.txt` (HEAD commit, submodule commits, hash of uncommitted changes), so any change to the MuPDF checkout forces vcpkg to rebuild `libmupdf` instead of reusing a stale cached package. `build-dependencies.ps1` and `build-app.ps1` run it automatically.
+> **MuPDF source stamp:** vcpkg hashes the port directory into the package ABI but knows nothing of the MuPDF checkout the overlay builds. `deps/vcpkg/prepare.cmake` copies the ports into `build/deps/vcpkg/ports` with a `source-stamp.cmake` (HEAD commit, submodule commits, hash of uncommitted changes), so any change to the checkout rebuilds `libmupdf`.
 
 The staged llama.cpp set (all backends in one flat dir):
 
 ```
 llama.dll, llama-common.dll, mtmd.dll
-ggml.dll, ggml-base.dll, ggml-rpc.dll
+ggml.dll, ggml-base.dll
 ggml-cpu-x64.dll, ggml-cpu-sse42.dll, ggml-cpu-<arch>…   (every microarch variant)
 ggml-cuda.dll      ← CUDA backend
 ggml-vulkan.dll    ← Vulkan backend
-libomp.dll, cudart64_*.dll, cublas64_*.dll, cublasLt64_*.dll
+libomp.dll (when the build needs it)
 ```
 
 The single binary links **all three backends**; `ggml_backend_load_all()` picks the best at runtime (CUDA > Vulkan > CPU).
@@ -503,36 +355,24 @@ The single binary links **all three backends**; `ggml_backend_load_all()` picks 
 #### Building the app
 
 ```powershell
-.\scripts\Windows\build-app.ps1            # Release (default)
-.\scripts\Windows\build-app.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\hodeia.ps1 build Release    # or Debug (default), RelWithDebInfo
 ```
 
-Under the hood it configures with the **Ninja** generator, the MSVC toolchain, the vcpkg toolchain file, and the Qt MSVC prefix:
-
-```bash
-cmake -S . -B build/Release -G Ninja \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_TOOLCHAIN_FILE=<vcpkg>\scripts\buildsystems\vcpkg.cmake \
-  -DCMAKE_PREFIX_PATH=<Qt MSVC prefix>
-cmake --build build/Release --config Release
-```
-
-> The MSVC compiler is picked up from the **VS Developer Prompt** environment (or via `vcvarsall`); with the Ninja generator there is no `-A x64` (x64 is the default MSVC toolchain).
+It configures with Ninja, MSVC, the vcpkg toolchain file (no package install at that point) and the newest Qt of `C:\Qt` (or `--qt`).
 
 #### Linking the llama.cpp DLLs (import libs)
 
-The MSVC linker (`link.exe`) needs an import lib per DLL, but the prebuilt DLLs don't ship them. `cmake/PlatformWindows.cmake` generates the `.lib` files with **`llvm-dlltool`** (part of the VS LLVM toolset) when available; otherwise it links the DLLs **by full path** (MSVC `link.exe` resolves the undecorated C exports and emits an import lib automatically).
+The MSVC linker needs an import lib per DLL: `deps/stage.cmake` stages those of the llama.cpp build next to the DLLs.
 
 The application icon is embedded in `Hodeia.exe` through `src/hodeia.rc`, so Explorer, the taskbar and every shortcut (including the installer's) pick it up.
 
 #### Building the installer
 
 ```powershell
-.\scripts\Windows\package-app.ps1          # package the existing build\Release
-.\scripts\Windows\package-app.ps1 -Build   # build Release first
+powershell -ExecutionPolicy Bypass -File scripts\hodeia.ps1 package    # build Release, then the installer
 ```
 
-Requires Inno Setup 6.5.2+ or 7 (`winget install JRSoftware.InnoSetup`). The script refuses non-Release builds, reads the version from `project(Hodeia VERSION …)` in `CMakeLists.txt`, and compiles `package/windows/hodeia.iss` into `dist\Hodeia-<version>-x64.exe`. Also available as the Zed task "Windows: Package Installer (Inno Setup)". See [PACKAGING.md](PACKAGING.md) for what the installer does.
+Requires Inno Setup 6.5.2+ or 7 (`winget install JRSoftware.InnoSetup`). The script refuses non-Release builds, reads the version from `project(Hodeia VERSION …)` in `CMakeLists.txt`, and compiles `package/windows/hodeia.iss` into `build\dist\Hodeia-<version>-x64.exe`. Also available as the Zed task "Windows: Package Installer (Inno Setup)". See [PACKAGING.md](PACKAGING.md) for what the installer does.
 
 ---
 
@@ -552,11 +392,11 @@ Each platform's `cmake/Platform<OS>.cmake` (`hodeia_<os>_deploy`) deploys the ru
 
 | Category         | Linux                                                                                                    | Windows                                                                             | macOS                                                         |
 | ---------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| **llama.cpp**    | all `.so` (core + every CPU variant + CUDA/Vulkan), unversioned symlinks, `$ORIGIN` RPATH via `patchelf` | all `llama*.dll`/`ggml*.dll`/`mtmd.dll`/`libomp.dll`                                | base + backend `.dylib` with `@executable_path` install names |
+| **llama.cpp**    | all `.so` (core + every CPU variant + CUDA/Vulkan), unversioned symlinks, `$ORIGIN` RPATH via `patchelf` | all `llama*.dll`/`ggml*.dll`/`mtmd.dll`/`libomp.dll`                                | core `.dylib` + module `.so` (CPU variants, Metal)            |
 | **CUDA runtime** | (system)                                                                                                 | `cudart64_*.dll`, `cublas64_*.dll`, `cublasLt64_*.dll` (if `ggml-cuda.dll` present) | —                                                             |
 | **Vulkan**       | (system)                                                                                                 | `vulkan-1.dll` (vcpkg bin or SDK)                                                   | —                                                             |
-| **OCR**          | in-tree static                                                                                           | `tesseract*.dll`, `leptonica*.dll` + image codecs (vcpkg bin)                       | in-tree static                                                |
-| **Extension**    | `vec0.so`                                                                                                | `vec0.dll`                                                                          | `vec0.dylib`                                                  |
+| **OCR**          | static (deps/)                                                                                           | `tesseract*.dll`, `leptonica*.dll` + image codecs (vcpkg bin)                       | static (deps/) + Homebrew image codecs                        |
+| **Extension**    | `vec0.so`                                                                                                | `vec0.dll`                                                                          | `vec0.so`                                                     |
 | **Resources**    | `ui/themes/`, `Fonts/`, `tessdata/`, `Resources/Models/` (bundled `Embedders/` GGUF)                     | same                                                                                | same                                                          |
 | **Translations** | `i18n/*.qm`                                                                                              | `i18n/*.qm`                                                                         | `i18n/*.qm`                                                   |
 | **Qt runtime**   | system Qt                                                                                                | `windeployqt`                                                                       | `macdeployqt` (frameworks + plugins)                          |
@@ -565,32 +405,21 @@ Each platform's `cmake/Platform<OS>.cmake` (`hodeia_<os>_deploy`) deploys the ru
 >
 > To create the Windows installer from this folder, run `scripts\Windows\package-app.ps1` (Inno Setup; see [Building the installer](#building-the-installer)).
 
-### Resulting `external/lib/` layout
+### `build/deps/` layout
 
 ```
-external/lib/
-├── linux/                  # in-tree, pre-compiled ✅
-│   ├── libmupdf.a  libmupdf-third.a  libmupdf-threads.a
-│   ├── libtesseract.a  libleptonica.a
-│   ├── llamacpp/        # FLAT: every .so (core + cpu variants + cuda + vulkan)
-│   └── sqlitevec/vec0.so
-│
-├── mac/                    # compiled from source (see above) — NOT yet available / untested
-│   ├── libmupdf.a  libmupdf-third.a  libmupdf-threads.a
-│   ├── libtesseract.a  libleptonica.a
-│   ├── llamacpp/        # FLAT: every .dylib (core + cpu variants + metal)
-│   └── sqlitevec/vec0.dylib
-│
-└── windows/                # staged MSVC DLLs
-    ├── llamacpp/          # FLAT: every .dll (cpu variants + cuda + vulkan)
-    └── sqlitevec/vec0.dll
-    # MuPDF / Tesseract / Leptonica / Vulkan: from vcpkg (no in-tree files needed)
+build/deps/
+├── src/                    # sources at the pinned versions
+├── work/                   # build trees
+├── install/
+│   ├── include/            # llamacpp, Sqlite3, SqliteVec (+ mupdf, tesseract, leptonica on Linux/macOS)
+│   ├── src/sqlite3/        # SQLite amalgamation, compiled into the app
+│   └── lib/
+│       ├── *.a             # MuPDF, Tesseract, Leptonica (Linux/macOS)
+│       ├── llamacpp/       # FLAT: core libs + every backend
+│       └── sqlitevec/      # vec0
+└── vcpkg/                  # Windows: ports (with the MuPDF stamp), installed
 ```
-
-### Recommended build order
-
-**Linux / macOS (source):** 1) Leptonica → 2) Tesseract → 3) MuPDF → 4) llama.cpp → 5) sqlite-vec → 6) Hodeia.
-**Windows (MSVC):** no native dependency compilation — 1) `build-dependencies.ps1` (llama.cpp + sqlite-vec + vcpkg) → 2) `build-app.ps1`.
 
 ---
 

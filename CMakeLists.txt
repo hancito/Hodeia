@@ -32,6 +32,31 @@ include(cmake/CompilerFlags.cmake)
 #    (_MUPDF_LIB*, _TESS_LIB, _LEPTO_LIB, _SQLITEVEC_LIB, MUPDF_LIB_TARGETS,
 #     HODEIA_SYSTEM_LIBS, LLAMA_LINK_LIBS, _LLAMA_LINK_DIR, etc.).
 # ---------------------------------------------------------------------------
+# Third-party libraries: built by deps/ into <HODEIA_DEPS_DIR>/install (and
+# vcpkg/installed on Windows).
+set(HODEIA_DEPS_DIR "${CMAKE_SOURCE_DIR}/build/deps" CACHE PATH "Third-party build folder")
+get_filename_component(HODEIA_DEPS_PREFIX "${HODEIA_DEPS_DIR}/install" ABSOLUTE)
+set(_required "")
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  set(_hodeia "scripts/hodeia.sh")
+  set(_required lib/llamacpp/libllama.so.0 lib/libmupdf.a lib/libtesseract.a
+      lib/libleptonica.a lib/sqlitevec/vec0.so src/sqlite3/sqlite3.c)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+  set(_hodeia "scripts/hodeia.sh")
+  set(_required lib/llamacpp/libllama.0.dylib lib/libmupdf.a lib/libtesseract.a
+      lib/libleptonica.a lib/sqlitevec/vec0.so src/sqlite3/sqlite3.c)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows")
+  set(_hodeia "scripts/hodeia.ps1")
+  set(_required lib/llamacpp/llama.dll lib/sqlitevec/vec0.dll src/sqlite3/sqlite3.c
+      ../vcpkg/installed/x64-windows/include/mupdf/fitz.h
+      ../vcpkg/installed/x64-windows/include/tesseract/baseapi.h)
+endif()
+foreach(_f IN LISTS _required)
+  if(NOT EXISTS "${HODEIA_DEPS_PREFIX}/${_f}")
+    message(FATAL_ERROR "Dependency missing: ${HODEIA_DEPS_PREFIX}/${_f}\nRun: ${_hodeia} deps")
+  endif()
+endforeach()
+
 set(HODEIA_PLATFORM_LINUX OFF)
 set(HODEIA_PLATFORM_WIN   OFF)
 set(HODEIA_PLATFORM_MAC   OFF)
@@ -61,11 +86,16 @@ qt_standard_project_setup(REQUIRES 6.10)
 # ---------------------------------------------------------------------------
 # 5. Common include directories (platform-independent third-party includes)
 # ---------------------------------------------------------------------------
-set(EXTERNAL      ${CMAKE_SOURCE_DIR}/external)
-set(LLAMA_INC     ${EXTERNAL}/include/llamacpp)
-set(SQLITEVEC_INC ${EXTERNAL}/include/SqliteVec)
-set(MUPDF_INC     ${EXTERNAL}/include/mupdf)
-set(TESS_INC      ${EXTERNAL}/include/tesseract)
+set(EXTERNAL_INC  ${HODEIA_DEPS_PREFIX}/include)
+set(SQLITE_SRC    ${HODEIA_DEPS_PREFIX}/src/sqlite3)
+set(LLAMA_INC     ${EXTERNAL_INC}/llamacpp)
+set(SQLITEVEC_INC ${EXTERNAL_INC}/SqliteVec)
+set(MUPDF_INC     ${EXTERNAL_INC}/mupdf)
+set(TESS_INC      ${EXTERNAL_INC}/tesseract)
+if(HODEIA_PLATFORM_WIN)
+  set(MUPDF_INC   ${_VCPKG_INSTALLED}/include)
+  set(TESS_INC    ${_VCPKG_INSTALLED}/include)
+endif()
 
 # ---------------------------------------------------------------------------
 # 6. Core targets (HodeiaEngine static lib + Hodeia executable)

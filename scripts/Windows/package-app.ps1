@@ -1,16 +1,15 @@
 # package-app.ps1
-# Builds the Windows installer (dist\Hodeia-<version>-x64.exe) from the
+# Builds the Windows installer (build\dist\Hodeia-<version>-x64.exe) from the
 # deployed Release build with Inno Setup (package\windows\hodeia.iss).
 #
 # Usage (from the repo root):
-#   .\scripts\Windows\package-app.ps1            # package existing build\Release
-#   .\scripts\Windows\package-app.ps1 -Build     # build Release first
+#   .\scripts\hodeia.ps1 package               # build Release, then this script
+#   .\scripts\Windows\package-app.ps1         # package the existing build\Release
 #
 # Requires Inno Setup 6.5.2+ or 7:  winget install JRSoftware.InnoSetup
 
 [CmdletBinding()]
 param(
-    [switch]$Build,
     [string]$BuildDir
 )
 
@@ -18,13 +17,8 @@ $ErrorActionPreference = "Stop"
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 if (-not $BuildDir) { $BuildDir = Join-Path $repoRoot "build\Release" }
 
-# --- Optional Release build ----------------------------------------------------
-if ($Build) {
-    & (Join-Path $PSScriptRoot "build-app.ps1") -Configuration Release -BuildDir $BuildDir
-    if ($LASTEXITCODE -ne 0) { throw "Release build failed" }
-}
 if (-not (Test-Path (Join-Path $BuildDir "Hodeia.exe"))) {
-    throw "Hodeia.exe not found in $BuildDir. Build Release first (or pass -Build)."
+    throw "Hodeia.exe not found in $BuildDir. Build Release first (scripts\hodeia.ps1 build Release)."
 }
 
 # Only package a Release build: a Debug exe needs the debug CRT/Qt DLLs,
@@ -68,7 +62,7 @@ Write-Host ">> Inno Setup: Hodeia $version (VC++ runtime build $redistBuild)"
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
 
 # --- GitHub release assets are capped at 2 GiB per file --------------------------
-$installer = Join-Path $repoRoot "dist\Hodeia-$version-x64.exe"
+$installer = Join-Path $repoRoot "build\dist\Hodeia-$version-x64.exe"
 $sizeBytes = (Get-Item $installer).Length
 $sizeGiB = [math]::Round($sizeBytes / 1GB, 2)
 if ($sizeBytes -ge 2GB) {
