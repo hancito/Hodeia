@@ -32,12 +32,12 @@ license=('AGPL-3.0-only')
 
 # Pinned dependency versions (prepare() checks them against deps/versions.cmake)
 _llama_ver=v0.9.0
-_mupdf_ver=1.28.6
-_tess_ver=5.5.4
+_mupdf_ver=1.28.7
+_tess_ver=5.5.5
 _lepto_ver=1.87.0
 _sqlitevec_ver=v0.1.10-alpha.4
-_sqlite_ver=3.53.2
-_sqlite_zip=2026/sqlite-amalgamation-3530200
+_sqlite_ver=3.54.1
+_sqlite_zip=2026/sqlite-amalgamation-3540100
 
 depends=(
   'qt6-base'          # Core, Gui, Network, Concurrent
@@ -94,7 +94,7 @@ sha256sums=(
   'SKIP'
   'SKIP'
   'SKIP'
-  '8a310d0a16c7a90cacd4c884e70faa51c902afed2a89f63aaa0126ab83558a32'
+  '0a9c8e34352dad46006aa82836d5383bff9dc6bc9ce5a60553c05aa30e6ad1f9'
   'SKIP'
 )
 

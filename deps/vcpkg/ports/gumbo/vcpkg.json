@@ -1,6 +1,6 @@
 {
   "name": "gumbo",
-  "version-string": "mupdf-1.28.6",
+  "version-string": "mupdf-1.28.7",
   "description": "HTML5 parser in C99: the Artifex fork bundled with MuPDF (thirdparty/gumbo-parser), built from the local MuPDF checkout",
   "homepage": "https://github.com/ArtifexSoftware/thirdparty-gumbo-parser",
   "license": "Apache-2.0",
