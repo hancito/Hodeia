@@ -18,6 +18,15 @@ function(hodeia_add_test name)
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             $<TARGET_RUNTIME_DLLS:${name}> $<TARGET_FILE_DIR:${name}>
         COMMAND_EXPAND_LISTS)
+    # llama.cpp is linked by .lib path, not by imported target:
+    # TARGET_RUNTIME_DLLS does not list its DLLs.
+    foreach(_dll llama llama-common mtmd ggml ggml-base)
+      if(EXISTS "${_LLAMA_BASE}/${_dll}.dll")
+        add_custom_command(TARGET ${name} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                ${_LLAMA_BASE}/${_dll}.dll $<TARGET_FILE_DIR:${name}>)
+      endif()
+    endforeach()
   endif()
   # SqliteDb::open() loads the sqlite-vec extension from the executable's
   # folder, as for the app.

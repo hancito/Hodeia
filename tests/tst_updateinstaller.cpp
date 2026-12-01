@@ -82,6 +82,7 @@ void TestUpdateInstaller::verified() {
   QFile f(u.filePath());
   QVERIFY(f.open(QIODevice::ReadOnly));
   QCOMPARE(f.readAll(), m_body);
+  f.close(); // Windows does not remove an open file
   // The same release again keeps the file, another one drops it.
   u.setRelease(release());
   QVERIFY(u.ready());
