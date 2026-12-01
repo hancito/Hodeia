@@ -3,23 +3,24 @@
 #include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
-#include <QNetworkAccessManager>
-#include <QNetworkReply>
-#include <QNetworkRequest>
+#include <QFile>
+#include <QFileInfo>
 #include <QProcess>
-#include <QStorageInfo>
+#include <QRegularExpression>
+#include <QUrl>
 
 #ifdef Q_OS_WIN
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #include <windows.h>
+// After windows.h.
+#include <sddl.h>
 #endif
 
 namespace {
 
-constexpr int kStallTimeoutMs = 60000; // without receiving anything
-constexpr qint64 kDiskMargin = 200LL * 1024 * 1024;
+constexpr int kLeftoverRetryMs = 30000;
 
 #ifdef Q_OS_WIN
 // Inno Setup's uninstall entry (AppId in package/windows/hodeia.iss).
@@ -44,10 +45,30 @@ bool installedUnder(HKEY root) {
   if (location.isEmpty())
     return false;
   const QString installed = QDir(location).canonicalPath();
-  const QString running =
-      QDir(QCoreApplication::applicationDirPath()).canonicalPath();
+  QDir dir(QCoreApplication::applicationDirPath());
+  // The previous version, run from where an interrupted update left it.
+  if (dir.dirName() == QLatin1String("Hodeia.previous"))
+    dir.cdUp();
+  const QString running = dir.canonicalPath();
   return !installed.isEmpty() &&
          installed.compare(running, Qt::CaseInsensitive) == 0;
+}
+
+// Event the installer sets once started (hodeia.iss, SignalApp).  It may run
+// under another account (an administrator's): anyone may set it.
+HANDLE createStartedEvent() {
+  SECURITY_ATTRIBUTES attributes{sizeof(attributes), nullptr, FALSE};
+  if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(
+          L"D:(A;;GA;;;OW)(A;;0x0002;;;WD)", SDDL_REVISION_1,
+          &attributes.lpSecurityDescriptor, nullptr))
+    return nullptr;
+  const QString name = QStringLiteral("Local\\HodeiaUpdate-%1")
+                           .arg(QCoreApplication::applicationPid());
+  const HANDLE event =
+      CreateEventW(&attributes, TRUE, FALSE,
+                   reinterpret_cast<const wchar_t *>(name.utf16()));
+  LocalFree(attributes.lpSecurityDescriptor);
+  return event;
 }
 #endif
 
@@ -55,19 +76,48 @@ bool installedUnder(HKEY root) {
 
 UpdateInstaller::UpdateInstaller(const QString &dir, bool supported,
                                  QObject *parent)
-    : QObject(parent), m_dir(dir), m_supported(supported),
-      m_network(new QNetworkAccessManager(this)) {
-  // Only our own files: never the whole folder.
-  if (m_supported)
-    for (const QString &name : QDir(m_dir).entryList(
-             {QStringLiteral("Hodeia-*-x64.exe")}, QDir::Files))
-      QFile::remove(m_dir + u'/' + name);
+    : QObject(parent), m_dir(dir), m_supported(supported) {
+  connect(&m_downloader, &FileDownloader::progressChanged, this,
+          &UpdateInstaller::progressChanged);
+  connect(&m_downloader, &FileDownloader::finished, this, [this]() {
+    m_ready = true;
+    emit changed();
+    emit downloaded();
+  });
+  connect(&m_downloader, &FileDownloader::failed, this,
+          &UpdateInstaller::fail);
+  m_installTimer.setInterval(100);
+  connect(&m_installTimer, &QTimer::timeout, this,
+          &UpdateInstaller::checkInstaller);
+  if (!m_supported)
+    return;
+  removeLeftovers();
+  // Just updated: the installer that started us was still running.
+  QTimer::singleShot(kLeftoverRetryMs, this,
+                     &UpdateInstaller::removeLeftovers);
 }
 
+void UpdateInstaller::removeLeftovers() {
+  // Only our own files: never the whole folder.
+  static const QRegularExpression re(
+      QStringLiteral("^Hodeia-(.+)-x64\\.exe(\\.part)?$"));
+  for (const QString &name : QDir(m_dir).entryList(QDir::Files)) {
+    const auto m = re.match(name);
+    if (m.hasMatch() &&
+        UpdateChecker::compareVersions(
+            m.captured(1), QCoreApplication::applicationVersion()) <= 0)
+      QFile::remove(m_dir + u'/' + name);
+  }
+}
+
+// The installer that was launched must stay, and so must the .part.
 UpdateInstaller::~UpdateInstaller() {
-  // The installer that was launched (m_ready) must stay.
-  if (downloading())
-    discard();
+  m_downloader.disconnect(this);
+  closeHandles();
+}
+
+QString UpdateInstaller::installerPath() const {
+  return m_dir + QStringLiteral("/Hodeia-%1-x64.exe").arg(m_release.version);
 }
 
 bool UpdateInstaller::isSupported() {
@@ -90,134 +140,109 @@ void UpdateInstaller::setRelease(const UpdateChecker::Release &release) {
   if (m_ready && release.installerSha256 != m_release.installerSha256)
     discard();
   m_release = release;
+  // The downloads of other versions will never be used.
+  if (canInstall()) {
+    const QString file = QFileInfo(installerPath()).fileName();
+    for (const QString &name : QDir(m_dir).entryList(
+             {QStringLiteral("Hodeia-*-x64.exe"),
+              QStringLiteral("Hodeia-*-x64.exe.part")},
+             QDir::Files))
+      if (name != file && name != FileDownloader::partPath(file))
+        QFile::remove(m_dir + u'/' + name);
+  }
   emit changed();
 }
 
 void UpdateInstaller::download() {
   if (!canInstall() || downloading() || m_ready)
     return;
-
-  if (!QDir().mkpath(m_dir))
-    return fail(tr("Cannot create the folder %1.").arg(m_dir));
-  const QStorageInfo storage(m_dir);
-  if (storage.isValid() &&
-      storage.bytesAvailable() < m_release.installerSize + kDiskMargin)
-    return fail(tr("Not enough disk space to download the update."));
-
-  m_file.setFileName(m_dir + QStringLiteral("/Hodeia-%1-x64.exe").arg(m_release.version));
-  if (!m_file.open(QIODevice::WriteOnly | QIODevice::Truncate))
-    return fail(tr("Cannot write the update: %1").arg(m_file.errorString()));
-
-  m_hash.reset();
-  m_received = 0;
-  m_progress = 0;
-
-  QNetworkRequest request{QUrl(m_release.installerUrl)};
-  request.setHeader(QNetworkRequest::UserAgentHeader,
-                    QStringLiteral("HodeIA"));
-  request.setTransferTimeout(kStallTimeoutMs);
-  m_reply = m_network->get(request);
-  connect(m_reply, &QNetworkReply::readyRead, this,
-          &UpdateInstaller::readChunk);
-  connect(m_reply, &QNetworkReply::finished, this,
-          &UpdateInstaller::onFinished);
-  emit progressChanged();
-  emit changed();
-}
-
-void UpdateInstaller::readChunk() {
-  if (!m_reply)
-    return;
-  const QByteArray data = m_reply->readAll();
-  m_received += data.size();
-  if (m_received > m_release.installerSize)
-    return fail(tr("The downloaded update is not the published file."));
-  if (m_file.write(data) != data.size())
-    return fail(tr("Cannot write the update: %1").arg(m_file.errorString()));
-  m_hash.addData(data);
-
-  // One notification per 0.1 %, not per packet.
-  const double progress = double(m_received) / double(m_release.installerSize);
-  if (progress - m_progress >= 0.001 || m_received == m_release.installerSize) {
-    m_progress = progress;
-    emit progressChanged();
+  // Downloaded in a previous session: verified again, as a complete .part.
+  const QString path = installerPath();
+  if (QFile::exists(path)) {
+    const QString part = FileDownloader::partPath(path);
+    QFile::remove(part);
+    QFile::rename(path, part);
   }
-}
-
-void UpdateInstaller::onFinished() {
-  if (!m_reply)
-    return;
-  const int status =
-      m_reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-  if (m_reply->error() != QNetworkReply::NoError || status != 200)
-    return fail(tr("The download failed: %1").arg(m_reply->errorString()));
-  readChunk();
-  if (!m_reply)
-    return; // readChunk() failed
-  if (!m_file.flush())
-    return fail(tr("Cannot write the update: %1").arg(m_file.errorString()));
-  if (m_received != m_release.installerSize ||
-      m_hash.result().toHex() != m_release.installerSha256)
-    return fail(tr("The downloaded update is not the published file."));
-
-  m_file.close();
-  m_reply->deleteLater();
-  m_reply = nullptr;
-  m_ready = true;
-  qInfo() << "[Update] downloaded and verified:" << m_file.fileName();
-  emit changed();
-  emit downloaded();
+  m_downloader.start({QUrl(m_release.installerUrl), path,
+                      m_release.installerSize, m_release.installerSha256});
+  if (downloading()) // start() may have failed
+    emit changed();
 }
 
 void UpdateInstaller::discard() {
-  if (m_reply) {
-    m_reply->disconnect(this);
-    m_reply->abort();
-    m_reply->deleteLater();
-    m_reply = nullptr;
-  }
-  m_file.close();
-  if (!m_file.fileName().isEmpty())
-    m_file.remove();
+  QFile::remove(filePath());
   m_ready = false;
 }
 
 void UpdateInstaller::cancel() {
   if (!downloading())
     return;
-  discard();
+  m_downloader.cancel();
   emit changed();
 }
 
 void UpdateInstaller::fail(const QString &error) {
   qWarning() << "[Update]" << error;
-  discard();
   emit changed();
   emit failed(error);
 }
 
 bool UpdateInstaller::launch() {
-  if (!m_ready)
+  if (!m_ready || m_installTimer.isActive())
     return false;
 #ifdef Q_OS_WIN
+  closeHandles();
+  m_started = createStartedEvent();
   // Same install mode as the running copy (an all-users one asks for UAC).
   const QString mode = installedUnder(HKEY_CURRENT_USER)
                            ? QStringLiteral("/CURRENTUSER")
                            : QStringLiteral("/ALLUSERS");
   QProcess setup;
-  setup.setProgram(m_file.fileName());
+  setup.setProgram(filePath());
   setup.setArguments({QStringLiteral("/SP-"), QStringLiteral("/SILENT"),
-                      QStringLiteral("/NORESTART"), mode,
+                      QStringLiteral("/NORESTART"),
+                      QStringLiteral("/NOCANCEL"), mode,
                       QStringLiteral("/RELAUNCH=1"),
                       QStringLiteral("/HODEIAPID=%1")
                           .arg(QCoreApplication::applicationPid())});
   // Not the install folder: it would be locked during its replacement.
   setup.setWorkingDirectory(m_dir);
-  if (setup.startDetached())
-    return true;
-  fail(tr("Cannot start the installer: %1").arg(setup.errorString()));
-  return false;
+  qint64 pid = 0;
+  if (m_started && setup.startDetached(&pid))
+    m_process = OpenProcess(SYNCHRONIZE, FALSE, DWORD(pid));
+  if (!m_process) {
+    closeHandles();
+    fail(tr("Cannot start the installer: %1").arg(setup.errorString()));
+    return false;
+  }
+  m_installTimer.start();
+  return true;
 #else
   return false;
+#endif
+}
+
+void UpdateInstaller::checkInstaller() {
+#ifdef Q_OS_WIN
+  if (WaitForSingleObject(m_started, 0) == WAIT_OBJECT_0) {
+    m_installTimer.stop();
+    closeHandles();
+    emit launched();
+  } else if (WaitForSingleObject(m_process, 0) == WAIT_OBJECT_0) {
+    m_installTimer.stop();
+    closeHandles();
+    fail(tr("The installation was canceled. The update is kept: check for "
+            "updates to install it later."));
+  }
+#endif
+}
+
+void UpdateInstaller::closeHandles() {
+#ifdef Q_OS_WIN
+  for (void **handle : {&m_process, &m_started}) {
+    if (*handle)
+      CloseHandle(*handle);
+    *handle = nullptr;
+  }
 #endif
 }

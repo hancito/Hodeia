@@ -363,8 +363,37 @@ static int runMcpServer(int argc, char *argv[]) {
   return rc;
 }
 
+#ifdef Q_OS_WIN
+// During an update the shortcuts lead to the previous version, set aside in
+// Hodeia.previous (see hodeia.iss).  It must not start while the installer is
+// at work, only once the update was interrupted.
+static bool updateRunning() {
+  wchar_t path[MAX_PATH];
+  const DWORD n = GetModuleFileNameW(nullptr, path, MAX_PATH);
+  if (n == 0 || n >= MAX_PATH ||
+      !QString::fromWCharArray(path, int(n))
+           .contains(QLatin1String("\\Hodeia.previous\\"),
+                     Qt::CaseInsensitive))
+    return false;
+  const HANDLE setup = OpenMutexW(SYNCHRONIZE, FALSE, L"Global\\HodeiaSetup");
+  if (!setup && GetLastError() != ERROR_ACCESS_DENIED)
+    return false;
+  if (setup)
+    CloseHandle(setup);
+  MessageBoxW(nullptr,
+              L"HodeIA is being updated.\n"
+              L"HodeIA est en cours de mise à jour.",
+              L"HodeIA", MB_OK | MB_ICONINFORMATION);
+  return true;
+}
+#endif
+
 // Main app section. The entry point
 int main(int argc, char *argv[]) {
+#ifdef Q_OS_WIN
+  if (updateRunning())
+    return 1;
+#endif
   if (hasArgument(argc, argv, "--mcp"))
     return runMcpServer(argc, argv);
   // An agent's tool hook (see Agents::runGuard): no app, a quick answer.

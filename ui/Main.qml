@@ -627,14 +627,15 @@ ThemedWindow {
         }
         // Does nothing once downloaded: the file is kept for "Later".
         onRejected: updateInstaller.cancel()
-        onAccepted: {
-            if (updateInstaller.launch())
-                root.close();
-        }
+        // The app closes once the installer has really started (onLaunched).
+        onAccepted: updateInstaller.launch()
     }
 
     Connections {
         target: updateInstaller
+        function onLaunched() {
+            root.close();
+        }
         function onFailed(error) {
             installDialog.close();
             messageBox.showError(qsTr("Cannot Update HodeIA"), error);

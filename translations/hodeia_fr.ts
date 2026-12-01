@@ -3130,33 +3130,13 @@ Nouvel essai au prochain démarrage.</translation>
     <name>UpdateInstaller</name>
     <message>
         <location filename="../src/updateinstaller.cpp"/>
-        <source>Cannot create the folder %1.</source>
-        <translation>Impossible de créer le dossier %1.</translation>
-    </message>
-    <message>
-        <location filename="../src/updateinstaller.cpp"/>
         <source>Cannot start the installer: %1</source>
         <translation>Impossible de lancer l’installateur : %1</translation>
     </message>
     <message>
         <location filename="../src/updateinstaller.cpp"/>
-        <source>Cannot write the update: %1</source>
-        <translation>Impossible d’écrire la mise à jour : %1</translation>
-    </message>
-    <message>
-        <location filename="../src/updateinstaller.cpp"/>
-        <source>Not enough disk space to download the update.</source>
-        <translation>Espace disque insuffisant pour télécharger la mise à jour.</translation>
-    </message>
-    <message>
-        <location filename="../src/updateinstaller.cpp"/>
-        <source>The download failed: %1</source>
-        <translation>Le téléchargement a échoué : %1</translation>
-    </message>
-    <message>
-        <location filename="../src/updateinstaller.cpp"/>
-        <source>The downloaded update is not the published file.</source>
-        <translation>La mise à jour téléchargée n’est pas le fichier publié.</translation>
+        <source>The installation was canceled. The update is kept: check for updates to install it later.</source>
+        <translation>L’installation a été annulée. La mise à jour est conservée : recherchez les mises à jour pour l’installer plus tard.</translation>
     </message>
 </context>
 </TS>

@@ -44,8 +44,10 @@
 ;     /HODEIAPID=<pid>), waits for that process to exit, then starts the
 ;     new version,
 ;   - asks before installing an OLDER version over a newer one,
-;   - silently uninstalls the previous version first, so files that are no
-;     longer shipped (old Qt plugins, ggml CPU variants...) do not linger.
+;   - sets the previous version aside (BackUpApp), where the shortcuts find it if
+;     the update is interrupted, and drops it once the new one is installed, so files that are no longer shipped (old Qt plugins, ggml
+;     CPU variants...) do not linger.  If the install is canceled or fails, it
+;     is put back (RestoreApp).
 ; User data (%APPDATA%\Hodeia: projects, models, config) is never touched.
 AppId={{38F668CB-CEA6-49F6-B83A-DB655A80D71F}
 AppName={#AppName}
@@ -85,6 +87,9 @@ LZMAUseSeparateProcess=yes
 WizardStyle=modern
 ; Update behaviour (see the [Code] section for downgrade check + cleanup).
 CloseApplications=force
+; One installer at a time; also keeps the previous version from starting
+; meanwhile (updateRunning(), src/main.cpp).
+SetupMutex=HodeiaSetup,Global\HodeiaSetup
 RestartApplications=no
 UsePreviousAppDir=yes
 UsePreviousTasks=yes
@@ -306,7 +311,7 @@ end;
 // Renames the installed executable, so that nothing can start it again (an
 // agent restarts its MCP server as soon as it stops), then closes the
 // processes still running from it.  On False nothing has changed: the
-// previous version is still usable.
+// previous version is still usable.  On True BackUpApp must follow.
 function LockOutApp: Boolean;
 var
   Exe, Renamed: String;
@@ -341,10 +346,300 @@ begin
       Break;
     Sleep(250);
   end;
-  if Result then
-    DeleteFile(Renamed)
-  else if not RenameFile(Renamed, Exe) then
+  if not Result and not RenameFile(Renamed, Exe) then
     Log('Cannot restore ' + Exe);
+end;
+
+// ---------------------------------------------------------------------------
+// The previous version, set aside until the new one is installed
+// ---------------------------------------------------------------------------
+const
+  BackupName = 'Hodeia.previous';
+  DiscardedName = 'Hodeia.discarded';
+
+var
+  BackupOf: String; // install folder that was set aside, '' if none
+  PreviousTasks: String;
+  HadShortcut: array[0..1] of Boolean;
+  AppClosed: Boolean; // the app that started the update has closed
+  Installed: Boolean;
+
+// Names in Dir (with its trailing backslash): files and folders.
+function ListDir(Dir: String): TArrayOfString;
+var
+  Rec: TFindRec;
+  N: Integer;
+begin
+  SetArrayLength(Result, 0);
+  if FindFirst(Dir + '*', Rec) then
+  try
+    repeat
+      if (Rec.Name <> '.') and (Rec.Name <> '..') then
+      begin
+        N := GetArrayLength(Result);
+        SetArrayLength(Result, N + 1);
+        Result[N] := Rec.Name;
+      end;
+    until not FindNext(Rec);
+  finally
+    FindClose(Rec);
+  end;
+end;
+
+// The shortcuts and the uninstall entry: canceling an install removes those
+// it has already replaced.
+function Shortcut(I: Integer): String;
+begin
+  if I = 0 then
+    Result := ExpandConstant('{autoprograms}\{#AppName}.lnk')
+  else
+    Result := ExpandConstant('{autodesktop}\{#AppName}.lnk');
+end;
+
+// Makes the shortcuts start Exe.
+procedure PointShortcuts(Exe: String);
+var
+  I: Integer;
+begin
+  for I := 0 to 1 do
+    if HadShortcut[I] or FileExists(Shortcut(I)) then
+    try
+      CreateShellLink(Shortcut(I), '', Exe, '', ExtractFileDir(Exe), Exe, 0, SW_SHOWNORMAL);
+    except
+      Log('Cannot update ' + Shortcut(I) + ': ' + GetExceptionMessage);
+    end;
+end;
+
+// Closes the previous version if it was started from where it was set aside.
+// False when it is still running.
+function StopPrevious(Dir: String): Boolean;
+var
+  Exe: String;
+  I: Integer;
+begin
+  Exe := Dir + BackupName + '\{#AppExe}';
+  Result := not FileExists(Exe);
+  I := 0;
+  while not Result and (I < 40) do
+  begin
+    Result := IsFree(Exe);
+    if not Result then
+    begin
+      AppProcesses(Exe, Exe, True);
+      Sleep(250);
+    end;
+    I := I + 1;
+  end;
+end;
+
+function RunReg(Params: String): Boolean;
+var
+  Code: Integer;
+begin
+  Result := Exec(ExpandConstant('{sys}\reg.exe'), Params + ' /reg:64', '',
+                 SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
+  if not Result then
+    Log('reg.exe failed: ' + Params);
+end;
+
+function UninstallRegKey: String;
+begin
+  if IsAdminInstallMode then Result := 'HKLM\' else Result := 'HKCU\';
+  Result := '"' + Result + UninstallKey + '"';
+end;
+
+function RegBackup: String;
+begin
+  Result := ExpandConstant('{tmp}\uninstall.reg');
+end;
+
+// Puts back what is in the backup folder of Dir, over what a failed install
+// left.  Also the recovery of an update cut by a crash.
+procedure RestoreApp(Dir: String);
+var
+  Backup: String;
+  Names: TArrayOfString;
+  I: Integer;
+begin
+  Backup := Dir + BackupName + '\';
+  Names := ListDir(Backup);
+  for I := 0 to GetArrayLength(Names) - 1 do
+  begin
+    if DirExists(Dir + Names[I]) then
+      DelTree(Dir + Names[I], True, True, True)
+    else
+      DeleteFile(Dir + Names[I]);
+    if not RenameFile(Backup + Names[I], Dir + Names[I]) then
+      Log('Cannot put back ' + Dir + Names[I]);
+  end;
+  if FileExists(Dir + '{#AppExe}.old') and not FileExists(Dir + '{#AppExe}') then
+    RenameFile(Dir + '{#AppExe}.old', Dir + '{#AppExe}');
+  RemoveDir(Dir + BackupName); // only if empty
+  PointShortcuts(Dir + '{#AppExe}');
+  Log('Previous version put back in ' + Dir);
+end;
+
+// Moves the installed files to the backup folder, in the install folder
+// itself: same volume, same rights.  On False nothing has changed.
+function BackUpApp(Dir: String): Boolean;
+var
+  Backup: String;
+  Names: TArrayOfString;
+  I: Integer;
+begin
+  Result := False;
+  Backup := Dir + BackupName + '\';
+  Names := ListDir(Dir);
+  for I := 0 to 1 do
+    HadShortcut[I] := FileExists(Shortcut(I));
+  if RunReg('export ' + UninstallRegKey + ' "' + RegBackup + '" /y') and
+     ForceDirectories(Backup) then
+  begin
+    Result := True;
+    for I := 0 to GetArrayLength(Names) - 1 do
+      if (Names[I] <> BackupName) and (Names[I] <> DiscardedName) then
+        if not RenameFile(Dir + Names[I], Backup + Names[I]) then
+        begin
+          Log('Cannot set aside ' + Dir + Names[I]);
+          Result := False;
+          Break;
+        end;
+  end;
+  if Result then
+  begin
+    BackupOf := Dir;
+    RenameFile(Backup + '{#AppExe}.old', Backup + '{#AppExe}');
+    PointShortcuts(Backup + '{#AppExe}');
+    Log('Previous version set aside in ' + Backup);
+  end
+  else
+    RestoreApp(Dir);
+end;
+
+// Files a previous version installed, by their path in the install folder.
+// Anything else the new version does not have may be the user's: it is kept.
+function IsShipped(Rel: String): Boolean;
+var
+  Ext: String;
+begin
+  Rel := Lowercase(Rel);
+  Ext := ExtractFileExt(Rel);
+  Result := (Pos('qml\', Rel) = 1) or (Pos('unins', Rel) = 1) or
+            ((Pos('is-', ExtractFileName(Rel)) = 1) and (Ext = '.tmp')) or
+            (Rel = 'hodeia.log') or (ExtractFileName(Rel) = 'qmldir') or
+            (Pos('resources\models\summarizers\qwen3.5-0.8b-ud-q4_k_xl\', Rel) = 1) or
+            (Ext = '.dll') or (Ext = '.exe') or (Ext = '.qml') or (Ext = '.qm') or
+            (Ext = '.ttf') or (Ext = '.otf');
+end;
+
+// Gives back to Dir the files of Old that are not the previous version's.
+// False when one could not be moved.
+function KeepForeignFiles(Old, Dir, Rel: String): Boolean;
+var
+  Names: TArrayOfString;
+  I: Integer;
+  Path: String;
+begin
+  Result := True;
+  Names := ListDir(Old + Rel);
+  for I := 0 to GetArrayLength(Names) - 1 do
+  begin
+    Path := Rel + Names[I];
+    if DirExists(Old + Path) then
+    begin
+      if not KeepForeignFiles(Old, Dir, Path + '\') then
+        Result := False;
+    end
+    else if not FileExists(Dir + Path) and not IsShipped(Path) then
+    begin
+      ForceDirectories(ExtractFileDir(Dir + Path));
+      if RenameFile(Old + Path, Dir + Path) then
+        Log('Kept: ' + Dir + Path)
+      else
+      begin
+        Log('Cannot keep ' + Dir + Path);
+        Result := False;
+      end;
+    end;
+  end;
+end;
+
+// The new version is installed: drop the previous one.
+procedure DropBackup;
+var
+  Dir, Old: String;
+begin
+  Dir := BackupOf;
+  BackupOf := ''; // from here, nothing to put back
+  // Renamed first: after a crash during the removal, RestoreApp must not
+  // bring the previous version back over the new one.
+  StopPrevious(Dir);
+  Old := Dir + DiscardedName;
+  DelTree(Old, True, True, True);
+  if not RenameFile(Dir + BackupName, Old) then
+    Old := Dir + BackupName;
+  if KeepForeignFiles(Old + '\', Dir, '') then
+    DelTree(Old, True, True, True);
+  // The desktop shortcut, when this install does not write it.
+  if HadShortcut[1] and not WizardIsTaskSelected('desktopicon') then
+  begin
+    // Its own uninstaller would have removed it.
+    if Pos('desktopicon', PreviousTasks) > 0 then
+      DeleteFile(Shortcut(1))
+    else
+      PointShortcuts(Dir + '{#AppExe}');
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep <> ssPostInstall then
+    Exit;
+  Installed := True;
+  if BackupOf <> '' then
+    DropBackup;
+end;
+
+// Canceled or failed: called once the new files have been removed.
+procedure DeinitializeSetup;
+var
+  Exe: String;
+  Code: Integer;
+begin
+  if Installed then
+    Exit;
+  if BackupOf <> '' then
+  begin
+    StopPrevious(BackupOf);
+    RestoreApp(BackupOf);
+    BackupOf := '';
+    RunReg('import "' + RegBackup + '"');
+  end;
+  // The app closed for an update that failed: open it again.
+  if not AppClosed then
+    Exit;
+  Exe := PreviousInstallDir + '{#AppExe}';
+  if FileExists(Exe) then
+    if not ExecAsOriginalUser(Exe, '', '', SW_SHOWNORMAL, ewNoWait, Code) then
+      Log('Cannot start ' + Exe);
+end;
+
+// Tells the app that started the update that the installer is running, with
+// the rights it needs: it can close.
+function OpenEvent(Access: DWORD; Inherit: BOOL; Name: String): THandle;
+  external 'OpenEventW@kernel32.dll stdcall';
+function SetEvent(Event: THandle): BOOL;
+  external 'SetEvent@kernel32.dll stdcall';
+
+procedure SignalApp;
+var
+  Event: THandle;
+begin
+  Event := OpenEvent($0002, False, 'Local\HodeiaUpdate-' + ExpandConstant('{param:HODEIAPID|0}'));
+  if Event = 0 then
+    Exit;
+  SetEvent(Event);
+  CloseHandle(Event);
 end;
 
 // No silent downgrade: ask first (answer defaults to No in /SILENT mode).
@@ -358,22 +653,34 @@ begin
     Result := SuppressibleMsgBox(
       FmtMessage(CustomMessage('DowngradeWarning'), [Prev, '{#AppVersion}']),
       mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES;
+  if Result then
+    SignalApp;
 end;
 
-// Remove the previous version with its own uninstaller before copying the
-// new files.  It works from its uninstall log, so it only deletes files it
-// installed itself (never user data or foreign files in the folder).
+// Set the previous version aside before copying the new files.
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
-  Uninst, Prev: String;
-  ResultCode: Integer;
+  Dir: String;
+  Root: Integer;
 begin
   Result := '';
-  // Nothing is removed while the app that started the update still runs.
+  // Nothing is moved while the app that started the update still runs.
   if not WaitForApp then
   begin
     Result := CustomMessage('AppStillRunning');
     Exit;
+  end;
+  AppClosed := IsSelfUpdate;
+  Dir := PreviousInstallDir;
+  // An update cut by a crash: back to the previous version first.
+  if (Dir <> '') and DirExists(Dir + BackupName) then
+  begin
+    if not StopPrevious(Dir) then
+    begin
+      Result := CustomMessage('AppStillRunning');
+      Exit;
+    end;
+    RestoreApp(Dir);
   end;
   // Nor while an agent uses it, or could start it again.
   if not LockOutApp then
@@ -381,10 +688,11 @@ begin
     Result := CustomMessage('AppStillRunning');
     Exit;
   end;
-  if GetPreviousInstall(Uninst, Prev) then
-    if not Exec(RemoveQuotes(Uninst), '/VERYSILENT /NORESTART /SUPPRESSMSGBOXES',
-                '', SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
-      // (Keep the [ResultCode] array on this line: a [Code] line that starts
-      // with "[" is parsed by Inno Setup as a new section tag.)
-      Log(Format('Previous version uninstall failed (code %d); installing over it.', [ResultCode]));
+  if (Dir = '') or not DirExists(Dir) then
+    Exit;
+  if IsAdminInstallMode then Root := HKLM64 else Root := HKCU;
+  if not RegQueryStringValue(Root, UninstallKey, 'Inno Setup: Selected Tasks', PreviousTasks) then
+    PreviousTasks := '';
+  if not BackUpApp(Dir) then
+    Result := CustomMessage('AppStillRunning');
 end;
