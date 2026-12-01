@@ -7,8 +7,14 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QProcess>
-#include <QSettings>
 #include <QStorageInfo>
+
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
 namespace {
 
@@ -18,14 +24,23 @@ constexpr qint64 kDiskMargin = 200LL * 1024 * 1024;
 #ifdef Q_OS_WIN
 // Inno Setup's uninstall entry (AppId in package/windows/hodeia.iss).
 constexpr auto kUninstallKey =
-    "\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"
-    "{38F668CB-CEA6-49F6-B83A-DB655A80D71F}_is1";
+    L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"
+    L"{38F668CB-CEA6-49F6-B83A-DB655A80D71F}_is1";
 
-bool installedUnder(const char *root) {
-  const QSettings key(QString::fromLatin1(root) +
-                          QString::fromLatin1(kUninstallKey),
-                      QSettings::Registry64Format);
-  const QString location = key.value("InstallLocation").toString();
+// Not QSettings: it creates the key it reads, and the installer would take
+// an empty one for a previous install.
+QString installLocation(HKEY root) {
+  wchar_t value[1024];
+  DWORD size = sizeof(value);
+  if (RegGetValueW(root, kUninstallKey, L"InstallLocation",
+                   RRF_RT_REG_SZ | RRF_SUBKEY_WOW6464KEY, nullptr, value,
+                   &size) != ERROR_SUCCESS)
+    return {};
+  return QString::fromWCharArray(value); // always null-terminated
+}
+
+bool installedUnder(HKEY root) {
+  const QString location = installLocation(root);
   if (location.isEmpty())
     return false;
   const QString installed = QDir(location).canonicalPath();
@@ -57,8 +72,8 @@ UpdateInstaller::~UpdateInstaller() {
 
 bool UpdateInstaller::isSupported() {
 #ifdef Q_OS_WIN
-  return installedUnder("HKEY_CURRENT_USER") ||
-         installedUnder("HKEY_LOCAL_MACHINE");
+  return installedUnder(HKEY_CURRENT_USER) ||
+         installedUnder(HKEY_LOCAL_MACHINE);
 #else
   return false;
 #endif
@@ -186,7 +201,7 @@ bool UpdateInstaller::launch() {
     return false;
 #ifdef Q_OS_WIN
   // Same install mode as the running copy (an all-users one asks for UAC).
-  const QString mode = installedUnder("HKEY_CURRENT_USER")
+  const QString mode = installedUnder(HKEY_CURRENT_USER)
                            ? QStringLiteral("/CURRENTUSER")
                            : QStringLiteral("/ALLUSERS");
   QProcess setup;

@@ -38,7 +38,8 @@
 ; Updates: bump project(VERSION) in CMakeLists.txt, rebuild, re-package and
 ; ship the new Setup.exe.  Run over an existing install, it:
 ;   - reuses the previous install dir and tasks (same AppId),
-;   - closes a running Hodeia (CloseApplications),
+;   - closes a running Hodeia, MCP servers included, and keeps agents from
+;     starting it again meanwhile (LockOutApp); nothing is removed otherwise,
 ;   - started by the app itself (UpdateInstaller: /SILENT /RELAUNCH=1
 ;     /HODEIAPID=<pid>), waits for that process to exit, then starts the
 ;     new version,
@@ -96,6 +97,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 french.DowngradeWarning={#AppName} %1 est déjà installé, ce qui est plus récent que la version %2 de cet installeur.%n%nInstaller quand même l'ancienne version ?
 french.AppStillRunning={#AppName} ne s'est pas fermé. Fermez-le, puis relancez la mise à jour.
 english.AppStillRunning={#AppName} did not close. Close it, then run the update again.
+french.CloseApp={#AppName} est ouvert, ou utilisé par un agent. L'installation va le fermer.
+english.CloseApp={#AppName} is open, or used by an agent. Setup will close it.
 english.DowngradeWarning={#AppName} %1 is already installed, which is newer than this installer's version %2.%n%nInstall the older version anyway?
 
 [Tasks]
@@ -105,8 +108,11 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 ; The whole deploy folder, minus the CMake/Ninja build artefacts that live in
 ; the same directory.  A leading "\" anchors a pattern to the folder root.
 Source: "{#BuildDir}\*"; DestDir: "{app}"; \
-  Excludes: "\CMakeFiles,\src,\vcpkg_installed,\Hodeia_autogen,\HodeiaEngine_autogen,\Hodeia_app,\.qt,\.rcc,\.lupdate,\.ninja_deps,\.ninja_log,\build.ninja,\CMakeCache.txt,\cmake_install.cmake,\compile_commands.json,\vcpkg-manifest-install.log,\Hodeia.log,\vc_redist.x64.exe,\Resources\Models\Summarizers,*.lib,*.exp,*.pdb,*.ilk"; \
+  Excludes: "\CMakeFiles,\src,\vcpkg_installed,\Hodeia_autogen,\HodeiaEngine_autogen,\Hodeia_app,\.qt,\.rcc,\.lupdate,\.ninja_deps,\.ninja_log,\build.ninja,\CMakeCache.txt,\cmake_install.cmake,\compile_commands.json,\vcpkg-manifest-install.log,\Hodeia.log,\vc_redist.x64.exe,\Resources\Models\Summarizers,\{#AppExe},*.lib,*.exp,*.pdb,*.ilk"; \
   Flags: ignoreversion recursesubdirs createallsubdirs
+; The executable last: until then an agent cannot start its MCP server, which
+; would lock the DLLs being copied (see LockOutApp).
+Source: "{#BuildDir}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
 
 ; MSVC runtime (staged by windeployqt); installed only when missing/older.
 Source: "{#BuildDir}\vc_redist.x64.exe"; DestDir: "{tmp}"; \
@@ -235,6 +241,112 @@ begin
   CloseHandle(Process);
 end;
 
+// ---------------------------------------------------------------------------
+// Other Hodeia processes of the previous install (MCP servers of agents...)
+// ---------------------------------------------------------------------------
+function PreviousInstallDir: String;
+var
+  Root: Integer;
+begin
+  if IsAdminInstallMode then Root := HKLM64 else Root := HKCU;
+  if not RegQueryStringValue(Root, UninstallKey, 'InstallLocation', Result) then
+    Result := '';
+  if Result <> '' then
+    Result := AddBackslash(Result);
+end;
+
+// Number of running processes whose executable is Exe or Renamed (a running
+// executable can be renamed, its process may then report either path).
+// Terminates them when Kill is set.
+function AppProcesses(Exe, Renamed: String; Kill: Boolean): Integer;
+var
+  Wmi, List, Proc: Variant;
+  I: Integer;
+  Path: String;
+begin
+  Result := 0;
+  try
+    Wmi := CreateOleObject('WbemScripting.SWbemLocator');
+    Wmi := Wmi.ConnectServer('.', 'root\cimv2');
+    List := Wmi.ExecQuery('SELECT * FROM Win32_Process WHERE Name LIKE "Hodeia.exe%"');
+    for I := 0 to List.Count - 1 do
+    begin
+      Proc := List.ItemIndex(I);
+      if not VarIsNull(Proc.ExecutablePath) then
+      begin
+        Path := Proc.ExecutablePath;
+        if (CompareText(Path, Exe) = 0) or (CompareText(Path, Renamed) = 0) then
+        begin
+          Result := Result + 1;
+          Log(Format('Running: process %d, %s', [Integer(Proc.ProcessId), Path]));
+          if Kill then
+            Proc.Terminate();
+        end;
+      end;
+    end;
+  except
+    Log('Cannot list the processes: ' + GetExceptionMessage);
+  end;
+end;
+
+// Windows refuses to open a running executable for writing.
+function IsFree(FileName: String): Boolean;
+var
+  Stream: TFileStream;
+begin
+  Result := False;
+  try
+    Stream := TFileStream.Create(FileName, fmOpenReadWrite or fmShareExclusive);
+    Stream.Free;
+    Result := True;
+  except
+  end;
+end;
+
+// Renames the installed executable, so that nothing can start it again (an
+// agent restarts its MCP server as soon as it stops), then closes the
+// processes still running from it.  On False nothing has changed: the
+// previous version is still usable.
+function LockOutApp: Boolean;
+var
+  Exe, Renamed: String;
+  I: Integer;
+begin
+  Result := True;
+  if PreviousInstallDir = '' then
+    Exit;
+  Exe := PreviousInstallDir + '{#AppExe}';
+  Renamed := Exe + '.old';
+  if not FileExists(Exe) then
+    Exit;
+
+  Result := False;
+  // A manual install: say it before closing anything.
+  if not WizardSilent and (AppProcesses(Exe, Renamed, False) > 0) then
+    if MsgBox(CustomMessage('CloseApp'), mbInformation, MB_OKCANCEL) <> IDOK then
+      Exit;
+
+  DeleteFile(Renamed);
+  if not RenameFile(Exe, Renamed) then
+  begin
+    Log('Cannot rename ' + Exe);
+    Exit;
+  end;
+  // Up to ten seconds for the processes to be gone.
+  for I := 1 to 40 do
+  begin
+    AppProcesses(Exe, Renamed, True);
+    Result := IsFree(Renamed);
+    if Result then
+      Break;
+    Sleep(250);
+  end;
+  if Result then
+    DeleteFile(Renamed)
+  else if not RenameFile(Renamed, Exe) then
+    Log('Cannot restore ' + Exe);
+end;
+
 // No silent downgrade: ask first (answer defaults to No in /SILENT mode).
 function InitializeSetup: Boolean;
 var
@@ -259,6 +371,12 @@ begin
   Result := '';
   // Nothing is removed while the app that started the update still runs.
   if not WaitForApp then
+  begin
+    Result := CustomMessage('AppStillRunning');
+    Exit;
+  end;
+  // Nor while an agent uses it, or could start it again.
+  if not LockOutApp then
   begin
     Result := CustomMessage('AppStillRunning');
     Exit;
