@@ -55,6 +55,48 @@ $redist = Join-Path $BuildDir "vc_redist.x64.exe"
 if (-not (Test-Path $redist)) { throw "vc_redist.x64.exe not found in $BuildDir (windeployqt stages it)." }
 $redistBuild = (Get-Item $redist).VersionInfo.FileBuildPart
 
+# --- Every imported DLL is shipped or part of Windows ---------------------------
+# A library of the build machine (OpenSSL...) must not become a dependency: the
+# installed app would not start.
+$dumpbin = (Get-Command dumpbin -ErrorAction SilentlyContinue).Source
+if (-not $dumpbin) {
+    $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+    if (Test-Path $vswhere) {
+        $dumpbin = & $vswhere -latest -products * -find "VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe" |
+            Select-Object -Last 1
+    }
+}
+if (-not $dumpbin) { throw "dumpbin.exe not found (Visual Studio C++ tools)." }
+
+# Same exclusions as hodeia.iss: these folders are not shipped.
+$root = (Resolve-Path $BuildDir).Path.TrimEnd("\")
+$binaries = Get-ChildItem $root -Recurse -File | Where-Object {
+    $_.Extension -in ".dll", ".exe" -and $_.Name -ne "vc_redist.x64.exe" -and
+    $_.FullName.Substring($root.Length) -notmatch '^\\(CMakeFiles|src|vcpkg_installed|\.qt|\.rcc)\\'
+}
+# Windows finds them next to Hodeia.exe, never in the plugin folders.
+$shipped = @{}
+$binaries | Where-Object { $_.DirectoryName -eq $root } | ForEach-Object { $shipped[$_.Name] = $true }
+# Installed by the bundled vc_redist or by the GPU driver.
+$provided = '^(msvcp140|vcruntime140|concrt140|vcomp140|vccorlib140)|^nvcuda\.dll$'
+# Names only: the runner's System32 may hold more than Windows itself.
+$foreign = '^(libssl|libcrypto|libcurl|zlib)'
+
+$missing = foreach ($binary in $binaries) {
+    $output = & $dumpbin /nologo /dependents $binary.FullName
+    if ($LASTEXITCODE -ne 0) { throw "dumpbin failed on $($binary.FullName)" }
+    foreach ($line in $output) {
+        if ($line -notmatch '^\s{4}(\S+\.(dll|drv))\s*$') { continue }
+        $name = $Matches[1]
+        if ($shipped.ContainsKey($name) -or $name -match $provided -or
+            $name -match '^(api|ext)-ms-' -or
+            ($name -notmatch $foreign -and (Test-Path "$env:SystemRoot\System32\$name"))) { continue }
+        "$($binary.FullName.Substring($root.Length + 1)) needs $name"
+    }
+}
+if ($missing) { throw "DLLs missing from the package:`n  $($missing -join "`n  ")" }
+Write-Host ">> DLL imports: $(@($binaries).Count) binaries checked"
+
 # --- Compile -------------------------------------------------------------------
 $iss = Join-Path $repoRoot "package\windows\hodeia.iss"
 Write-Host ">> Inno Setup: Hodeia $version (VC++ runtime build $redistBuild)"
