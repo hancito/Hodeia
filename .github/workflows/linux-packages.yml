@@ -140,6 +140,10 @@ jobs:
             xcb-util-renderutil libxkbcommon-x11 libXrender libXi libSM libICE \
             dbus-libs glib2 krb5-libs \
             libwayland-client libwayland-cursor libwayland-egl
+          # The image's zstd binary must match the libzstd the packages above
+          # may upgrade, or actions/cache cannot compress (zstdmt refuses to
+          # run) and no cache is ever saved.
+          dnf upgrade -y zstd
 
       # ── Sources (the bundled .gguf model is a Git LFS object) ──────────
       - uses: actions/checkout@v7
