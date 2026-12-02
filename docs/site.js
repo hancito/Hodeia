@@ -58,6 +58,36 @@
     box.classList.add("is-ready");
   });
 
+  // ── Reveal on scroll ──────────────────────────────────────────
+  // Cards and steps below the fold fade in as they come into view; the
+  // getting-started timeline slides in from each block's side.  Elements
+  // already on screen are left alone (no flash), and nothing moves when the
+  // system asks for reduced motion or without IntersectionObserver.
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    var targets = document.querySelectorAll(
+      ".section .card:not(.tab-panel), .steps.timeline > li, .shot, details");
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+
+    targets.forEach(function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight) return;
+      // Neighbours in a grid appear one after the other.
+      var siblings = Array.prototype.filter.call(el.parentNode.children, function (c) {
+        return c.tagName === el.tagName;
+      });
+      var index = siblings.indexOf(el);
+      if (!el.closest(".timeline")) el.style.transitionDelay = (index % 4) * 80 + "ms";
+      el.classList.add("reveal");
+      observer.observe(el);
+    });
+  }
+
   // ── Latest release ────────────────────────────────────────────
   // Point the download buttons at the latest release's installer. Any
   // failure (rate limit, offline) leaves the default links to the releases

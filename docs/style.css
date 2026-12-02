@@ -261,6 +261,60 @@ tr:last-child td { border-bottom: none; }
   justify-content: center;
 }
 
+/* Four steps (agent mode, Zotero): one row, two on medium screens, one on
+   narrow ones. */
+.steps.four { grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.steps.four > li { padding-left: 1.1rem; padding-right: 1.1rem; }
+.steps.four > li::before { left: 1.1rem; }
+@media (max-width: 1000px) { .steps.four { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .steps.four { grid-template-columns: 1fr; } }
+
+/* Getting started: a timeline, text blocks alternating left and right of a
+   central line, the step numbers on it.  One column on narrow screens. */
+.steps.timeline {
+  display: block;
+  position: relative;
+  max-width: 980px;
+  margin: 2.5rem auto 0;
+}
+.steps.timeline::before {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--border);
+}
+.steps.timeline > li {
+  width: calc(50% - 2.5rem);
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+}
+.steps.timeline > li + li { margin-top: 2.2rem; }
+.steps.timeline > li:nth-child(odd) { margin-right: auto; text-align: right; }
+.steps.timeline > li:nth-child(even) { margin-left: auto; }
+.steps.timeline > li::before { top: 0; }
+.steps.timeline > li:nth-child(odd)::before { left: auto; right: -3.5rem; }
+.steps.timeline > li:nth-child(even)::before { left: -3.5rem; }
+.steps.timeline > li h3 { margin-top: 0.15rem; }
+@media (max-width: 760px) {
+  .steps.timeline::before { left: 1rem; }
+  .steps.timeline > li,
+  .steps.timeline > li:nth-child(odd),
+  .steps.timeline > li:nth-child(even) {
+    width: auto;
+    margin-left: 3rem;
+    margin-right: 0;
+    text-align: left;
+  }
+  .steps.timeline > li:nth-child(odd)::before,
+  .steps.timeline > li:nth-child(even)::before { left: -3rem; right: auto; }
+}
+
 /* Accessibility: skip link */
 .skip {
   position: absolute;
@@ -436,3 +490,21 @@ details p { margin: 0; color: var(--muted); }
   outline-offset: 2px;
 }
 .tabs-note { margin-top: 0; margin-bottom: 2rem; }
+
+/* Reveal on scroll (site.js adds .reveal to elements below the fold). */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.steps.timeline > li.reveal:nth-child(odd) { transform: translateX(-40px); }
+.steps.timeline > li.reveal:nth-child(even) { transform: translateX(40px); }
+.reveal.is-visible,
+.steps.timeline > li.reveal.is-visible { opacity: 1; transform: none; }
+@media (max-width: 760px) {
+  .steps.timeline > li.reveal:nth-child(odd),
+  .steps.timeline > li.reveal:nth-child(even) { transform: translateY(24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
