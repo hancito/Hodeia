@@ -70,6 +70,7 @@
                     <a href="#getting-started">Getting started</a>
                     <a href="#models">Models</a>
                     <a href="#agent-mode">Agent mode</a>
+                    <a href="#zotero">Zotero</a>
                     <a href="#download">Download</a>
                     <a href="#faq">FAQ</a>
                     <a href="https://github.com/hancito/Hodeia" class="gh">GitHub</a>
@@ -137,6 +138,11 @@
                             <span class="icon" style="-webkit-mask-image: url(assets/icons/file-pdf-regular-full.svg); mask-image: url(assets/icons/file-pdf-regular-full.svg)" aria-hidden="true"></span>
                             <h3>Import PDF papers</h3>
                             <p>Add single files or whole folders. Text is extracted automatically, with OCR fallback for scanned documents.</p>
+                        </article>
+                        <article class="card">
+                            <span class="icon" style="-webkit-mask-image: url(assets/icons/zotero.svg); mask-image: url(assets/icons/zotero.svg)" aria-hidden="true"></span>
+                            <h3>Zotero</h3>
+                            <p>Follow Zotero collections in a project: HodeIA proposes their new PDFs and imports the ones you pick. It reads Zotero and never changes it.</p>
                         </article>
                         <article class="card">
                             <span class="icon" style="-webkit-mask-image: url(assets/icons/align-justify.svg); mask-image: url(assets/icons/align-justify.svg)" aria-hidden="true"></span>
@@ -292,6 +298,7 @@
                             <p>
                                 Click <strong>Add a file</strong> or <strong>Add a folder</strong> in the toolbar and select your PDFs. A dialog shows the import progress and lets you cancel.
                                 Papers already in the project are skipped, and scanned PDFs go through text recognition (slower).
+                                Using Zotero? The <strong>Zotero</strong> button of the toolbar imports the PDFs of your collections (see <a href="#zotero">Zotero</a>).
                             </p>
                         </li>
                         <li class="card">
@@ -413,49 +420,101 @@
                         with citations and suggests ways to take the research further. HodeIA does not ship the agent: you install it and log in with your own account, then HodeIA
                         connects to it. No API key to enter in HodeIA.
                     </p>
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Agent</th>
-                                    <th>Install</th>
-                                    <th>Log in</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>Claude Code</td>
-                                    <td><a href="https://code.claude.com/docs/en/setup">Native installer</a></td>
-                                    <td><code>claude</code>, then <code>/login</code></td>
-                                </tr>
-                                <tr>
-                                    <td>Codex</td>
-                                    <td><code>npm install -g @openai/codex</code></td>
-                                    <td><code>codex login</code></td>
-                                </tr>
-                                <tr>
-                                    <td>Antigravity</td>
-                                    <td><a href="https://antigravity.google">antigravity.google</a></td>
-                                    <td><code>agy</code>, then sign in with your Google account</td>
-                                </tr>
-                                <tr>
-                                    <td>Qwen Code</td>
-                                    <td><code>npm install -g @qwen-code/qwen-code</code></td>
-                                    <td><code>qwen</code>, then <code>/auth</code></td>
-                                </tr>
-                                <tr>
-                                    <td>Hermes Agent</td>
-                                    <td><a href="https://github.com/NousResearch/hermes-agent">github.com/NousResearch/hermes-agent</a></td>
-                                    <td><code>hermes setup</code></td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="tabs" data-tabs>
+                        <div class="tab-list" role="tablist" aria-label="Agents">
+                            <button type="button" role="tab" id="agent-tab-claude" aria-controls="agent-claude" aria-selected="true">Claude Code</button>
+                            <button type="button" role="tab" id="agent-tab-codex" aria-controls="agent-codex" aria-selected="false" tabindex="-1">Codex</button>
+                            <button type="button" role="tab" id="agent-tab-antigravity" aria-controls="agent-antigravity" aria-selected="false" tabindex="-1">Antigravity</button>
+                            <button type="button" role="tab" id="agent-tab-qwen" aria-controls="agent-qwen" aria-selected="false" tabindex="-1">Qwen Code</button>
+                            <button type="button" role="tab" id="agent-tab-hermes" aria-controls="agent-hermes" aria-selected="false" tabindex="-1">Hermes Agent</button>
+                        </div>
+                        <div class="tab-panel card" role="tabpanel" id="agent-claude" aria-labelledby="agent-tab-claude" tabindex="0">
+                            <h3 class="tab-panel-title">Claude Code</h3>
+                            <p>By Anthropic. It needs a Claude Pro, Max, Team or Enterprise subscription, or a Console account: the free plan does not include Claude Code.</p>
+                            <p class="tab-label">Linux and macOS</p>
+                            <pre><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+                            <p class="tab-label">Windows (PowerShell)</p>
+                            <pre><code>irm https://claude.ai/install.ps1 | iex</code></pre>
+                            <p class="tab-label">Log in</p>
+                            <p>Run <code>claude</code> in a terminal and follow the page that opens in your browser. <a href="https://code.claude.com/docs/en/setup">Documentation</a></p>
+                            <p class="tab-label">If HodeIA does not find the agent</p>
+                            <p>Add its folder to the PATH. On Windows (PowerShell), then reopen <strong>Manage Backends</strong>:</p>
+                            <pre><code>[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:USERPROFILE\.local\bin", "User")</code></pre>
+                            <p>On Linux, then log out and back in:</p>
+                            <pre><code>echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.profile</code></pre>
+                        </div>
+                        <div class="tab-panel card" role="tabpanel" id="agent-codex" aria-labelledby="agent-tab-codex" tabindex="0">
+                            <h3 class="tab-panel-title">Codex</h3>
+                            <p>By OpenAI. It needs a ChatGPT account (Plus, Pro, Business, Edu or Enterprise) or an OpenAI API key.</p>
+                            <p class="tab-label">Linux and macOS</p>
+                            <pre><code>curl -fsSL https://chatgpt.com/codex/install.sh | sh</code></pre>
+                            <p class="tab-label">Windows (PowerShell)</p>
+                            <pre><code>powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"</code></pre>
+                            <p class="tab-label">Log in</p>
+                            <p><code>codex login</code>. <a href="https://developers.openai.com/codex/cli">Documentation</a></p>
+                            <p>In HodeIA, Codex can read files on your computer, but never change them.</p>
+                            <p class="tab-label">If HodeIA does not find the agent</p>
+                            <p>Add its folder to the PATH. On Windows (PowerShell), then reopen <strong>Manage Backends</strong>:</p>
+                            <pre><code>[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin", "User")</code></pre>
+                            <p>On Linux, then log out and back in:</p>
+                            <pre><code>echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.profile</code></pre>
+                        </div>
+                        <div class="tab-panel card" role="tabpanel" id="agent-antigravity" aria-labelledby="agent-tab-antigravity" tabindex="0">
+                            <h3 class="tab-panel-title">Antigravity</h3>
+                            <p>By Google. It needs a personal Google account (Free, Pro or Ultra), a Google Cloud project or a Gemini API key; Google Workspace accounts do not include it.</p>
+                            <p class="tab-label">Linux and macOS</p>
+                            <pre><code>curl -fsSL https://antigravity.google/cli/install.sh | bash</code></pre>
+                            <p class="tab-label">Windows (PowerShell)</p>
+                            <pre><code>irm https://antigravity.google/cli/install.ps1 | iex</code></pre>
+                            <p class="tab-label">Log in</p>
+                            <p>Run <code>agy</code> and choose “Google OAuth”, or run <code>agy acp --login</code>. <a href="https://antigravity.google/docs/getting-started">Documentation</a></p>
+                            <p class="tab-label">If HodeIA does not find the agent</p>
+                            <p>Add its folder to the PATH. On Windows (PowerShell), then reopen <strong>Manage Backends</strong>:</p>
+                            <pre><code>[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\agy\bin", "User")</code></pre>
+                            <p>On Linux, then log out and back in:</p>
+                            <pre><code>echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.profile</code></pre>
+                        </div>
+                        <div class="tab-panel card" role="tabpanel" id="agent-qwen" aria-labelledby="agent-tab-qwen" tabindex="0">
+                            <h3 class="tab-panel-title">Qwen Code</h3>
+                            <p>By Alibaba's Qwen team. It works with a Qwen subscription, another provider's API key or a local model (Ollama, vLLM): with a local model, nothing leaves your computer.</p>
+                            <p class="tab-label">Linux and macOS</p>
+                            <pre><code>curl -fsSL https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/installation/install-qwen-standalone.sh | bash</code></pre>
+                            <p class="tab-label">Windows (PowerShell)</p>
+                            <pre><code>irm https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/installation/install-qwen-standalone.ps1 | iex</code></pre>
+                            <p class="tab-label">Log in</p>
+                            <p>Run <code>qwen</code>, then <code>/auth</code>. <a href="https://github.com/QwenLM/qwen-code">Documentation</a></p>
+                            <p class="tab-label">If HodeIA does not find the agent</p>
+                            <p>Add its folder to the PATH. On Windows (PowerShell), then reopen <strong>Manage Backends</strong>:</p>
+                            <pre><code>[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\qwen-code\bin", "User")</code></pre>
+                            <p>On Linux, then log out and back in:</p>
+                            <pre><code>echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.profile</code></pre>
+                        </div>
+                        <div class="tab-panel card" role="tabpanel" id="agent-hermes" aria-labelledby="agent-tab-hermes" tabindex="0">
+                            <h3 class="tab-panel-title">Hermes Agent</h3>
+                            <p>By Nous Research. It works with Nous Portal, OpenRouter, OpenAI or your own model server, local ones included.</p>
+                            <p class="tab-label">Linux and macOS</p>
+                            <pre><code>curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash</code></pre>
+                            <p class="tab-label">Windows (PowerShell)</p>
+                            <pre><code>iex (irm https://hermes-agent.nousresearch.com/install.ps1)</code></pre>
+                            <p class="tab-label">Log in</p>
+                            <p><code>hermes setup</code> picks the provider and the model. <a href="https://github.com/NousResearch/hermes-agent">Documentation</a></p>
+                            <p>HodeIA creates a <code>hodeia</code> Hermes profile limited to the web; your usual Hermes configuration is left unchanged.</p>
+                            <p class="tab-label">If HodeIA does not find the agent</p>
+                            <p>Add its folder to the PATH. On Windows (PowerShell), then reopen <strong>Manage Backends</strong>:</p>
+                            <pre><code>[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\hermes\bin", "User")</code></pre>
+                            <p>On Linux, then log out and back in:</p>
+                            <pre><code>echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.profile</code></pre>
+                        </div>
                     </div>
+                    <p class="note tabs-note">
+                        These installers need no Node.js: the agents that use it bring their own. On Windows, if PowerShell refuses to run the script, run the command as
+                        <code>powershell -ExecutionPolicy ByPass -c "…"</code>.
+                    </p>
                     <ol class="steps">
                         <li class="card">
                             <h3>Install and log in to the agent</h3>
                             <p>
-                                Install the <strong>command-line version</strong> of the agent of your choice (table above), even if you already use its app (Claude Desktop, the
+                                Install the <strong>command-line version</strong> of the agent of your choice (tabs above), even if you already use its app (Claude Desktop, the
                                 Codex app, the Antigravity IDE...): HodeIA starts the agent's command (<code>claude</code>, <code>codex</code>, <code>agy</code>, <code>qwen</code>,
                                 <code>hermes</code>), which the apps usually do not install. Run it once in a terminal to log in and check that it answers before coming back to HodeIA:
                                 HodeIA uses exactly this installation, with its subscription and its models.
@@ -495,18 +554,82 @@
                 </div>
             </section>
 
+            <!-- Zotero -->
+            <section id="zotero" class="section">
+                <div class="container">
+                    <h2>Zotero</h2>
+                    <p class="section-lead">
+                        HodeIA connects to the Zotero library on your computer. It reads Zotero's database and never writes to it: your collections, notes and files stay as they are.
+                    </p>
+                    <ol class="steps">
+                        <li class="card">
+                            <h3>Open Zotero in HodeIA</h3>
+                            <p>
+                                Click the <strong>Zotero</strong> button of the toolbar. HodeIA finds Zotero's data folder; otherwise, choose the folder that holds
+                                <code>zotero.sqlite</code> (<strong>Browse...</strong>).
+                            </p>
+                        </li>
+                        <li class="card">
+                            <h3>Follow collections</h3>
+                            <p>
+                                In <strong>Collections followed by this project</strong>, tick the collections you want (ticking a collection ticks its sub-collections), then
+                                <strong>Save Selection</strong>. Each project follows its own collections.
+                            </p>
+                        </li>
+                        <li class="card">
+                            <h3>Import the new PDFs</h3>
+                            <p>
+                                The PDFs of these collections that are not in the project yet appear under <strong>New PDFs</strong>. Tick the ones you want, then
+                                <strong>Import</strong>. <strong>Ignore</strong> removes them from the proposals; <strong>Propose Again</strong> brings them back.
+                            </p>
+                        </li>
+                        <li class="card">
+                            <h3>Stay up to date</h3>
+                            <p>
+                                While HodeIA is open, it sees what you add in Zotero: the <strong>Zotero</strong> button shows the number of new PDFs. Nothing is imported without you.
+                            </p>
+                        </li>
+                    </ol>
+                    <p class="note">
+                        PDFs that Zotero has not downloaded to this computer yet are flagged: download them in Zotero and they will be proposed. An option names papers with Zotero's
+                        title, authors, year and journal instead of the summary's.
+                    </p>
+                </div>
+            </section>
+
             <!-- Download -->
-            <section id="download" class="section">
+            <section id="download" class="section alt">
                 <div class="container">
                     <h2>Download <span class="version" data-release-version hidden></span></h2>
                     <div class="grid two">
                         <article class="card">
                             <h3>Windows</h3>
-                            <p>Download the installer (<code>Hodeia-*-x64.exe</code>) and run it.</p>
+                            <p>Download the installer (<code>Hodeia-*-x64.exe</code>) and run it. It includes the CUDA backend, and HodeIA then updates itself.</p>
                             <a id="windows-download" class="btn primary" href="https://github.com/hancito/Hodeia/releases">Latest release</a>
                         </article>
                         <article class="card">
-                            <h3>Linux (Arch)</h3>
+                            <h3>Debian, Ubuntu, Mint</h3>
+                            <p>
+                                For Ubuntu 24.04 and later, Debian 13 and later, and Mint 22 and later. Download the <code>.deb</code>
+                                (<code>hodeia_*~ubuntu24.04_amd64.deb</code>; a <code>~ubuntu26.04</code> build is there for Ubuntu 26.04), then:
+                            </p>
+                            <pre><code>sudo apt install ./hodeia_*_amd64.deb</code></pre>
+                            <p>
+                                NVIDIA card? Vulkan works out of the box; for faster summaries, also install <code>hodeia-cuda</code> (the NVIDIA driver is enough, CUDA is included):
+                            </p>
+                            <pre><code>sudo apt install ./hodeia-cuda_*_amd64.deb</code></pre>
+                            <a id="deb-download" class="btn primary" href="https://github.com/hancito/Hodeia/releases">Download the .deb</a>
+                        </article>
+                        <article class="card">
+                            <h3>Fedora</h3>
+                            <p>Download the <code>.rpm</code>, then:</p>
+                            <pre><code>sudo dnf install ./hodeia-*.x86_64.rpm</code></pre>
+                            <p>For an NVIDIA card:</p>
+                            <pre><code>sudo dnf install ./hodeia-cuda-*.x86_64.rpm</code></pre>
+                            <a id="rpm-download" class="btn primary" href="https://github.com/hancito/Hodeia/releases">Download the .rpm</a>
+                        </article>
+                        <article class="card">
+                            <h3>Arch</h3>
                             <p>Build and install the package from the provided <code>PKGBUILD</code>:</p>
                             <pre><code>git clone https://github.com/hancito/Hodeia.git
 cd Hodeia/package/arch
@@ -525,7 +648,7 @@ makepkg -si</code></pre>
             </section>
 
             <!-- FAQ -->
-            <section id="faq" class="section alt">
+            <section id="faq" class="section">
                 <div class="container narrow">
                     <h2>FAQ</h2>
                     <details>
@@ -569,7 +692,7 @@ makepkg -si</code></pre>
             </section>
 
             <!-- Contribute -->
-            <section id="contribute" class="section">
+            <section id="contribute" class="section alt">
                 <div class="container">
                     <h2>Contribute</h2>
                     <p class="section-lead">HodeIA is free software and contributions are welcome.</p>
@@ -609,7 +732,7 @@ makepkg -si</code></pre>
         </footer>
 
         <script>
-            window.HODEIA_I18N = { downloadWindows: "Download for Windows", downloadLinux: "Download for Linux", preview: "preview" };
+            window.HODEIA_I18N = { downloadWindows: "Download for Windows", downloadLinux: "Download for Linux", preview: "preview", downloadDeb: "Download the .deb", downloadRpm: "Download the .rpm" };
         </script>
         <script src="site.js" defer></script>
     </body>

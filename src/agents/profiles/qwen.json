@@ -4,11 +4,8 @@
   "connector": "acp",
   "command": "qwen --acp",
   "verified": true,
-  "install": "npm install -g @qwen-code/qwen-code",
+  "install": "https://github.com/QwenLM/qwen-code (standalone installer, no Node.js needed; or npm install -g @qwen-code/qwen-code)",
   "login": "qwen, then /auth",
-  "requires": [
-    "node"
-  ],
   "env": {
     "QWEN_CODE_SYSTEM_SETTINGS_PATH": "${stateDir}/settings.json"
   },

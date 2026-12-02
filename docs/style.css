@@ -342,6 +342,8 @@ pre {
   margin: 0;
 }
 pre code { background: none; border: none; padding: 0; }
+.card pre { margin-bottom: 0.8rem; }
+.card pre:last-child { margin-bottom: 0; }
 
 /* Screenshots */
 .shot { margin: 3rem auto 0; }
@@ -396,3 +398,41 @@ details p { margin: 0; color: var(--muted); }
 .shot-card a:hover img { transform: translateY(-2px); }
 .shot-card figcaption { color: var(--muted); font-size: 0.95rem; margin-top: 0.6rem; }
 .shot img { display: block; }
+
+/* Tabs (agent mode).  Without JavaScript every panel shows, one under the
+   other, each with its title; site.js turns them into tabs. */
+.tabs { margin-bottom: 1rem; }
+.tab-list { display: none; }
+.tab-panel + .tab-panel { margin-top: 1rem; }
+.tab-panel pre { margin-bottom: 0.8rem; }
+.tab-panel .tab-label { margin: 0 0 0.35rem; color: var(--fg); font-weight: 600; font-size: 0.95rem; }
+.tabs.is-ready .tab-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.8rem;
+}
+.tabs.is-ready .tab-panel + .tab-panel { margin-top: 0; }
+.tabs.is-ready .tab-panel[hidden] { display: none; }
+.tabs.is-ready .tab-panel-title { display: none; }
+.tab-list button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  cursor: pointer;
+}
+.tab-list button:hover { color: var(--fg); }
+.tab-list button[aria-selected="true"] {
+  color: var(--accent-fg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.tab-list button:focus-visible, .tab-panel:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.tabs-note { margin-top: 0; margin-bottom: 2rem; }

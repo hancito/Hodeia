@@ -261,8 +261,9 @@ void TestAgents::availability() {
   QVERIFY2(message.contains("needs Node.js") && message.contains("nodejs.org"),
            qPrintable(message));
 
-  // The built-in Node.js agents say so.
-  QCOMPARE(Registry::instance().profile("qwen")->runtimes, QStringList{"node"});
+  // No built-in agent requires Node.js: their standalone installers bring
+  // their own, and an npm install implies it.
+  QVERIFY(Registry::instance().profile("qwen")->runtimes.isEmpty());
   QVERIFY(Registry::instance().profile("claude")->runtimes.isEmpty());
 }
 

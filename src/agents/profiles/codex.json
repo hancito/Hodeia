@@ -4,6 +4,6 @@
   "connector": "codex",
   "command": "codex",
   "verified": true,
-  "install": "https://developers.openai.com/codex/cli (npm install -g @openai/codex, or the standalone binary)",
+  "install": "https://developers.openai.com/codex/cli (standalone installer, no Node.js needed; or npm install -g @openai/codex)",
   "login": "codex login"
 }

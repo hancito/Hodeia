@@ -6,13 +6,11 @@
 > | ----------------------------- | ------------------------------------------------------------ |
 > | Windows installer (Inno Setup) | ✅ Implemented — `package/windows/hodeia.iss` + `scripts/Windows/package-app.ps1` |
 > | Arch Linux (`PKGBUILD`)        | ✅ Prototype — `package/arch/PKGBUILD`, self-contained `/opt/hodeia` layout |
-> | Debian / Fedora (`.deb`, `.rpm`) | 📝 Planned — no CPack / `install()` rules yet             |
-> | CI (GitHub Actions)            | 📝 Planned                                                   |
+> | Debian / Fedora (`.deb`, `.rpm`) | ✅ Implemented — `cmake/PackagingLinux.cmake` (CPack), Qt bundled, `/opt/hodeia` |
+> | CI (GitHub Actions)            | ✅ Implemented — `.github/workflows/linux-packages.yml`, `windows-package.yml` |
 > | Code signing                   | 📝 Not decided                                               |
 >
-> The sections marked **planned** below are the proposed design to review.
->
-> Last updated: 2026-12-01.
+> Last updated: 2026-12-02.
 
 ---
 
@@ -50,13 +48,14 @@ package deps). At runtime it needs:
 | CUDA (optional, GPU only)                                      | nvidia runtime (user-installed) | same                              | `cuda`              |
 
 Bundled in the package (NOT a dep): llama.cpp `.so` set, `vec0.so`, themes,
-fonts, tessdata, the embedder model, translations.
+fonts, tessdata, the embedder model, translations. The `.deb` / `.rpm` of the CI
+also bundle Qt (`HODEIA_BUNDLE_QT`), so Qt is not one of their dependencies.
 
 ---
 
 ## Arch Linux — implemented (`package/arch/PKGBUILD`)
 
-The Arch package uses the **self-contained `/opt` layout (Option B below)**
+The Arch package uses the **self-contained `/opt` layout (the same as the `.deb` / `.rpm`)**
 and builds **everything from source**:
 
 - Every source is a `git+https` source pinned with `#tag=`: Hodeia at
@@ -122,32 +121,34 @@ and `cuda`.
 
 ---
 
-## Two open decisions for `.deb` / `.rpm` (need a call before implementing)
+## Debian / Ubuntu / Fedora — implemented (`cmake/PackagingLinux.cmake`)
 
-### 1. Packaging model
+`install()` rules + CPack. Same self-contained layout as the Arch package:
 
-- **Option A — FHS `install()` + CPack + PKGBUILD (recommended).** Add a proper
-  CMake `install()` rule that places files under `/usr` (binary → `/usr/bin`,
-  libs → `/usr/lib/hodeia`, data → `/usr/share/hodeia`, plus a `.desktop` file
-  and icon). CPack then drives both DEB and RPM from that rule, and an Arch
-  `PKGBUILD` calls the same `cmake --install`. This is the idiomatic,
-  maintainable path: packages install to the right FHS locations and declare
-  real Qt deps.
-  - **Cost:** the binary's rpath must point at `\$ORIGIN/../lib/hodeia` (or the
-    libs must be on the default loader path), since they'll no longer sit
-    next-to-binary.
-- **Option B — self-contained `/opt` package.** Keep the current
-  "everything next to the binary" layout and just wrap the folder under
-  `/opt/hodeia`. Minimal change, but less idiomatic (no FHS, larger, and the
-  app is harder to find/launch from the desktop).
-- **Option C — standalone scripts only.** Write `dpkg-deb` / `rpmbuild` /
-  `makepkg` scripts that bundle the existing deploy folder, without touching
-  CMake. Fastest, least maintainable.
+```
+/opt/hodeia/                  Hodeia, lib*.so* (llama.cpp), vec0.so, Fonts/, i18n/,
+                              Resources/Models/, tessdata/, ui/themes/
+                              lib/ plugins/ qml/ qt.conf   (HODEIA_BUNDLE_QT=ON only)
+/usr/bin/hodeia -> /opt/hodeia/Hodeia
+/usr/share/applications/hodeia.desktop, icon, /usr/share/doc/hodeia (LICENSE, NOTICE)
+```
 
-**Recommendation: Option A.** (The Arch `PKGBUILD` currently uses Option B;
-moving it to Option A would follow once the `install()` rules exist.)
+- **Two packages** per build, as on Arch: `hodeia` (CPU + Vulkan) and
+  `hodeia-cuda` (`libggml-cuda.so` + the CUDA runtime it is linked against:
+  cudart, cuBLAS). The NVIDIA driver always comes from the host.
+- **`HODEIA_BUNDLE_QT=ON`** copies Qt (libs, plugins with Wayland, QML
+  modules) into `/opt/hodeia` with Qt's deploy API: one package runs on every
+  distro whose glibc is at least the build machine's. Use a Qt installed
+  outside the system lib dirs (aqtinstall, Qt online installer).
+- **Version**: `0.99~rc2` — the tilde sorts a pre-release before the final
+  `0.99` in dpkg and rpm. The `.deb` revision carries the target distro
+  (`1~ubuntu26.04`, `HODEIA_PKG_DISTRO`), so the file names differ.
+- **Depends** are computed by `dpkg-shlibdeps` / rpm's own scan.
+- Locally: `scripts/hodeia.sh package --format deb|rpm` builds Release, then
+  runs `cpack` into `build/dist/` (with the system Qt unless the build was
+  configured with `HODEIA_BUNDLE_QT=ON`).
 
-### 2. Bundled models
+### Bundled models
 
 **Decided.** Only the `multilingual-e5-small` embedder (~126 MB) is bundled, in
 `Resources/Models/Embedders/`: search and import need it. The default chat
@@ -168,101 +169,28 @@ user's request, when no local model is available.
   and removes a `Summarizers/` left in the build folder by an older build;
   `PackagingLinux.cmake` and `hodeia.iss` exclude it as well.
 
----
+## CI — `linux-packages.yml`
 
-## Implementation plan (Option A)
+Three jobs, each in a container of its target distro, each producing `hodeia`
+and `hodeia-cuda`:
 
-### Step 1 — CMake `install()` rule
+| Job | Container      | Runs on                                                            |
+| --- | -------------- | ------------------------------------------------------------------ |
+| DEB | `ubuntu:24.04` | every Debian/Ubuntu-based distro with glibc ≥ 2.39 (Ubuntu 24.04+, Debian 13+, Mint 22+…) |
+| DEB | `ubuntu:26.04` | Ubuntu 26.04, with its Depends computed against its own packages   |
+| RPM | `fedora:44`    | Fedora (system library sonames differ between RPM distros)        |
 
-Add to `CMakeLists.txt` (top-level, after the platform include). Places the
-deployed artifacts under the FHS layout:
+Qt 6.12.0 comes from aqtinstall and is bundled; CUDA 13.5.0 from NVIDIA's
+redistributable archives (only the components ggml-cuda needs). `deps/` is
+cached per job, keyed on `deps/**`.
 
-```
-/usr/bin/hodeia                         # the executable
-/usr/lib/hodeia/lib*.so*                # llama.cpp .so set + vec0.so
-/usr/share/hodeia/ui/themes/...         # themes
-/usr/share/hodeia/Fonts/...             # fonts
-/usr/share/hodeia/tessdata/...          # tessdata
-/usr/share/hodeia/Resources/Models/     # bundled Embedders/ model
-/usr/share/hodeia/i18n/*.qm             # translations
-/usr/share/applications/hodeia.desktop  # desktop entry
-/usr/share/icons/hicolor/<size>/.../hodeia.png
-```
-
-The binary's rpath needs to resolve the libs in `/usr/lib/hodeia` — either
-`BUILD_RPATH "$ORIGIN/../lib/hodeia"` or install the libs where the loader
-finds them by default.
-
-### Step 2 — CPack (DEB + RPM)
-
-Add to `CMakeLists.txt`:
-
-```cmake
-set(CPACK_PACKAGE_NAME "hodeia")
-set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
-set(CPACK_PACKAGE_VENDOR "Hodeia")
-set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Local-AI research assistant for academic papers")
-set(CPACK_PACKAGE_CONTACT "you@example.com")
-set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/<you>/Hodeia")
-set(CPACK_PACKAGE_FILE_NAME "hodeia-${PROJECT_VERSION}-Linux-x86_64")
-
-# DEB
-set(CPACK_DEBIAN_PACKAGE_DEPENDS "qt6-base,qt6-declarative,libpng16-16,libjpeg-turbo8,libtiff5,libomp5")
-set(CPACK_DEBIAN_PACKAGE_SECTION "utils")
-
-# RPM
-set(CPACK_RPM_PACKAGE_REQUIRES "qt6-qtbase,qt6-qtdeclarative,libpng,libjpeg-turbo,libtiff,libgomp")
-
-include(CPack)
-```
-
-Build: `cmake --build . && cpack -G DEB` (and `cpack -G RPM`).
-
-### Step 3 — Arch `PKGBUILD` (Option A variant)
-
-> A working `/opt` PKGBUILD already exists — see
-> [Arch Linux — implemented](#arch-linux--implemented-packagearchpkgbuild).
-> The sketch below is what it would become under Option A.
-
-```bash
-pkgname=hodeia
-pkgver=0.1.0
-pkgrel=1
-pkgdesc="Local-AI research assistant for academic papers"
-arch=(x86_64)
-url="https://github.com/<you>/Hodeia"
-license=(AGPL-3.0)
-depends=(qt6-base libjpeg-turbo libtiff libomp)
-makedepends=(cmake ninja clang pkgconf)
-source=("$pkgname-$pkgver.tar.gz::https://github.com/<you>/Hodeia/archive/v$pkgver.tar.gz")
-
-build() {
-  cmake -S "$srcdir/$pkgname-$pkgver" -B build -G Ninja \
-    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build build -j$(nproc)
-}
-
-package() {
-  cmake --install build --prefix "$pkgdir/usr"
-}
-```
-
-Build with `makepkg -s`. (For the AUR, this becomes an `.SRCINFO` + `PKGBUILD`
-in an AUR repo.)
-
-### Step 4 — CI (GitHub Actions)
-
-A package must be built **on the target distro** (Qt6 + rpath + the `.so` set
-are distro-specific). Use a 3-way matrix:
-
-| Job  | Runner / container                                        | Produces                            |
-| ---- | --------------------------------------------------------- | ----------------------------------- |
-| deb  | `ubuntu-24.04` (Qt6 via apt)                              | `hodeia_0.1_amd64.deb`              |
-| rpm  | `fedora:40` container / Fedora runner                     | `hodeia-0.1.x86_64.rpm`             |
-| arch | Arch container (e.g. `michaelforis/archlinux`) or Arch CI | `hodeia-0.1.1-1-x86_64.pkg.tar.zst` |
-
-Each job: install build deps → run `scripts/hodeia.sh deps` → `cmake --build` → package →
-upload artifact.
+**Triggers** (both workflows): a `v*` tag — a `Prepare the release` job checks
+the tag against the project version and creates the release, the packages are
+attached to it (pre-release when the tag contains `rc` or `beta`) —, a push to
+a `packaging/*` branch, or by hand (`gh workflow run "Linux packages" --ref
+<branch>`): the packages are then kept as workflow artifacts. A full run
+rebuilds every dependency when `deps/` changed (about 2.5 h for Linux, 3.5 h
+for Windows on 2026-12-01).
 
 ---
 
@@ -381,7 +309,10 @@ optional "add to PATH".
   - ~1.5 GB payload (estimate; mostly CUDA DLLs + the E5 `.gguf`), a 776 MB installer: non-solid LZMA2; a single
     `Setup.exe` can hold up to ~4.2 GB compressed, but GitHub release assets
     are capped at 2 GiB — `package-app.ps1` fails if the installer exceeds it.
-- Inno Setup's compiler is in the PATH on GitHub's `windows-latest` runner.
+  - **DLL check:** `package-app.ps1` reads the imports of every shipped
+    binary (`dumpbin /dependents`) and fails if one needs a DLL that is
+    neither shipped nor part of Windows. It caught llama.cpp linking the
+    runner's OpenSSL, now disabled (`LLAMA_OPENSSL=OFF` in `deps/`).
 
 ### Tier 3 — Auto-update (implemented)
 
@@ -440,96 +371,35 @@ inner files are still checked individually by SmartScreen/AV).
 
 ---
 
-## CI (GitHub Actions) — `windows-latest` job
+## CI — `windows-package.yml`
 
-A single job (no matrix needed — x64-only for now):
-
-1. **Setup**
-   - `actions/checkout` (full depth for submodules if any).
-   - `msys2/setup-msys2` is **not** needed — use the native MSVC + vcpkg
-     path that the build already expects.
-   - Install Qt 6.10 MSVC build (e.g. `jlumbroso/free-action-setup-qt@v4`
-     with `qt-version: 6.10.x`, `architecture: desktop`, `qmake-spec: win64_msvc2022`).
-   - The prebuilt vcpkg of the runner.
-2. **Build**
-   - `scripts/hodeia.ps1 deps` (vcpkg packages included), then
-     `scripts/hodeia.ps1 build Release`.
-3. **Verify CRT** (optional but nice): run a dependency scanner and fail if
-   an unexpected CRT is referenced.
-4. **Package**
-   - Tier 1: `Compress-Archive build/Release Hodeia-<ver>-win64-portable.zip`.
-   - Tier 2: `pwsh scripts/Windows/package-app.ps1` → `build/dist/Hodeia-<ver>-x64.exe`
-     (it passes the `AppVersion` / `BuildDir` / `VCRedistBuild` defines that
-     `hodeia.iss` requires — do not call `iscc` on the `.iss` directly).
-5. **Sign** (if using SignPath): `signpath/github-action` with the secret
-   `SIGNPATH_CLOUD_API_KEY`, signing `Hodeia.exe` + the installer.
-6. **Upload**
-   - `actions/upload-artifact` for the zip / installer.
-   - On `tag v*.*.*`, also `softprops/action-gh-release` to attach to the
-     GitHub Release.
-
-Example snippet:
-
-```yaml
-windows:
-  runs-on: windows-latest
-  steps:
-    - uses: actions/checkout@v4
-    - name: Setup Qt
-      uses: jlumbroso/free-action-setup-qt@v4
-      with:
-        qt-version: 6.10.1
-        arch: desktop
-        install-deps: "true"
-    - name: Build dependencies
-      run: pwsh scripts/hodeia.ps1 deps
-    - name: Build app
-      run: pwsh scripts/hodeia.ps1 build Release
-    - name: Build installer
-      run: pwsh scripts/Windows/package-app.ps1
-    - name: Sign (optional)
-      uses: signpath/github-action@v1
-      with:
-        artifacts: "build/dist/Hodeia-*.exe"
-        # ... SignPath config
-    - name: Upload
-      uses: actions/upload-artifact@v4
-      with:
-        name: hodeia-windows
-        path: |
-          build/dist/Hodeia-*.exe
-          Hodeia-*-win64-portable.zip
-```
+One job on `windows-2025`, the same chain as a local build
+(`scripts/hodeia.ps1`): MSVC + Ninja, Qt 6.12.0 (aqtinstall,
+`msvc2022_64`), the Vulkan SDK, CUDA 13.5.0 (NVIDIA's redistributable
+archives), the dependencies of `deps/` and the vcpkg packages (both cached),
+then `package-app.ps1` and Inno Setup. The installer is uploaded as an
+artifact and, on a `v*` tag, attached to the release. Triggers: as for the
+Linux packages (above). No code signing yet.
 
 ---
 
 ## Files
 
-**Already in the repo**
-
-- `package/arch/PKGBUILD` + `package/arch/hodeia.desktop` — Arch package (`/opt` layout).
+- `cmake/PackagingLinux.cmake` — `install()` rules + CPack (`.deb`, `.rpm`).
+- `package/arch/PKGBUILD`, `hodeia.desktop`, `hodeia.install` — Arch package
+  (`/opt` layout); `package/arch-cuda/PKGBUILD` — `hodeia-cuda`.
 - `package/windows/hodeia.iss` — Inno Setup script.
 - `scripts/Windows/package-app.ps1` — installer build driver.
 - `src/hodeia.rc` — embeds the icon in `Hodeia.exe`.
-
-**To create / change (when green-lit)**
-
-- `CMakeLists.txt` — add `install()` rules + CPack block (`.deb` / `.rpm`).
-- `cmake/PlatformLinux.cmake` — adjust rpath for the FHS lib location (Option A).
-- `NOTICE` — already lists the third-party components; the installer could
-  show it on the license page (it currently shows `LICENSE`).
-
-**Shared / CI**
-
-- `.github/workflows/packages.yml` — new (Linux 3-way matrix + Windows job).
+- `.github/workflows/linux-packages.yml`, `windows-package.yml`,
+  `.github/actions/prepare-release` — CI and releases.
 
 ## Not decided / TODO
 
 **Linux**
 
-- [ ] Choose packaging model (A/B/C) for `.deb` / `.rpm` — see "Two open decisions" (Arch uses B today).
+- [x] Packaging model for `.deb` / `.rpm` — self-contained `/opt/hodeia`, Qt bundled (as on Arch).
 - [x] Bundle vs download the models — E5 bundled (git-lfs), chat model downloaded by the app.
-- [ ] Confirm the exact Qt6 package names per distro (versions differ by release).
 - [x] `.desktop` Categories — `Office;Science;`.
 - [ ] Which icon sizes to ship (one PNG today).
 - [ ] Whether to ship `arm64` builds too (the CMake already supports the

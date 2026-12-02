@@ -88,13 +88,18 @@ Hodeia/
 │
 ├── package/
 │   ├── arch/                       # PKGBUILD + hodeia.desktop (installs to /opt/hodeia)
+│   ├── arch-cuda/                  # PKGBUILD of hodeia-cuda (CUDA backend)
 │   └── windows/hodeia.iss          # Inno Setup installer script
+│
+├── .github/                        # CI: linux-packages.yml, windows-package.yml, prepare-release
 │
 ├── cmake/                          # Modular CMake scripts
 │   ├── CompilerFlags.cmake         # C++23, warnings, optimisation, LTO (opt-in)
 │   ├── PlatformLinux.cmake         # Static .a + system libs, GPU discovery, patchelf deploy
 │   ├── PlatformWindows.cmake       # Native MSVC + vcpkg, llama import libs, windeployqt
-│   └── PlatformMac.cmake           # library map, Metal, macdeployqt
+│   ├── PlatformMac.cmake           # library map, Metal, macdeployqt
+│   ├── PackagingLinux.cmake        # install() rules + CPack: hodeia / hodeia-cuda .deb and .rpm
+│   └── RemoveOldLlama.cmake        # removes llama.cpp libraries left by an older build
 │
 ├── deps/                           # Third-party libraries: fetched, built, staged into build/deps
 │   ├── versions.cmake              #   the pinned versions (the only place)
@@ -108,14 +113,7 @@ Hodeia/
 │   ├── hodeia.cmake                #   the commands themselves
 │   └── Windows/package-app.ps1     #   Inno Setup installer → build/dist/
 │
-├── include/                        # Public C++ headers (flat, isolated from build/deps)
-│   ├── thememanager.h  configmanager.h  database.h  summary.h  query.h
-│   ├── citationsmodel.h  summaryproxymodel.h  queryproxymodel.h
-│   ├── ingestionengine.h  enginemanager.h  sqlitedb.h  sqlitevec.h
-│   ├── localbackend.h  vramfit.h  localprompt.h  inferenceengine.h  remotebackend.h  summarizer.h
-│   ├── summarythreadmanager.h  queryworker.h  querycontroller.h
-│   ├── filedownloader.h  modelcatalog.h  modeldownloader.h  updatechecker.h  updateinstaller.h
-│   └── openalex.h  helpers.h  textformat.h
+├── include/                        # C++ headers, one per source file of src/ (flat, isolated from build/deps)
 │
 ├── src/                            # C++ source files + target definitions
 │   ├── CMakeLists.txt              # add_library(HodeiaEngine) + qt_add_executable(Hodeia)
@@ -123,14 +121,32 @@ Hodeia/
 │   ├── configmanager.cpp           # JSON config, project CRUD, model/backend selection
 │   ├── database.cpp                # SQLite DB init, table/schema creation, project switch
 │   ├── sqlitedb.cpp                # SQLite wrapper (open, exec, prepare, transactions)
+│   ├── projectstore.cpp            # Project database: versioned schema, migrations, backup before migrating
+│   ├── libraryrepository.cpp  citationrepository.cpp
+│   │                               # SQL of the papers / citations (all project SQL goes through repositories)
+│   ├── reindexer.cpp  reindexcontroller.cpp
+│   │                               # Background re-embedding recorded by a migration (Maintenance table)
+│   ├── apppaths.cpp                # Where HodeIA keeps its files (data, models, agents)
 │   ├── sqlitevec.cpp               # Vector embeddings (E5 via llama.cpp), vec0 CRUD/search
 │   ├── ingestionengine.cpp         # PDF extraction (MuPDF + Tesseract), chunking
+│   ├── ingestionpipeline.cpp  pdfextractor.cpp  mupdfcontext.cpp
+│   │                               # Import steps, text of a PDF (MuPDF / OCR), MuPDF context with locks
 │   ├── enginemanager.cpp           # Thread controller for the PDF ingestion pipeline
 │   ├── localbackend.cpp            # Local llama.cpp backend (model loading, inference, mmproj)
 │   ├── vramfit.cpp                 # GPU memory fitting: model probe, per-layer KV estimate, fit loop
 │   ├── localprompt.cpp             # PromptPayload / PageImage, prompt assembly shared by probe and inference
 │   ├── inferenceengine.cpp         # Token-level inference (text + multimodal)
 │   ├── remotebackend.cpp           # HTTP client for OpenAI-compatible APIs
+│   ├── anthropicapi.cpp            # Anthropic Messages API: requests and responses
+│   ├── chatbackend.cpp             # The backend and model a generation would use
+│   ├── cudadevices.cpp             # Hides from CUDA the NVIDIA GPUs older than Turing (NVML)
+│   ├── systemmemory.cpp            # The machine's memory, to size parallel work
+│   ├── prompts.cpp                 # Every text sent to a model (summary, query, agent)
+│   ├── summarypromptbuilder.cpp  querypromptbuilder.cpp
+│   │                               # The prompt of a summary / of a query
+│   ├── retriever.cpp               # Semantic search: the chunks nearest to a question
+│   ├── citationformat.cpp  metadataresolver.cpp
+│   │                               # Citations in a query answer; author-year labels
 │   ├── summarizer.cpp              # Paper summarization orchestrator
 │   ├── summarythreadmanager.cpp    # Thread controller for summarization
 │   ├── summary.cpp                 # SummaryModel (QAbstractListModel → QML)
@@ -151,6 +167,13 @@ Hodeia/
 │   ├── summaryformat.cpp           # PaperSummary: LLM JSON parsing (with repairs) and HTML rendering
 │   ├── pdfexport.cpp               # HTML → PDF rendering with MuPDF (fz_story, footer, ToUnicode fix)
 │   ├── textformat.cpp              # LLM output cleanup: LaTeX → Unicode, Markdown escaping
+│   ├── conversationformat.cpp      # HTML of a conversation for the PDF export
+│   ├── notifier.cpp                # Problems the user must hear about (status bar)
+│   ├── logrotation.cpp             # Hodeia.log and the logs of the last five runs
+│   ├── zoterolocator.cpp  zoterosqlitesource.cpp
+│   │                               # Finding Zotero, reading a copy of zotero.sqlite
+│   ├── zoterosync.cpp  zoterorepository.cpp  zoterocollectionmodel.cpp  zoterocontroller.cpp
+│   │                               # Zotero connector: what to propose, its tables, QML `zoteroController`
 │   ├── mcpserver.cpp  mcpstdio.cpp # MCP server (JSON-RPC over stdio) for `Hodeia --mcp`
 │   ├── mcplibrary.cpp              # The MCP library tools (search, list, summary, page, citations, save)
 │   ├── agentchatcontroller.cpp     # Agent mode: conversations with an agent (QML `agentChat`)
@@ -183,9 +206,12 @@ Hodeia/
 │   ├── ModelDownloadDialog.qml     # Default model: offer at startup, download progress
 │   ├── ConversationListPane.qml    # Agent mode: list of conversations
 │   ├── ConversationPane.qml        # Agent mode: messages, tool steps, input
+│   ├── ZoteroWindow.qml            # Zotero: data folder, followed collections, new PDFs
+│   ├── IngestionDialog.qml  StatusBar.qml  ThemedWindow.qml  MessageBox.qml
+│   ├── Style.qml  Styled*.qml      # Shared look and the styled controls
 │   ├── Colors.qml                  # Singleton: theme color properties
 │   ├── Fonts.qml                   # Singleton: font family names
-│   └── themes/                     # 19 JSON theme files
+│   └── themes/                     # 28 JSON theme files
 │
 ├── build/                          # Not tracked: deps/, Debug/, Release/..., dist/
 │
@@ -280,6 +306,8 @@ scripts/hodeia.sh build Release    # LTO
 > `HODEIA_BACKEND_*` compile definition — the actual backend is chosen at runtime by
 > `ggml_backend_load_all()` from whichever `.so` are present.
 
+> **Tests:** built by default in Debug only (`-DHODEIA_BUILD_TESTS=ON` for another configuration); run them with `ctest --test-dir build/Debug --output-on-failure`. Tests that need the bundled E5 model skip when its Git LFS object is missing; `tst_localsummary` runs a real summary only when `HODEIA_SUMMARY_MODEL` names a GGUF. On Windows, tests that load a model crash in Debug (the app's debug C runtime differs from the llama.cpp DLLs'): use RelWithDebInfo with `HODEIA_BUILD_TESTS=ON`.
+
 > **Sanitizer builds (GCC/Clang):** add `-DHODEIA_SANITIZE=address,undefined` (ASan + UBSan) or
 > `-DHODEIA_SANITIZE=thread` (TSan; it cannot be combined with `address`). The prebuilt MuPDF uses
 > 4-byte struct alignment on x86-64, so UBSan's alignment check is turned off for
@@ -323,7 +351,7 @@ Declared in `deps/vcpkg/vcpkg.json` (manifest mode):
 | vcpkg port                         | Linked target                    | Linkage (Win) | Role                                                   |
 | ---------------------------------- | -------------------------------- | ------------- | ------------------------------------------------------ |
 | `libmupdf`                         | `unofficial::libmupdf::libmupdf` | **static**    | PDF (embeds freetype, harfbuzz, jbig2dec, openjpeg, …) |
-| `tesseract`                        | `Tesseract::libtesseract`        | dynamic       | OCR                                                    |
+| `tesseract` (overlay port)         | `Tesseract::libtesseract`        | dynamic       | OCR, built from the version of `deps/versions.cmake`   |
 | `leptonica` (via tesseract)        | `leptonica`                      | dynamic       | images for OCR                                         |
 | `vulkan-loader` + `vulkan-headers` | `Vulkan::Vulkan`                 | dynamic       | loader + `vulkan-1.dll`                                |
 
@@ -335,7 +363,7 @@ Declared in `deps/vcpkg/vcpkg.json` (manifest mode):
 powershell -ExecutionPolicy Bypass -File scripts\hodeia.ps1 deps
 ```
 
-It finds Visual Studio (`vswhere`), vcpkg (`C:\vcpkg`, else `VCPKG_ROOT`, or `--vcpkg`), the Vulkan SDK and CUDA, then builds llama.cpp (CPU + Vulkan + CUDA, one combined build) and sqlite-vec into `build\deps\install`, and installs the vcpkg packages into `build\deps\vcpkg\installed`. If a path is too long, pass a short `--deps-dir` to every command.
+It finds Visual Studio (`vswhere`), vcpkg (`C:\vcpkg`, else `VCPKG_ROOT`, or `--vcpkg`), the Vulkan SDK and CUDA (the newest toolkit installed; a `VULKAN_SDK` or `CUDA_PATH` whose folder is gone is ignored), then builds llama.cpp (CPU + Vulkan + CUDA, one combined build, without OpenSSL: the installer could not ship it) and sqlite-vec into `build\deps\install`, and installs the vcpkg packages into `build\deps\vcpkg\installed`. If a path is too long, pass a short `--deps-dir` to every command.
 
 > **MuPDF source stamp:** vcpkg hashes the port directory into the package ABI but knows nothing of the MuPDF checkout the overlay builds. `deps/vcpkg/prepare.cmake` copies the ports into `build/deps/vcpkg/ports` with a `source-stamp.cmake` (HEAD commit, submodule commits, hash of uncommitted changes), so any change to the checkout rebuilds `libmupdf`.
 
@@ -382,6 +410,7 @@ The app calls `ggml_backend_load_all()` at runtime and auto-detects the best ava
 
 - **Linux / macOS** — CMake auto-detects CUDA/Vulkan (or Metal on macOS) at build time. Linux supports `-DLLAMA_FORCE_BACKEND=cpu|cuda|vulkan`.
 - **Windows** — all three backends ship in a single binary; selection is fully runtime.
+- **NVIDIA GPUs older than Turing** — CUDA 13 has no kernels for Maxwell, Pascal and Volta, yet ggml-cuda registers them and aborts at their first operation. Before the backends are loaded, `CudaDevices::hideUnsupported()` reads each GPU's compute capability through NVML and sets `CUDA_VISIBLE_DEVICES` to the supported ones only (a value set by the user is kept); the older cards are then used through Vulkan. The log lists the GPUs under `[CudaDevices]`.
 - **CPU microarch** — the combined llama.cpp build compiles every `ggml-cpu-<microarch>` variant; at runtime ggml loads the one that best matches the host CPU (e.g. AVX-512 on Zen 5) via `ggml_backend_score`. This is why the CPU backend is a runtime-loadable module, not a single monolithic lib.
 
 ---
@@ -393,15 +422,17 @@ Each platform's `cmake/Platform<OS>.cmake` (`hodeia_<os>_deploy`) deploys the ru
 | Category         | Linux                                                                                                    | Windows                                                                             | macOS                                                         |
 | ---------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | **llama.cpp**    | all `.so` (core + every CPU variant + CUDA/Vulkan), unversioned symlinks, `$ORIGIN` RPATH via `patchelf` | all `llama*.dll`/`ggml*.dll`/`mtmd.dll`/`libomp.dll`                                | core `.dylib` + module `.so` (CPU variants, Metal)            |
-| **CUDA runtime** | (system)                                                                                                 | `cudart64_*.dll`, `cublas64_*.dll`, `cublasLt64_*.dll` (if `ggml-cuda.dll` present) | —                                                             |
+| **CUDA runtime** | (system); bundled by the `hodeia-cuda` package                                                           | `cudart64_*.dll`, `cublas64_*.dll`, `cublasLt64_*.dll` (if `ggml-cuda.dll` present) | —                                                             |
 | **Vulkan**       | (system)                                                                                                 | `vulkan-1.dll` (vcpkg bin or SDK)                                                   | —                                                             |
 | **OCR**          | static (deps/)                                                                                           | `tesseract*.dll`, `leptonica*.dll` + image codecs (vcpkg bin)                       | static (deps/) + Homebrew image codecs                        |
 | **Extension**    | `vec0.so`                                                                                                | `vec0.dll`                                                                          | `vec0.so`                                                     |
 | **Resources**    | `ui/themes/`, `Fonts/`, `tessdata/`, `Resources/Models/` (bundled `Embedders/` GGUF)                     | same                                                                                | same                                                          |
 | **Translations** | `i18n/*.qm`                                                                                              | `i18n/*.qm`                                                                         | `i18n/*.qm`                                                   |
-| **Qt runtime**   | system Qt                                                                                                | `windeployqt`                                                                       | `macdeployqt` (frameworks + plugins)                          |
+| **Qt runtime**   | system Qt; bundled by the CI `.deb` / `.rpm` (`HODEIA_BUNDLE_QT`)                                        | `windeployqt`                                                                       | `macdeployqt` (frameworks + plugins)                          |
 
 > **Windows C/C++ runtime (UCRT):** `ucrtbase.dll` / `vcruntime140.dll` are part of Windows 10/11, so no VC++ Redist is needed for Win10+ targets. `windeployqt` copies them if it detects the VS Build Tools.
+>
+> The Linux packages (`hodeia.sh package --format deb|rpm`) install this folder as `/opt/hodeia`; see [PACKAGING.md](PACKAGING.md).
 >
 > To create the Windows installer from this folder, run `scripts\Windows\package-app.ps1` (Inno Setup; see [Building the installer](#building-the-installer)).
 
@@ -511,9 +542,30 @@ An agent that speaks ACP needs only a profile: a JSON file in `src/agents/profil
 
 ---
 
+## Zotero Connector
+
+HodeIA reads Zotero, never writes to it. The **Zotero** button of the toolbar opens `ZoteroWindow.qml`; its badge counts the new PDFs.
+
+- **Finding Zotero** — `ZoteroLocator` reads the data folder from the Zotero profile (`prefs.js`, custom data folder and base of relative linked files), else tries the default folders (`~/Zotero`...). The user can pick another folder (`zoteroDataDir`).
+- **Reading** — Zotero locks its database while it runs, and recent changes may still be in `zotero.sqlite-wal`: `ZoteroSqliteSource` copies both files to a temporary folder and reads the copy (libraries, collections, PDF attachments out of the trash, their parent item's data).
+- **Following collections** — a project follows collections (ticking one ticks its sub-collections). `ZoteroSync` (pure logic) decides which PDFs of the followed collections are new, already in the project (same MD5), removed, or not downloaded by Zotero yet. New PDFs are proposed; the user imports them (the usual ingestion) or ignores them, and can propose ignored ones again.
+- **Watching** — while the project follows collections, `zotero.sqlite` is watched; Zotero is read again 3 s after its writes settle, and new PDFs are announced. Nothing is imported without the user.
+- **Names** — with `zoteroPriority`, papers are named with Zotero's title, authors, year and journal instead of the summary's.
+
+Reading Zotero and hashing the PDFs run on a worker thread; the project database is written on the GUI thread.
+
+---
+
 ## Database Schema
 
-Each project is one SQLite file (`<project_name>.db`, WAL mode). Three tables plus the vector virtual table:
+Each project is one SQLite file (`<project_name>.db`, WAL mode). Its schema is versioned (`PRAGMA user_version`) and created or migrated by `ProjectStore::open()` (`src/projectstore.cpp`):
+
+- **Migrations** — one function per version, each run in a transaction with the version bump. A released migration is never edited: a schema change appends a new one, since projects created by released versions must be migrated. Version 1 creates every table with `IF NOT EXISTS`, so a project of 0.99rc (version 0) keeps its data and gets the tables added since.
+- **Backup** — before migrating a versioned project, a consistent copy is written next to it (`<project_name>.db.bak-v<N>`).
+- **Too new** — a project whose version is above the app's is not opened (an older HodeIA never touches a newer schema).
+- **Repositories** — all SQL on a project database goes through the repositories (`*repository.cpp`) or `ProjectStore`: the MCP server (`Hodeia --mcp`) reads the same database without the app's controllers.
+
+Tables:
 
 ### `Summaries`
 
@@ -572,6 +624,18 @@ The `CitationsModel` joins `Citations` to `Summaries` (so only summarized papers
 | `clean_title`   | TEXT       | Paper title for citation formatting |
 | `page_metadata` | TEXT       | Extra per-page JSON                 |
 
+### `Conversations`, `ConversationMessages`
+
+Agent mode. `Conversations`: `id`, `title`, `backend`, `model`, `agent_session` (the agent's own session id, to resume it), `created_at`, `updated_at`. `ConversationMessages`: `id`, `conversation_id`, `role` (`user`, `assistant`, `error`), `content`, `created_at`. Foreign keys are not enforced on project databases: `ConversationRepository` deletes the messages with their conversation.
+
+### `ZoteroCollections`, `ZoteroItems`
+
+The Zotero connector (see [Zotero Connector](#zotero-connector)). `ZoteroCollections`: the collections the project follows (`library_id`, `collection_key`, `name`). `ZoteroItems`: one row per PDF attachment of Zotero known to the project — Zotero keys (they survive syncs), `paper_hash` (MD5 of the file, as at import, the link to the other tables), title, authors and tags (JSON arrays), year, journal, DOI, item type, `date_modified`, `status` (`pending`, `ingested`, `ignored`), `removed_at` (the PDF left Zotero or the followed collections; the paper itself is never deleted).
+
+### `Maintenance`
+
+Background tasks a migration records (`task`, `progress` = the last chunk rowid done). The chunks of a 0.99rc project were embedded without E5's special tokens, which makes the search much less accurate: version 1 records a `reembed` task, which `Reindexer` runs batch by batch in the background (`ReindexController`, progress in the status bar). It resumes where it stopped after a project switch or a restart, and pauses during an import.
+
 ---
 
 ## Configuration
@@ -600,6 +664,7 @@ Located at the Qt `AppDataLocation` (Linux/macOS: `~/.local/share/Hodeia/config.
 - **`language`** — `"en"` (default) or `"fr"`. Changing it reloads the translator and re-loads the QML engine.
 - **`backendList`** — one object per backend; `Llama.cpp` is the local backend (empty `url`). The others have an `api`: `"openai"` (OpenAI-compatible endpoint), `"anthropic"`, or `"agent"` with `agent` (the profile id: `claude`, `codex`, `qwen`, `antigravity`, `hermes`) and an optional command in `url`.
 - **`agentMode`** — the last state of the **Agent mode** switch of the Query window.
+- **`zoteroDataDir`** — Zotero's data folder chosen by the user (empty: found automatically). **`zoteroPriority`** — name papers with Zotero's metadata.
 - **`modelPromptDismissed`** — the user chose "Later" when the default model was offered, or canceled its download: not offered at startup any more. Reset when its download starts.
 - RAG tuning (`topK`, `maxPages`) and the model temperature are also persisted by the config manager.
 
@@ -615,6 +680,7 @@ PDFs are only read at import, from their original location: they are neither cop
 ├── Projects/
 │   └── <project_name>/
 │       ├── <project_name>.db        # SQLite database (WAL mode)
+│       ├── <project_name>.db.bak-v<N>  # copy made before a migration
 │       └── IMG/                     # page images (<hash>_page_NNN.png)
 ├── Models/
 │   ├── Summarizers/
@@ -725,7 +791,7 @@ Themes are JSON files in `ui/themes/` with a Catppuccin-style palette:
 }
 ```
 
-19 themes ship with the application. `ThemeManager` loads the active theme into the `Colors` QML singleton; the app forces the **Fusion** `QQuickStyle` so the manual palette is honored across desktop environments.
+28 themes ship with the application. `ThemeManager` loads the active theme into the `Colors` QML singleton; the app forces the **Fusion** `QQuickStyle` so the manual palette is honored across desktop environments.
 
 ## Logging & Diagnostics
 
@@ -745,7 +811,7 @@ Themes are JSON files in `ui/themes/` with a Catppuccin-style palette:
 | SQLite + sqlite-vec over dedicated vector DB | Minimal dependencies, single-file database, per-project isolation                                     |
 | MuPDF over Poppler                           | Layout-aware structured text extraction with column segmentation                                      |
 | Tesseract as fallback, not primary           | OCR is slow; most PDFs have extractable text layers                                                   |
-| Pre-compiled llama.cpp (single flat set)     | One combined build (CPU+CUDA+Vulkan), shared ggml-base ABI; runtime backend + CPU microarch selection |
+| One combined llama.cpp build (flat set)      | CPU+CUDA+Vulkan built together by `deps/`, shared ggml-base ABI; runtime backend + CPU microarch selection |
 | E5 multilingual embeddings                   | Strong cross-language retrieval without a separate embedding service                                  |
 | Chunking at ~1500 chars                      | Balances embedding quality with context window efficiency                                             |
 | Unloading models between pipelines           | GPU VRAM is the bottleneck; never hold chat + embedding models simultaneously                         |

@@ -16,6 +16,7 @@ HodeIA helps you manage, summarize, and search through your collection of academ
 
 - **Local AI first**: HodeIA is built around a local-AI-first strategy, a performance-focused stack (C++, llama.cpp, Qt, SQLite) keeps it fast and lightweight. If you prefer, you can also point it at a model server (Ollama, LM Studio, or any OpenAI-compatible API) for faster inference.
 - **Import PDF papers**: Add individual files or whole folders. HodeIA extracts the text automatically, and falls back to OCR for scanned documents.
+- **Zotero**: Follow Zotero collections in a project; HodeIA proposes their new PDFs and imports the ones you pick. It only reads Zotero, never writes to it.
 - **Summarize your papers**: Get a structured summary per paper — title, authors, journal, year, topics, research objective, methodology, key findings, limitations, and a citable abstract.
 - **References & citations**: After a paper is summarized, HodeIA pulls the works it cites and the works that cite it from [OpenAlex](https://openalex.org), formatted as APA-style bibliographies.
 - **Ask questions across your library**: Query all your papers in plain language and get a synthesized, academic-style answer with inline citations. The more papers you add, the better the answers.
@@ -73,13 +74,23 @@ At startup, when no local model is available and no other backend is in use, Hod
 
 In agent mode, a coding agent installed on your computer converses with you: it searches your library itself, reads the summaries and pages it needs, answers with citations and suggests ways to take the research further. HodeIA does not ship the agent: you install it and log in with your own account, then HodeIA connects to it directly (no adapter, no API key in HodeIA).
 
-| Agent        | Install                                                                 | Log in                     |
-| ------------ | ----------------------------------------------------------------------- | -------------------------- |
-| Claude Code  | [Native installer](https://code.claude.com/docs/en/setup)               | `claude`, then `/login`    |
-| Codex        | `npm install -g @openai/codex`                                          | `codex login`              |
-| Antigravity  | [antigravity.google](https://antigravity.google)                        | `agy`, then sign in        |
-| Qwen Code    | `npm install -g @qwen-code/qwen-code`                                   | `qwen`, then `/auth`       |
-| Hermes Agent | [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | `hermes setup`           |
+| Agent        | Install (Linux / macOS · Windows PowerShell)                                                                 | Log in                  |
+| ------------ | ------------------------------------------------------------------------------------------------------------ | ----------------------- |
+| Claude Code  | `curl -fsSL https://claude.ai/install.sh \| bash` · `irm https://claude.ai/install.ps1 \| iex`               | `claude`                |
+| Codex        | `curl -fsSL https://chatgpt.com/codex/install.sh \| sh` · `powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 \| iex"` | `codex login`           |
+| Antigravity  | `curl -fsSL https://antigravity.google/cli/install.sh \| bash` · `irm https://antigravity.google/cli/install.ps1 \| iex` | `agy`, then sign in |
+| Qwen Code    | `curl -fsSL https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/installation/install-qwen-standalone.sh \| bash` · `irm https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/installation/install-qwen-standalone.ps1 \| iex` | `qwen`, then `/auth` |
+| Hermes Agent | `curl -fsSL https://hermes-agent.nousresearch.com/install.sh \| bash` · `iex (irm https://hermes-agent.nousresearch.com/install.ps1)` | `hermes setup` |
+
+The standalone installers need no Node.js (the agents that use it bring their own). On Windows, run the PowerShell command with `powershell -ExecutionPolicy ByPass -c "..."` if scripts are blocked.
+
+**If HodeIA does not find the agent**, add the agent's folder to the PATH. On Linux every agent above installs into `~/.local/bin`, but an app started from the desktop menu does not read `~/.bashrc`: run `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.profile`, then log out and back in. On Windows, run in PowerShell (here for Claude Code), then reopen **Manage Backends**:
+
+```powershell
+[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:USERPROFILE\.local\bin", "User")
+```
+
+The Windows folders: Claude Code `$env:USERPROFILE\.local\bin`, Codex `$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin`, Antigravity `$env:LOCALAPPDATA\agy\bin`, Qwen Code `$env:LOCALAPPDATA\qwen-code\bin`, Hermes Agent `$env:LOCALAPPDATA\hermes\bin`.
 
 1. Install the **command-line version** of the agent, even if you already use its app (Claude Desktop, the Codex app, the Antigravity IDE...): HodeIA starts the agent's command (`claude`, `codex`, `agy`, `qwen`, `hermes`), which the apps usually do not install. Log in and check that it answers in a terminal.
 2. **Models → Manage Backends...**: choose the *Agent* API and your agent, leave the command empty (unless the agent is outside the PATH), **Check Connection**, **Add Backend**.
@@ -102,8 +113,12 @@ The easiest way to get started is to grab a precompiled build from the [GitHub R
 
 | Platform              | Asset                | How to install                                |
 | --------------------- | -------------------- | --------------------------------------------- |
+| Debian, Ubuntu, Mint  | `hodeia_*~ubuntu24.04_amd64.deb` | `sudo apt install ./hodeia_*.deb` (Ubuntu 24.04+, Debian 13+, Mint 22+; a `~ubuntu26.04` build is there for Ubuntu 26.04) |
+| Fedora                | `hodeia-*.x86_64.rpm` | `sudo dnf install ./hodeia-*.rpm`            |
 | Linux (Arch)          | `PKGBUILD`           | Use the PKGBUILD or an aur helper             |
 | Windows               | `Hodeia-*-x64.exe`   | Run the installer                             |
+
+On Linux, NVIDIA GPU owners also install the matching `hodeia-cuda` package (CUDA backend, with the CUDA runtime; the NVIDIA driver must be installed). Without it, HodeIA uses Vulkan or the CPU. The Windows installer includes CUDA, and a copy it installed downloads and installs the next versions itself; on Linux, HodeIA points to the new release.
 
 After installing, launch **HodeIA** from your applications menu. The app sets up its data folder on first run and offers to download a small chat model (an Internet connection is needed for that) — see [Getting models](#getting-models) to pick another one.
 
@@ -143,7 +158,7 @@ HodeIA is a C++/Qt application with a modular build: a top-level `CMakeLists.txt
 
 ### GPU backend selection
 
-At runtime HodeIA automatically picks the best available backend (CUDA, then Vulkan, then CPU) — no configuration needed.
+At runtime HodeIA automatically picks the best available backend (CUDA, then Vulkan, then CPU) — no configuration needed. NVIDIA GPUs older than Turing (Maxwell, Pascal, Volta), which CUDA 13 no longer supports, are used through Vulkan.
 
 ---
 
@@ -166,7 +181,7 @@ HodeIA keeps everything in one data folder, organized by **project**. Each proje
 ├── config.json          # your settings: theme, models, language, etc.
 ├── Projects/
 │   └── <project_name>/
-│       ├── <project_name>.db   # the project's data (summaries, etc.)
+│       ├── <project_name>.db   # the project's data (summaries, conversations, Zotero, etc.)
 │       └── IMG/                # page images (PNG)
 ├── Models/
 │   ├── Summarizers/           # chat models you use (GGUF files)
