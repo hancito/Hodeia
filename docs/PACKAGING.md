@@ -184,13 +184,28 @@ Qt 6.12.0 comes from aqtinstall and is bundled; CUDA 13.5.0 from NVIDIA's
 redistributable archives (only the components ggml-cuda needs). `deps/` is
 cached per job, keyed on `deps/**`.
 
-**Triggers** (both workflows): a `v*` tag — a `Prepare the release` job checks
-the tag against the project version and creates the release, the packages are
-attached to it (pre-release when the tag contains `rc` or `beta`) —, a push to
-a `packaging/*` branch, or by hand (`gh workflow run "Linux packages" --ref
-<branch>`): the packages are then kept as workflow artifacts. A full run
-rebuilds every dependency when `deps/` changed (about 2.5 h for Linux, 3.5 h
-for Windows on 2026-12-01).
+**Triggers** (both workflows): a `v*` tag, a push to a `packaging/*` branch,
+or by hand (`gh workflow run "Linux packages" --ref <branch>`): the packages
+are then kept as workflow artifacts. A full run rebuilds every dependency when
+`deps/` changed (about 2.5 h for Linux, 3.5 h for Windows on 2026-12-01).
+
+**Releases** — the repository has **immutable releases**: once a release is
+published, no file can be added, changed or removed, and its tag can never be
+used again, even after the release is deleted (`v0.99rc2` was lost that way).
+So, on a `v*` tag:
+
+1. `Prepare the release` (`.github/actions/prepare-release`) checks the tag
+   against the project version and creates the release **as a draft**
+   (pre-release when the tag contains `rc` or `beta`).
+2. The `attach` job of each workflow downloads the run's packages and
+   attaches them to the draft (`gh release upload`).
+3. Someone checks the draft — the 7 files (installer, two `.deb` and their
+   `hodeia-cuda`, `.rpm` and its `hodeia-cuda`) and the release notes — and
+   publishes it: `gh release edit <tag> --draft=false`. Only this step is
+   irreversible.
+
+Before tagging, run both workflows on `master` without a tag: a tag can use
+the cache of `master`, never the one of a branch.
 
 ---
 

@@ -3,7 +3,11 @@
 #   1. The tag must be v<HODEIA_VERSION_STRING> (CMakeLists.txt: the numeric
 #      project(VERSION) + HODEIA_VERSION_SUFFIX), so the packages attached to
 #      the release carry the version the tag names.
-#   2. Create the release if it does not exist yet.  Both packaging workflows
+#   2. Create the release, as a draft, if it does not exist yet.  The
+#      repository has immutable releases: once published, no file can be
+#      added.  The workflows attach their packages to the draft (job
+#      "attach"); the release is published by hand once complete
+#      (gh release edit <tag> --draft=false).  Both packaging workflows
 #      (Linux, Windows) run this at the same time on a tag push: when the
 #      creation fails, the release must exist (the other workflow won).
 #
@@ -50,7 +54,7 @@ runs:
         fi
         flags=()
         case "$tag" in *rc*|*beta*) flags+=(--prerelease) ;; esac
-        if gh release create "$tag" --verify-tag --title "HodeIA ${tag#v}" \
+        if gh release create "$tag" --verify-tag --draft --title "HodeIA ${tag#v}" \
              --generate-notes "${flags[@]}"; then
           echo "Release $tag created"
           exit 0

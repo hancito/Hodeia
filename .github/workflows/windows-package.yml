@@ -325,9 +325,27 @@ jobs:
           path: build/dist/*.exe
           compression-level: 0   # already compressed
 
-      - name: Attach to the GitHub release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v3
-        with:
-          files: build/dist/*.exe
-          prerelease: ${{ contains(github.ref_name, 'rc') || contains(github.ref_name, 'beta') }}
+  # Tags only: attach the packages to the draft release made by the release
+  # job.  The repository has immutable releases: files can only be added
+  # before the release is published, so it stays a draft until someone
+  # checks it and publishes it (gh release edit <tag> --draft=false).
+  # A job of its own on the host runner, where gh is installed: the
+  # packages come from this run's artifacts.
+  attach:
+    name: Attach to the draft release
+    needs: installer
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download the installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir dist
+
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          find dist -type f -print
+          find dist -type f -print0 |
+            xargs -0 gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber
