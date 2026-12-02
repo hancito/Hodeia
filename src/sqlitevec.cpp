@@ -201,28 +201,20 @@ QVector<float> SqliteVecManager::embed(const QStringList &texts,
         tokens.back() = last;
     }
 
-    // Build the batch using llama_batch_init (heap-allocated, safe).
-    auto batch_tokens = std::min((int32_t)tokens.size(), (int32_t)m_maxTokens);
-    struct llama_batch batch =
-        llama_batch_init(batch_tokens, /*embd=*/0, /*n_seq_max=*/1);
-    batch.n_tokens = batch_tokens;
-    for (int32_t i = 0; i < batch_tokens; i++) {
-      batch.token[i] = tokens[i];
-      batch.pos[i] = i;
-      batch.n_seq_id[i] = 1;
-      batch.seq_id[i][0] = 0;
-      batch.logits[i] = 1; // mark all tokens as outputs for embedding mode
-    }
+    // Extended batch API (llama_batch_ext + llama_process), as in
+    // InferenceEngine.  Every token is an output: mean pooling reads them
+    // all.  The whole passage fits in one batch (n_batch = n_ctx).
+    common_batch batch(ctx);
+    for (int32_t i = 0; i < (int32_t)tokens.size(); ++i)
+      batch.add(tokens[i], i, /*seq_id=*/0, /*output=*/true);
 
-    // E5 is an encoder-only (BERT) model — use llama_encode, not llama_decode
-    if (llama_encode(ctx, batch) != 0) {
-      llama_batch_free(batch);
-      qWarning() << "[SqliteVec] llama_encode failed";
+    // E5 is an encoder-only (BERT) model: encode, not decode.
+    if (llama_process(ctx, LLAMA_PROCESS_TYPE_ENCODE, batch.get()) != 0) {
+      qWarning() << "[SqliteVec] llama_process (encode) failed";
       for (int d = 0; d < m_dim; ++d)
         results.append(0.0f);
       continue;
     }
-    llama_batch_free(batch);
 
     float *embd_raw = llama_get_embeddings_seq(ctx, 0);
     if (!embd_raw) {
@@ -240,7 +232,7 @@ QVector<float> SqliteVecManager::embed(const QStringList &texts,
     results.append(normalized);
 
     // Free the memory/KV cache slot — encoder models accumulate slots on
-    // each llama_encode call and leak VRAM if never cleared.
+    // each encode and leak VRAM if never cleared.
     auto mem = llama_get_memory(ctx);
     if (mem)
       llama_memory_clear(mem, true);

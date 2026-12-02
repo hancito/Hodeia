@@ -113,6 +113,13 @@ add_dependencies(tst_reindexer Hodeia)
 target_compile_definitions(tst_reindexer PRIVATE
     HODEIA_E5_MODEL="${CMAKE_SOURCE_DIR}/Resources/Models/Embedders/multilingual-e5-small-q8_0.gguf")
 
+hodeia_add_test(tst_embedding)
+set_tests_properties(tst_embedding PROPERTIES
+    WORKING_DIRECTORY $<TARGET_FILE_DIR:Hodeia>)
+add_dependencies(tst_embedding Hodeia)
+target_compile_definitions(tst_embedding PRIVATE
+    HODEIA_E5_MODEL="${CMAKE_SOURCE_DIR}/Resources/Models/Embedders/multilingual-e5-small-q8_0.gguf")
+
 # The agent connectors and the Agent backend, against fake agents (no
 # Claude, no network): one fake per protocol.
 foreach(_fake fake_acp_agent fake_claude fake_codex)
