@@ -24,6 +24,7 @@ HodeIA helps you manage, summarize, and search through your collection of academ
 - **View papers visually**: Browse page-by-page thumbnails alongside the extracted text, the generated summary, and the references.
 - **Export summaries**: Export any summary — or a whole batch of them — to PDF.
 - **20+ themes**: Catppuccin, Dracula, Gruvbox, Nord, Monokai, GitHub, and more.
+- **Answer language**: Summaries are written in the language you choose in **Settings → Answer Language** (English, French, Spanish, German, Italian or Portuguese); answers to a question follow the language it is asked in.
 - **Localized UI**: English and French.
 
 HodeIA organizes your research into **projects**. Each project is an isolated workspace with its own database and summaries, so you can keep a separate project per research topic, course, or grant.
