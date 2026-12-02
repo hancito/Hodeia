@@ -13,7 +13,7 @@ struct common_init_result;
 struct common_chat_templates;
 struct common_params;
 struct common_params_sampling;
-struct common_chat_prompt;
+struct common_chat_params;
 
 // MOC scanner needs a concrete type for ggml_backend_dev_t (detectDevices()).
 #ifndef GGML_BACKEND_H
@@ -99,20 +99,21 @@ signals:
   void statusUpdated(const QString &msg);
 
 private:
-  QString runMultimodalInference(const common_chat_prompt &prompt,
+  QString runMultimodalInference(const common_chat_params &chat,
                                  const std::vector<PageImage> &images,
                                  bool *cancelFlag);
-  QString runTextInference(const common_chat_prompt &prompt, bool *cancelFlag);
+  QString runTextInference(const common_chat_params &chat, bool *cancelFlag);
 
   /// Assemble the user/system prompt with visual markers + text context,
   /// then wrap it in the model's chat template.  `marker` is empty for a
-  /// text-only prompt.  nullopt on template failure.
-  std::optional<common_chat_prompt>
+  /// text-only prompt.  The result carries the grammar of the summary's
+  /// JSON schema.  nullopt on template failure.
+  std::optional<common_chat_params>
   buildFormattedPrompt(const PromptPayload &payload, const QString &marker,
                        int32_t maxChars);
 
   /// Apply the model's Jinja chat template (cached in m_chatTemplates).
-  std::optional<common_chat_prompt>
+  std::optional<common_chat_params>
   applyChatTemplate(const QString &systemPrompt, const QString &userMessage);
 
   /// Resolve a relative or absolute model path to an absolute filesystem path.
@@ -176,5 +177,7 @@ private:
   /// prompt is truncated so this much context stays free for generation.
   uint32_t m_responseHeadroom = 2048;
 
-  common_params_sampling makeSamplingParams() const;
+  /// Sampling for a summary: its response is constrained by the grammar of
+  /// @p chat when there is one.
+  common_params_sampling makeSamplingParams(const common_chat_params &chat) const;
 };

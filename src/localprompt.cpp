@@ -81,13 +81,15 @@ QString buildUserPrompt(const PromptPayload &payload, const QString &marker,
 /// inference so both see the same prompt. The result keeps template parts
 /// and user-input parts apart (see InferenceEngine::tokenizePrompt). May
 /// throw on a malformed Jinja template.
-common_chat_prompt applyChatTemplate(const common_chat_templates *tmpls,
+common_chat_params applyChatTemplate(const common_chat_templates *tmpls,
                                      const QString &systemMessage,
-                                     const QString &userMessage) {
+                                     const QString &userMessage,
+                                     const QString &jsonSchema) {
   common_chat_templates_inputs inputs;
   inputs.use_jinja = true;
   inputs.add_generation_prompt = true;
   inputs.enable_thinking = false;
+  inputs.json_schema = jsonSchema.toStdString();
 
   if (!systemMessage.isEmpty()) {
     common_chat_msg sysMsg;
@@ -101,7 +103,7 @@ common_chat_prompt applyChatTemplate(const common_chat_templates *tmpls,
   usrMsg.content = userMessage.toStdString();
   inputs.messages.push_back(std::move(usrMsg));
 
-  return common_chat_templates_apply(tmpls, inputs).prompt;
+  return common_chat_templates_apply(tmpls, inputs);
 }
 
 } // namespace LocalPrompt

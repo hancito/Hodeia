@@ -30,6 +30,10 @@ namespace SummaryFormat {
 /// of the summary fields.
 std::optional<PaperSummary> tryParseJson(const QString &raw);
 
+/// JSON schema of a summary, the fields tryParseJson() reads, all required.
+/// Constrains the local model's response (a grammar built from it).
+QString jsonSchema();
+
 /// tryParseJson(), with an empty summary for an unreadable response (display
 /// of stored summaries).
 PaperSummary parseJson(const QString &raw);

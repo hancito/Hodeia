@@ -285,7 +285,7 @@ ProbeInfo probeModel(const QString &modelPath,
       if (tmpl)
         prompt = LocalPrompt::applyChatTemplate(
             tmpl.get(), LocalPrompt::systemPrompt(*payload, !images.empty()),
-            userPrompt);
+            userPrompt).prompt;
     } catch (const std::exception &e) {
       // Malformed Jinja template: count the raw prompt instead; loadModel
       // reports the template error when it initialises the real templates.

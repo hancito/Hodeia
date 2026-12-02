@@ -113,6 +113,12 @@ add_dependencies(tst_reindexer Hodeia)
 target_compile_definitions(tst_reindexer PRIVATE
     HODEIA_E5_MODEL="${CMAKE_SOURCE_DIR}/Resources/Models/Embedders/multilingual-e5-small-q8_0.gguf")
 
+# A real summary with a chat model, only when HODEIA_SUMMARY_MODEL is set.
+hodeia_add_test(tst_localsummary)
+set_tests_properties(tst_localsummary PROPERTIES
+    WORKING_DIRECTORY $<TARGET_FILE_DIR:Hodeia>)
+add_dependencies(tst_localsummary Hodeia)
+
 hodeia_add_test(tst_embedding)
 set_tests_properties(tst_embedding PROPERTIES
     WORKING_DIRECTORY $<TARGET_FILE_DIR:Hodeia>)

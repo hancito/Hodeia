@@ -204,6 +204,34 @@ void InferenceEngine::logGpuMemory(const QString &stage, bool setBaseline) {
   }
 }
 
+namespace {
+
+// common_sampler_init throws on an invalid parameter or grammar, or returns
+// nullptr.  A grammar it rejects: sample unconstrained rather than not at
+// all (the summary parser repairs the JSON).
+common_sampler *initSampler(const llama_model *model,
+                            common_params_sampling &params) {
+  try {
+    if (common_sampler *sampler = common_sampler_init(model, params))
+      return sampler;
+  } catch (const std::exception &e) {
+    qWarning() << "[InferenceEngine] Sampler:" << e.what();
+  }
+  if (params.grammar.empty())
+    return nullptr;
+  qWarning() << "[InferenceEngine] Grammar rejected, sampling without it";
+  params.grammar = {};
+  params.generation_prompt.clear();
+  try {
+    return common_sampler_init(model, params);
+  } catch (const std::exception &e) {
+    qWarning() << "[InferenceEngine] Sampler:" << e.what();
+    return nullptr;
+  }
+}
+
+} // namespace
+
 // samplingParams is taken by value: common_sampler_init may mutate it.
 InferenceEngine::InferenceEngine(struct llama_context *ctx,
                                  struct llama_model *model,
@@ -211,11 +239,11 @@ InferenceEngine::InferenceEngine(struct llama_context *ctx,
                                  QObject *parent)
     : QObject(parent), m_ctx(ctx), m_model(model),
       m_vocab(llama_model_get_vocab(model)), m_n_batch(llama_n_batch(ctx)),
-      m_sampler(common_sampler_init(model, samplingParams),
-                &common_sampler_free) {
+      m_sampler(initSampler(model, samplingParams), &common_sampler_free) {
   if (m_sampler) {
     qDebug() << "[InferenceEngine] Sampler chain:"
-             << QString::fromStdString(common_sampler_print(m_sampler.get()));
+             << QString::fromStdString(common_sampler_print(m_sampler.get()))
+             << (samplingParams.grammar.empty() ? "" : "+ JSON grammar");
   } else {
     qCritical() << "[InferenceEngine] Failed to initialize sampler";
   }

@@ -6,6 +6,7 @@
 
 class QImage;
 struct common_chat_templates;
+struct common_chat_params;
 struct common_chat_prompt;
 
 /// One scanned page as raw RGB pixels (no base64 encoding).
@@ -71,9 +72,12 @@ QString buildUserPrompt(const PromptPayload &payload, const QString &marker,
                         int32_t maxChars);
 
 /// Wrap a system + user message in the model's chat template, thinking
-/// disabled.  May throw on a malformed Jinja template.
-common_chat_prompt applyChatTemplate(const common_chat_templates *tmpls,
+/// disabled.  With a JSON schema, the result also carries the grammar that
+/// constrains the response to it (empty when the template's handler gives
+/// none).  May throw on a malformed Jinja template or schema.
+common_chat_params applyChatTemplate(const common_chat_templates *tmpls,
                                      const QString &systemMessage,
-                                     const QString &userMessage);
+                                     const QString &userMessage,
+                                     const QString &jsonSchema = {});
 
 } // namespace LocalPrompt

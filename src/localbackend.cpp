@@ -2,6 +2,7 @@
 
 #include "cudadevices.h"
 #include "inferenceengine.h"
+#include "summaryformat.h"
 #include "vramfit.h"
 
 #include "common/chat.h"
@@ -591,34 +592,34 @@ QString LocalBackend::summarize(const PromptPayload &payload,
   // tokens included), so there is no chars-per-token guess.
   int32_t maxChars = 0; // 0 = no cap
   int32_t promptTokens = 0;
-  std::optional<common_chat_prompt> prompt;
+  std::optional<common_chat_params> chat;
   std::vector<PageImage> images;
   for (int attempt = 0; attempt < 6; ++attempt) {
-    prompt = buildFormattedPrompt(payload, marker, maxChars);
-    if (!prompt)
+    chat = buildFormattedPrompt(payload, marker, maxChars);
+    if (!chat)
       return QString();
 
     images.clear();
     if (useVision) {
       const auto nMarkers = static_cast<size_t>(
-          QString::fromStdString(prompt->str()).count(marker));
+          QString::fromStdString(chat->prompt.str()).count(marker));
       images.assign(allImages.begin(),
                     allImages.begin() +
                         static_cast<std::ptrdiff_t>(
                             std::min(nMarkers, allImages.size())));
-      promptTokens = InferenceEngine::countMultimodalTokens(m_mtmdCtx, *prompt,
+      promptTokens = InferenceEngine::countMultimodalTokens(m_mtmdCtx, chat->prompt,
                                                             images);
       if (promptTokens < 0)
         return QString();
     } else {
       promptTokens = static_cast<int32_t>(
-          InferenceEngine::tokenizePrompt(vocab, *prompt).size());
+          InferenceEngine::tokenizePrompt(vocab, chat->prompt).size());
     }
 
     if (promptTokens <= promptBudget)
       break;
     const int64_t current =
-        maxChars > 0 ? maxChars : QString::fromStdString(prompt->str()).length();
+        maxChars > 0 ? maxChars : QString::fromStdString(chat->prompt.str()).length();
     // 5 % extra margin so the next attempt usually lands under budget.
     maxChars = static_cast<int32_t>(current * promptBudget / promptTokens *
                                     95 / 100);
@@ -636,13 +637,14 @@ QString LocalBackend::summarize(const PromptPayload &payload,
            << (useVision ? "(vision)" : "(text-only)");
 
   if (!images.empty())
-    return runMultimodalInference(*prompt, images, cancelFlag);
-  return runTextInference(*prompt, cancelFlag);
+    return runMultimodalInference(*chat, images, cancelFlag);
+  return runTextInference(*chat, cancelFlag);
 }
 
 // ── Text-only inference ────────────────────────────────────────────
 
-common_params_sampling LocalBackend::makeSamplingParams() const {
+common_params_sampling
+LocalBackend::makeSamplingParams(const common_chat_params &chat) const {
   common_params_sampling params;
   params.temp = 0.1f;
   params.top_k = 40;
@@ -650,15 +652,22 @@ common_params_sampling LocalBackend::makeSamplingParams() const {
   params.min_p = 0.05f;
   params.penalty_repeat = 1.1f;
   params.penalty_last_n = 64;
+  // The response can only be JSON of the summary's schema.  The generation
+  // prompt (e.g. an empty thinking block) is already in the prompt: the
+  // grammar skips it.
+  if (!chat.grammar.empty()) {
+    params.grammar = {COMMON_GRAMMAR_TYPE_OUTPUT_FORMAT, chat.grammar};
+    params.generation_prompt = chat.generation_prompt;
+  }
   return params;
 }
 
-QString LocalBackend::runTextInference(const common_chat_prompt &prompt,
+QString LocalBackend::runTextInference(const common_chat_params &chat,
                                        bool *cancelFlag) {
-  InferenceEngine engine(m_llamaCtx, m_llamaModel, makeSamplingParams());
+  InferenceEngine engine(m_llamaCtx, m_llamaModel, makeSamplingParams(chat));
   if (cancelFlag)
     engine.setCancelFlag(cancelFlag);
-  QString result = engine.inferText(prompt);
+  QString result = engine.inferText(chat.prompt);
 
   if (result.isEmpty()) {
     qWarning() << "[LocalBackend] Text inference returned empty output";
@@ -671,7 +680,7 @@ QString LocalBackend::runTextInference(const common_chat_prompt &prompt,
 /// Run inference with images.  The caller (summarize) has already loaded the
 /// mmproj; it stays resident until unloadModel().
 QString
-LocalBackend::runMultimodalInference(const common_chat_prompt &prompt,
+LocalBackend::runMultimodalInference(const common_chat_params &chat,
                                      const std::vector<PageImage> &images,
                                      bool *cancelFlag) {
   if (!m_mtmdCtx) {
@@ -683,10 +692,10 @@ LocalBackend::runMultimodalInference(const common_chat_prompt &prompt,
   qDebug() << "[LocalBackend] Multimodal inference with" << images.size()
            << "images";
 
-  InferenceEngine engine(m_llamaCtx, m_llamaModel, makeSamplingParams());
+  InferenceEngine engine(m_llamaCtx, m_llamaModel, makeSamplingParams(chat));
   if (cancelFlag)
     engine.setCancelFlag(cancelFlag);
-  QString result = engine.inferMultimodal(prompt, images, m_mtmdCtx);
+  QString result = engine.inferMultimodal(chat.prompt, images, m_mtmdCtx);
 
   if (result.isEmpty()) {
     qWarning() << "[LocalBackend] Multimodal inference returned empty output";
@@ -758,7 +767,7 @@ void LocalBackend::unloadMmproj() {
 /// then wrap it in the model's chat template.  `marker` is the mtmd media
 /// marker (one per image, replaced by its embeddings), or empty for a
 /// text-only prompt.
-std::optional<common_chat_prompt>
+std::optional<common_chat_params>
 LocalBackend::buildFormattedPrompt(const PromptPayload &payload,
                                    const QString &marker, int32_t maxChars) {
   // Shared with token-counting (VramFit::probeModel) so the prompt fed to
@@ -768,7 +777,7 @@ LocalBackend::buildFormattedPrompt(const PromptPayload &payload,
                            userPrompt);
 }
 
-std::optional<common_chat_prompt>
+std::optional<common_chat_params>
 LocalBackend::applyChatTemplate(const QString &systemPrompt,
                                 const QString &userMessage) {
   if (!m_chatTemplates) {
@@ -776,20 +785,33 @@ LocalBackend::applyChatTemplate(const QString &systemPrompt,
     return std::nullopt;
   }
 
-  common_chat_prompt prompt;
+  // The local backend only summarizes: its response is constrained to the
+  // summary's JSON schema.  A template whose handler rejects the schema
+  // still summarizes, unconstrained (the parser repairs the JSON).
+  common_chat_params chat;
   try {
-    prompt = LocalPrompt::applyChatTemplate(m_chatTemplates.get(), systemPrompt,
-                                    userMessage);
+    chat = LocalPrompt::applyChatTemplate(m_chatTemplates.get(), systemPrompt,
+                                          userMessage,
+                                          SummaryFormat::jsonSchema());
   } catch (const std::exception &e) {
-    qCritical() << "[LocalBackend] Chat template failed:" << e.what();
-    return std::nullopt;
+    qWarning() << "[LocalBackend] JSON schema not applied:" << e.what();
+    try {
+      chat = LocalPrompt::applyChatTemplate(m_chatTemplates.get(),
+                                            systemPrompt, userMessage);
+    } catch (const std::exception &e) {
+      qCritical() << "[LocalBackend] Chat template failed:" << e.what();
+      return std::nullopt;
+    }
   }
 
-  if (prompt.parts.empty()) {
+  if (chat.prompt.parts.empty()) {
     qWarning() << "[LocalBackend] Chat template produced empty output";
     return std::nullopt;
   }
-  return prompt;
+  if (chat.grammar.empty())
+    qWarning() << "[LocalBackend] No grammar for this chat template: the "
+                  "summary's JSON is not constrained";
+  return chat;
 }
 
 // ── Path resolution ────────────────────────────────────────────────

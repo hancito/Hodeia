@@ -442,7 +442,7 @@ build/deps/
 3. The visual system prompt is used only if at least one image actually made it into the payload; otherwise (or if the backend cannot pass images) the text-only prompt is used, so the model is never told about figures it does not receive.
 4. Embedding model unloaded to free GPU memory.
 5. Chat model loaded; the KV cache is sized from the exact prompt token count plus the response headroom (see [LocalBackend Details](#localbackend-details)).
-6. Structured prompt requesting a JSON response: title, authors, journal, year, topics, research objective, methodology, core findings, critical limitations, citable summary, references.
+6. Structured prompt requesting a JSON response: title, authors, journal, year, topics, research objective, methodology, core findings, critical limitations, citable summary, references. With the local backend, the response is constrained by a grammar built from the JSON schema of a summary (`SummaryFormat::jsonSchema()`, applied through the chat template): the model can only write that JSON, fields in the prompt's order. If the template or llama.cpp rejects the schema, generation runs unconstrained.
 7. Response parsed (malformed JSON is repaired when possible) and stored in the `Summaries` table. LaTeX in the text fields is converted to Unicode at parse time (see [Text Post-Processing](#text-post-processing)).
 8. Chunk metadata updated (clean title, citation); a `Citations` row is created.
 9. Chat model unloaded, embedding model reloaded.

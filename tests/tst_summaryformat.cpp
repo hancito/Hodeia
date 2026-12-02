@@ -3,6 +3,9 @@
 
 #include "summaryformat.h"
 
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QtTest>
 
 class TestSummaryFormat : public QObject {
@@ -18,6 +21,7 @@ private slots:
   void noJson();
   void unreadable_data();
   void unreadable();
+  void jsonSchema();
 };
 
 void TestSummaryFormat::valid() {
@@ -106,6 +110,42 @@ void TestSummaryFormat::unreadable() {
   QFETCH(QString, raw);
   QVERIFY(!SummaryFormat::tryParseJson(raw).has_value());
   QVERIFY(SummaryFormat::parseJson(raw).title.isEmpty());
+}
+
+void TestSummaryFormat::jsonSchema() {
+  QJsonParseError err;
+  const QByteArray text = SummaryFormat::jsonSchema().toUtf8();
+  const QJsonObject schema = QJsonDocument::fromJson(text, &err).object();
+  QCOMPARE(err.error, QJsonParseError::NoError);
+  const QStringList order{"title",
+                          "authors",
+                          "journal",
+                          "year",
+                          "topics",
+                          "researchObjective",
+                          "methodology",
+                          "coreFindingsAndSignificance",
+                          "criticalLimitations",
+                          "citableSummary"};
+  QStringList required;
+  for (const QJsonValue &v : schema.value("required").toArray())
+    required << v.toString();
+  QCOMPARE(required, order);
+  // The grammar follows the order of the text, which QJsonObject loses.
+  qsizetype last = -1;
+  for (const QString &key : order) {
+    const qsizetype at = text.indexOf("\"" + key.toUtf8() + "\":{");
+    QVERIFY2(at > last, qPrintable(key));
+    last = at;
+  }
+  // Every field the schema requires is one the parser reads.
+  const auto parsed = SummaryFormat::tryParseJson(
+      R"({"title":"T","authors":[],"journal":"J","year":2000,"topics":[],)"
+      R"("researchObjective":"R","methodology":"M",)"
+      R"("coreFindingsAndSignificance":[],"criticalLimitations":[],)"
+      R"("citableSummary":"C"})");
+  QVERIFY(parsed.has_value());
+  QCOMPARE(parsed->citableSummary, QString("C"));
 }
 
 QTEST_GUILESS_MAIN(TestSummaryFormat)

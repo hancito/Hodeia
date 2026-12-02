@@ -189,6 +189,35 @@ QString toHtmlList(const QStringList &items) {
 
 namespace SummaryFormat {
 
+QString jsonSchema() {
+  // Written by hand, not with QJsonObject: its keys come out sorted, and the
+  // grammar writes the properties in the schema's order.  This is the order
+  // of the prompt's example (Prompts::summarySystem): the citable summary
+  // last, after the findings it sums up.
+  static const QString text = QStringLiteral(R"({"type":"string"})");
+  static const QString list =
+      QStringLiteral(R"({"type":"array","items":{"type":"string"}})");
+  static const QList<std::pair<QString, QString>> fields{
+      {"title", text},
+      {"authors", list},
+      {"journal", text},
+      {"year", QStringLiteral(R"({"type":"integer"})")},
+      {"topics", list},
+      {"researchObjective", text},
+      {"methodology", text},
+      {"coreFindingsAndSignificance", list},
+      {"criticalLimitations", list},
+      {"citableSummary", text}};
+  QStringList properties, required;
+  for (const auto &[name, schema] : fields) {
+    properties << QString(R"("%1":%2)").arg(name, schema);
+    required << '"' + name + '"';
+  }
+  return QString(R"({"type":"object","properties":{%1},"required":[%2],)"
+                 R"("additionalProperties":false})")
+      .arg(properties.join(','), required.join(','));
+}
+
 std::optional<PaperSummary> tryParseJson(const QString &raw) {
   PaperSummary summary;
   const QString text = extractJsonObject(raw);
