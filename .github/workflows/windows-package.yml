@@ -18,7 +18,7 @@ name: Windows package
 on:
   push:
     tags: ['v*']
-    branches: ['packaging/**']
+    branches: ['packaging/**', '!packaging/macos']
   workflow_dispatch:
 
 # A new push to the same branch/tag cancels the run still going on it.

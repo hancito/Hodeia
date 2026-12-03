@@ -1,0 +1,157 @@
+# macOS (Apple Silicon) build: Hodeia.app in an unsigned .dmg, kept as a
+# workflow artifact.  Experimental: never attached to a release yet.
+#
+# Same chain as a local macOS build (scripts/hodeia.sh): Homebrew's LLVM,
+# Qt (aqtinstall), the dependencies of deps/ (llama.cpp with Metal, MuPDF,
+# Tesseract, Leptonica, SQLite, sqlite-vec), then macdeployqt (POST_BUILD of
+# cmake/PlatformMac.cmake).  The unit tests run on a Debug build.
+#
+# Not signed nor notarized (no Apple Developer account): Gatekeeper blocks a
+# downloaded copy until the user opens it with right-click > Open, or runs
+# xattr -d com.apple.quarantine on it.  The bundle is ad-hoc signed, which
+# Apple Silicon requires to run it at all.
+#
+# Triggers: a push to packaging/macos, or by hand from the Actions tab (once
+# this file is on master).
+
+name: macOS package
+
+on:
+  push:
+    branches: ['packaging/macos']
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  QT_VERSION: '6.12.0'
+  QT_DIR: /Users/runner/Qt
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  app:
+    name: App (macOS arm64)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+
+      # LFS bandwidth is metered: cache the objects, keyed on their ids.
+      - name: List LFS objects
+        run: git lfs ls-files --long | cut -d' ' -f1 | sort > .lfs-assets-id
+
+      - name: Cache LFS objects
+        uses: actions/cache@v6
+        with:
+          path: .git/lfs
+          key: lfs-mac-${{ hashFiles('.lfs-assets-id') }}
+
+      - name: Fetch LFS objects
+        run: |
+          git lfs pull
+          git lfs ls-files --name-only | while IFS= read -r f; do
+            if head -c 100 "$f" | grep -q '^version https://git-lfs'; then
+              echo "::error::$f is still a Git LFS pointer"; exit 1
+            fi
+          done
+
+      # cmake and git-lfs are on the runner image.  gettext: envsubst, used
+      # by the sqlite-vec build.
+      - name: Install build tools (Homebrew)
+        run: |
+          brew install ninja llvm libomp libpng jpeg-turbo libtiff pkgconf gettext
+          clang --version
+          /opt/homebrew/opt/llvm/bin/clang --version | head -1
+
+      # ── Qt ──────────────────────────────────────────────────────────────
+      - name: Cache Qt
+        id: qt
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.QT_DIR }}
+          key: qt-${{ env.QT_VERSION }}-mac-clang_64
+
+      - name: Install Qt
+        if: steps.qt.outputs.cache-hit != 'true'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/aqt"
+          "$RUNNER_TEMP/aqt/bin/pip" install --quiet aqtinstall
+          "$RUNNER_TEMP/aqt/bin/aqt" install-qt mac desktop "$QT_VERSION" clang_64 \
+            --outputdir "$QT_DIR"
+          ls "$QT_DIR/$QT_VERSION"
+
+      - name: Save Qt to the cache
+        if: steps.qt.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.QT_DIR }}
+          key: ${{ steps.qt.outputs.cache-primary-key }}
+
+      # ── Third-party dependencies ────────────────────────────────────────
+      - name: Cache third-party dependencies
+        id: deps
+        uses: actions/cache/restore@v6
+        with:
+          path: build/deps/install
+          key: deps-mac-arm64-${{ hashFiles('deps/**') }}
+
+      - name: Build third-party dependencies
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: |
+          scripts/hodeia.sh deps --backends cpu,metal
+          rm -rf build/deps/src build/deps/work
+          df -h .
+
+      - name: Save third-party dependencies to the cache
+        if: steps.deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: build/deps/install
+          key: ${{ steps.deps.outputs.cache-primary-key }}
+
+      # ── Tests (Debug) ───────────────────────────────────────────────────
+      - name: Build (Debug, with the tests)
+        run: scripts/hodeia.sh build Debug --qt "$QT_DIR/$QT_VERSION/macos"
+
+      - name: Run the tests
+        run: ctest --test-dir build/Debug --output-on-failure --timeout 600
+
+      # ── App (Release) ───────────────────────────────────────────────────
+      - name: Build (Release)
+        run: scripts/hodeia.sh build Release --qt "$QT_DIR/$QT_VERSION/macos"
+
+      - name: Make the disk image
+        run: |
+          app=$(find build/Release -maxdepth 3 -name 'Hodeia.app' -type d | head -1)
+          if [ -z "$app" ]; then
+            echo "::error::Hodeia.app not found under build/Release"; exit 1
+          fi
+          echo ">> $app"
+          # Every library must resolve inside the bundle or from macOS.
+          otool -L "$app/Contents/MacOS/Hodeia" | grep -v -E '@rpath|@executable_path|@loader_path|/usr/lib/|/System/' \
+            && { echo "::warning::libraries outside the bundle (above)"; } || true
+          # macdeployqt changes the binaries: sign them again, ad hoc.
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict "$app"
+          version=$(sed -nE 's/^project\(Hodeia VERSION ([0-9.]+).*/\1/p' CMakeLists.txt)
+          suffix=$(sed -nE 's/^set\(HODEIA_VERSION_SUFFIX "([^"]*)"\).*/\1/p' CMakeLists.txt)
+          mkdir -p build/dist
+          hdiutil create -volname HodeIA -srcfolder "$app" -ov -format UDZO \
+            "build/dist/Hodeia-${version}${suffix}-macos-arm64.dmg"
+          ls -lh build/dist
+
+      - name: Upload the disk image
+        uses: actions/upload-artifact@v7
+        with:
+          name: hodeia-macos-arm64
+          path: build/dist/*.dmg
+          compression-level: 0   # already compressed
