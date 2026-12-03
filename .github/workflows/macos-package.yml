@@ -125,6 +125,20 @@ jobs:
       - name: Run the tests
         run: ctest --test-dir build/Debug --output-on-failure --timeout 600
 
+      # A crashed test, again under lldb: its backtrace in the log.
+      - name: Backtraces of the crashed tests
+        if: failure()
+        working-directory: build/Debug
+        run: |
+          for t in $(sed -n 's/^[0-9]*:\(tst_[a-z_]*\)$/\1/p' Testing/Temporary/LastTestsFailed.log 2>/dev/null); do
+            exe=$(find . -name "$t" -type f -perm -u+x | head -1)
+            [ -n "$exe" ] || continue
+            echo "::group::$t"
+            dir=$(dirname "$exe")
+            (cd "$dir" && lldb --batch -o run -o "bt 40" -o "image lookup -a \$pc" -k "bt 40" -- "./$t") || true
+            echo "::endgroup::"
+          done
+
       # ── App (Release) ───────────────────────────────────────────────────
       - name: Build (Release)
         run: scripts/hodeia.sh build Release --qt "$QT_DIR/$QT_VERSION/macos"
