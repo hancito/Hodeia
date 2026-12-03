@@ -336,6 +336,10 @@ jobs:
     needs: installer
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
+    # Not the workflow's pwsh: these steps are bash.
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Download the installer
         env:
