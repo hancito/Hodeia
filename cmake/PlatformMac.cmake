@@ -96,9 +96,13 @@ set(LLAMA_LINK_LIBS
 #     image codecs (libmupdf-third); those of the OCR stack (tesseract ->
 #     leptonica) come from Homebrew, macdeployqt bundles their dylibs.
 # ===========================================================================
+# libmupdf-third is loaded whole (-force_load): it bundles FreeType and
+# HarfBuzz, which QtGui also bundles and exports.  Linked member by member,
+# some FreeType symbols were taken from QtGui and MuPDF's FreeType called
+# into Qt's copy (crash in FT_Load_Glyph, tst_pdfextractor).
 set(MUPDF_LIB_TARGETS
     ${_MUPDF_LIB}
-    ${_MUPDF_THIRD_LIB}
+    "$<LINK_LIBRARY:WHOLE_ARCHIVE,${_MUPDF_THIRD_LIB}>"
     ${_MUPDF_THREADS_LIB})
 
 find_package(PNG REQUIRED)
