@@ -151,7 +151,7 @@ jobs:
           fi
           echo ">> $app"
           # Every library must resolve inside the bundle or from macOS.
-          otool -L "$app/Contents/MacOS/Hodeia" | grep -v -E '@rpath|@executable_path|@loader_path|/usr/lib/|/System/' \
+          otool -L "$app/Contents/MacOS/Hodeia" | tail -n +2 | grep -v -E '@rpath|@executable_path|@loader_path|/usr/lib/|/System/' \
             && { echo "::warning::libraries outside the bundle (above)"; } || true
           # macdeployqt changes the binaries: sign them again, ad hoc.
           codesign --force --deep --sign - "$app"
