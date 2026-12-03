@@ -122,7 +122,7 @@
       // Linux: the main package (hodeia-cuda is on the release page).  The
       // .deb built on Ubuntu 24.04 runs on the most distros.
       var linuxAssets = [
-        { id: "deb-download", re: /^hodeia_.*~ubuntu24\.04_amd64\.deb$/, label: t.downloadDeb || "Download the .deb" },
+        { id: "deb-download", re: /^hodeia_.*[~.]ubuntu24\.04_amd64\.deb$/, label: t.downloadDeb || "Download the .deb" },
         { id: "rpm-download", re: /^hodeia-\d.*\.x86_64\.rpm$/, label: t.downloadRpm || "Download the .rpm" }
       ];
       linuxAssets.forEach(function (l) {

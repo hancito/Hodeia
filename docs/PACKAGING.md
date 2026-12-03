@@ -204,6 +204,11 @@ So, on a `v*` tag:
    publishes it: `gh release edit <tag> --draft=false`. Only this step is
    irreversible.
 
+GitHub replaces the `~` of the package names by `.` in release assets
+(`hodeia_0.99~rc3-1~ubuntu24.04_amd64.deb` becomes
+`hodeia_0.99.rc3-1.ubuntu24.04_amd64.deb`): the website's download links
+(`docs/site.js`) match both.
+
 Before tagging, run both workflows on `master` without a tag: a tag can use
 the cache of `master`, never the one of a branch.
 

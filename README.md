@@ -114,7 +114,7 @@ The easiest way to get started is to grab a precompiled build from the [GitHub R
 
 | Platform              | Asset                | How to install                                |
 | --------------------- | -------------------- | --------------------------------------------- |
-| Debian, Ubuntu, Mint  | `hodeia_*~ubuntu24.04_amd64.deb` | `sudo apt install ./hodeia_*.deb` (Ubuntu 24.04+, Debian 13+, Mint 22+; a `~ubuntu26.04` build is there for Ubuntu 26.04) |
+| Debian, Ubuntu, Mint  | `hodeia_*.ubuntu24.04_amd64.deb` | `sudo apt install ./hodeia_*.deb` (Ubuntu 24.04+, Debian 13+, Mint 22+; a `.ubuntu26.04` build is there for Ubuntu 26.04) |
 | Fedora                | `hodeia-*.x86_64.rpm` | `sudo dnf install ./hodeia-*.rpm`            |
 | Linux (Arch)          | `PKGBUILD`           | Use the PKGBUILD or an aur helper             |
 | Windows               | `Hodeia-*-x64.exe`   | Run the installer                             |
