@@ -244,7 +244,11 @@ endif()
 set(_llama_args -DGGML_VULKAN=${VULKAN} -DGGML_CUDA=${CUDA})
 # macOS: ggml's own thread pool, no libomp to ship.
 if(APPLE)
-  set(_llama_args -DGGML_METAL=${METAL} -DGGML_BLAS=OFF -DGGML_OPENMP=OFF)
+  # ggml-metal.cpp (llama.cpp 1.1.0) uses std::unique_ptr without including
+  # <memory>: Apple's libc++ pulls it in, Homebrew LLVM's (used by
+  # scripts/hodeia.sh on macOS) does not.
+  set(_llama_args -DGGML_METAL=${METAL} -DGGML_BLAS=OFF -DGGML_OPENMP=OFF
+      "-DCMAKE_CXX_FLAGS=-include memory")
 endif()
 set(_llama_targets --target llama --target mtmd --target llama-common --target ggml)
 if(VULKAN)
