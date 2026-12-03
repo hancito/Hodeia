@@ -135,7 +135,7 @@ jobs:
             [ -n "$exe" ] || continue
             echo "::group::$t"
             dir=$(dirname "$exe")
-            (cd "$dir" && lldb --batch -o run -o "bt 40" -o "image lookup -a \$pc" -k "bt 40" -- "./$t") || true
+            (cd "$dir" && QT_QPA_PLATFORM=offscreen lldb --batch -o run -o "bt 40" -o "image lookup -a \$pc" -k "bt 40" -- "./$t") || true
             echo "::endgroup::"
           done
 
