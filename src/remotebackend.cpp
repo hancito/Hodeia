@@ -27,30 +27,21 @@ RemoteBackend::RemoteBackend(QObject *parent) : QObject(parent) {
 
 RemoteBackend::~RemoteBackend() = default;
 
-/* ── Detection helpers ──────────────────────────────────────────── */
-
-bool RemoteBackend::isOllamaLocal() const {
-  return m_apiUrl.contains("localhost:11434");
-}
-
-QJsonObject RemoteBackend::ollamaOptions() const {
-  QJsonObject options;
-  options["num_ctx"] = 256000;
-  options["num_predict"] = kMaxTokens;
-  QJsonObject thinking;
-  thinking["enabled"] = false;
-  options["thinking"] = thinking;
-  return options;
-}
-
 /* ── URL / request builders ─────────────────────────────────────── */
 
-QUrl RemoteBackend::buildCompletionUrl() const {
-  QUrl url(m_apiUrl);
-  if (url.path().endsWith("/v1"))
-    url.setPath(url.path().chopped(3));
-  url.setPath(url.path() + "/v1/chat/completions");
+QUrl RemoteBackend::endpointUrl(const QString &apiUrl, const QString &endpoint) {
+  QUrl url(apiUrl.trimmed());
+  QString path = url.path();
+  while (path.endsWith('/'))
+    path.chop(1);
+  if (path.isEmpty())
+    path = QStringLiteral("/v1");
+  url.setPath(path + '/' + endpoint);
   return url;
+}
+
+QUrl RemoteBackend::buildCompletionUrl() const {
+  return endpointUrl(m_apiUrl, QStringLiteral("chat/completions"));
 }
 
 QNetworkRequest RemoteBackend::buildRequest(const QUrl &url) const {
@@ -127,10 +118,6 @@ QJsonObject RemoteBackend::buildBody(const QJsonArray &messages) const {
     QJsonObject responseFormat;
     responseFormat["type"] = "json_object";
     body["response_format"] = responseFormat;
-  }
-
-  if (isOllamaLocal()) {
-    body["options"] = ollamaOptions();
   }
 
   return body;

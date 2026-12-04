@@ -18,6 +18,8 @@ private slots:
   void remoteCaps_data();
   void remoteCaps();
   void remoteImagePart();
+  void remoteEndpointUrl_data();
+  void remoteEndpointUrl();
 };
 
 void TestChatBackend::remoteBudget_data() {
@@ -84,6 +86,39 @@ void TestChatBackend::remoteImagePart() {
   for (int y = 0; y < h; ++y)
     for (int x = 0; x < w; ++x)
       QCOMPARE(png.pixelColor(x, y), QColor(x * 40, y * 80, 7));
+}
+
+// B19: one URL rule for the chat and the model list.
+void TestChatBackend::remoteEndpointUrl_data() {
+  QTest::addColumn<QString>("base");
+  QTest::addColumn<QString>("chat");
+  QTest::addColumn<QString>("models");
+  QTest::newRow("bare server") << "http://localhost:11434"
+                               << "http://localhost:11434/v1/chat/completions"
+                               << "http://localhost:11434/v1/models";
+  QTest::newRow("bare server, slash") << "http://localhost:8080/"
+                                      << "http://localhost:8080/v1/chat/completions"
+                                      << "http://localhost:8080/v1/models";
+  QTest::newRow("v1") << "https://api.mistral.ai/v1"
+                      << "https://api.mistral.ai/v1/chat/completions"
+                      << "https://api.mistral.ai/v1/models";
+  QTest::newRow("v1, slash") << "http://host:1234/v1/"
+                             << "http://host:1234/v1/chat/completions"
+                             << "http://host:1234/v1/models";
+  QTest::newRow("gemini") << "https://generativelanguage.googleapis.com/v1beta/openai"
+                          << "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+                          << "https://generativelanguage.googleapis.com/v1beta/openai/models";
+  QTest::newRow("openrouter") << "https://openrouter.ai/api/v1"
+                              << "https://openrouter.ai/api/v1/chat/completions"
+                              << "https://openrouter.ai/api/v1/models";
+}
+
+void TestChatBackend::remoteEndpointUrl() {
+  QFETCH(QString, base);
+  QFETCH(QString, chat);
+  QFETCH(QString, models);
+  QCOMPARE(RemoteBackend::endpointUrl(base, "chat/completions").toString(), chat);
+  QCOMPARE(RemoteBackend::endpointUrl(base, "models").toString(), models);
 }
 
 QTEST_GUILESS_MAIN(TestChatBackend)

@@ -9,6 +9,7 @@
 #include "metadataresolver.h"
 #include "notifier.h"
 #include "pdfexport.h"
+#include "remotebackend.h"
 #include "summaryformat.h"
 #include "zoterorepository.h"
 
@@ -558,12 +559,7 @@ void Helpers::fetchRemoteModels(const QString &apiUrl, const QString &apiKey,
     req.setRawHeader("x-api-key", apiKey.toUtf8());
     req.setRawHeader("anthropic-version", AnthropicApi::kApiVersion);
   } else {
-    QUrl url(apiUrl);
-    QString path = url.path();
-    while (path.endsWith('/'))
-      path.chop(1);
-    url.setPath(path + "/models");
-    req.setUrl(url);
+    req.setUrl(RemoteBackend::endpointUrl(apiUrl, QStringLiteral("models")));
     if (!apiKey.isEmpty())
       req.setRawHeader("Authorization", ("Bearer " + apiKey).toUtf8());
   }

@@ -47,6 +47,13 @@ public:
   /// Cancel an in-flight request.
   void cancel();
 
+  /// The URL of @p endpoint ("chat/completions", "models") on the
+  /// OpenAI-compatible server @p apiUrl, for the chat and the model list
+  /// alike.  The URL is the API's base as the provider documents it
+  /// (".../v1", Gemini's ".../v1beta/openai"); a bare server address
+  /// ("http://localhost:11434") gets "/v1".  Trailing slashes are ignored.
+  static QUrl endpointUrl(const QString &apiUrl, const QString &endpoint);
+
   /// A page image as an OpenAI "image_url" content part (PNG data URL).
   static QJsonObject imageToPart(const PageImage &img);
 
@@ -60,8 +67,6 @@ private:
   void sendRequest(QNetworkRequest request, const QByteArray &payload);
 
   QJsonObject buildBody(const QJsonArray &messages) const;
-  QJsonObject ollamaOptions() const;
-  bool isOllamaLocal() const;
 
   QJsonObject systemMessage(const QString &prompt) const;
   QJsonObject textUserMessage(const QString &prompt) const;
