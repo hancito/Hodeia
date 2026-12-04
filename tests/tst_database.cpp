@@ -6,6 +6,7 @@
 #include "database.h"
 #include "libraryrepository.h"
 #include "sqlitedb.h"
+#include "summaryproxymodel.h"
 #include "summaryformat.h"
 #include "sqlitevec.h"
 
@@ -29,6 +30,7 @@ private slots:
   void importBlocksDeleteAndClear();
   void unsafeProjectNamesRefused();
   void ownSummariesNotSeenAsExternal();
+  void summarySearch();
 
 private:
   ConfigManager *m_config = nullptr;
@@ -161,6 +163,21 @@ void TestDatabase::ownSummariesNotSeenAsExternal() {
   QVERIFY(LibraryRepository(other).saveSummary("bbbb", summary,
                                                "{\"title\":\"Agent\"}", "m"));
   QVERIFY(elsewhere.wait(5000));
+}
+
+// The search of the summary list: every word, any order, no case or accent.
+void TestDatabase::summarySearch() {
+  const QString paper = QStringLiteral(
+      "Cooperation in the Infinitely Repeated Prisoner's Dilemma "
+      "Dal Bó, Pedro; Fréchette, Guillaume R. 2018 Journal of Economic Literature");
+  QVERIFY(SummaryProxyModel::matches(paper, "dal bo"));
+  QVERIFY(SummaryProxyModel::matches(paper, "frechette dal"));
+  QVERIFY(SummaryProxyModel::matches(paper, "Guillaume Fréchette 2018"));
+  QVERIFY(SummaryProxyModel::matches(paper, "prisoner's dilemma"));
+  QVERIFY(SummaryProxyModel::matches(paper, "  repeated  "));
+  QVERIFY(SummaryProxyModel::matches(paper, ""));
+  QVERIFY(!SummaryProxyModel::matches(paper, "fudenberg"));
+  QVERIFY(!SummaryProxyModel::matches(paper, "dal 2012"));
 }
 
 QTEST_MAIN(TestDatabase)

@@ -2698,9 +2698,8 @@ Nouvel essai au prochain démarrage.</translation>
         <translation>Résumé arrêté par l&apos;utilisateur après %1</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="185"/>
         <source>Search paper</source>
-        <translation>Rechercher un article</translation>
+        <translation type="vanished">Rechercher un article</translation>
     </message>
     <message>
         <location filename="../ui/SummaryDbPane.qml" line="194"/>
@@ -2785,6 +2784,11 @@ Nouvel essai au prochain démarrage.</translation>
         <location filename="../ui/SummaryDbPane.qml" line="161"/>
         <source>Summarization Partly Failed</source>
         <translation>Résumé partiellement échoué</translation>
+    </message>
+    <message>
+        <location filename="../ui/SummaryDbPane.qml" line="185"/>
+        <source>Search by title, author, year or journal</source>
+        <translation>Chercher par titre, auteur, année ou revue</translation>
     </message>
     <message>
         <location filename="../ui/SummaryDbPane.qml" line="287"/>

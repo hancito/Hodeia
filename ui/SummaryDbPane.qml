@@ -182,7 +182,7 @@ Rectangle {
         StyledTextField {
             id: paperSearch
             Layout.fillWidth: true
-            placeholderText: qsTr("Search paper")
+            placeholderText: qsTr("Search by title, author, year or journal")
             onTextChanged: databaseManager.summaryProxyModel.filterText = text
         }
 

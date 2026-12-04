@@ -15,6 +15,7 @@ void SummaryProxyModel::setFilterText(const QString &text) {
     return;
   beginFilterChange();
   m_filterText = text;
+  m_filterWords = fold(text).split(u' ', Qt::SkipEmptyParts);
   endFilterChange();
   emit filterTextChanged();
 }
@@ -61,23 +62,40 @@ QVariant SummaryProxyModel::get(int row, const QString &roleName) const {
   return data(idx, roleInt);
 }
 
+QString SummaryProxyModel::fold(const QString &text) {
+  const QString decomposed = text.normalized(QString::NormalizationForm_KD);
+  QString out;
+  out.reserve(decomposed.size());
+  for (const QChar c : decomposed) {
+    if (c.isMark())
+      continue; // the accent of a decomposed letter
+    out += c.isLetterOrNumber() ? c.toLower() : QChar(u' ');
+  }
+  return out;
+}
+
+static bool containsAll(const QString &folded, const QStringList &words) {
+  for (const QString &w : words)
+    if (!folded.contains(w))
+      return false;
+  return true;
+}
+
+bool SummaryProxyModel::matches(const QString &haystack, const QString &query) {
+  return containsAll(fold(haystack), fold(query).split(u' ', Qt::SkipEmptyParts));
+}
+
 bool SummaryProxyModel::filterAcceptsRow(
     int source_row, const QModelIndex &source_parent) const {
-  if (m_filterText.isEmpty())
+  if (m_filterWords.isEmpty())
     return true;
-
-  // Get the index in the source model
-  QModelIndex idx = sourceModel()->index(source_row, 0, source_parent);
-
-  // CAUTION: Make sure SummaryModel::TitleRole isn't already adding
-  // Qt::UserRole! If TitleRole is defined as `Qt::UserRole + 2` in your header,
-  // DO NOT add Qt::UserRole again here.
-  QString title = sourceModel()->data(idx, SummaryModel::TitleRole).toString();
-  QString authors =
-      sourceModel()->data(idx, SummaryModel::AuthorsRole).toString();
-
-  QString combined = (title + " " + authors).toLower();
-  return combined.contains(m_filterText.toLower());
+  const QModelIndex idx = sourceModel()->index(source_row, 0, source_parent);
+  // What the list shows of a paper: its title, authors, year and journal.
+  QString shown;
+  for (const int role : {int(SummaryModel::TitleRole), int(SummaryModel::AuthorsRole),
+                         int(SummaryModel::YearRole), int(SummaryModel::JournalRole)})
+    shown += sourceModel()->data(idx, role).toString() + u' ';
+  return containsAll(fold(shown), m_filterWords);
 }
 
 bool SummaryProxyModel::lessThan(const QModelIndex &source_left,

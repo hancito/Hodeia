@@ -26,6 +26,14 @@ public:
 
   Q_INVOKABLE QVariant get(int index, const QString &roleName) const;
 
+  /// Text folded for searching: lower case, accents removed ("Fréchette"
+  /// -> "frechette"), punctuation turned into spaces.
+  static QString fold(const QString &text);
+  /// Whether every word of @p query is found in @p haystack, in any order,
+  /// whatever the case and accents ("drew fudenberg 2012" finds "Fudenberg,
+  /// Drew ... 2012").  An empty query matches everything.
+  static bool matches(const QString &haystack, const QString &query);
+
   QHash<int, QByteArray> roleNames() const override;
 
 protected:
@@ -43,5 +51,6 @@ signals:
   void sortDescendingChanged();
 
 private:
+  QStringList m_filterWords; ///< m_filterText folded, split into words
   QString m_filterText;
 };
