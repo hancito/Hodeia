@@ -149,7 +149,7 @@ Rectangle {
                     font.hintingPreference: Font.PreferNoHinting
                     textFormat: bubble.isUser || bubble.isError ? TextEdit.PlainText : TextEdit.RichText
                     text: bubble.isUser || bubble.isError ? bubble.modelData.text : helpers.markdownToHtml(bubble.modelData.text)
-                    onLinkActivated: link => Qt.openUrlExternally(link)
+                    onLinkActivated: link => helpers.openExternalLink(link)
                 }
             }
         }

@@ -10,6 +10,16 @@ QString dataDir() {
   return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
 }
 
+bool isSafeName(const QString &name) {
+  if (name.isEmpty() || name != name.trimmed() || name.startsWith(u'.'))
+    return false;
+  for (const QChar c : name) {
+    if (c == u'/' || c == u'\\' || c == u':' || c.category() == QChar::Other_Control)
+      return false;
+  }
+  return true;
+}
+
 QString configFile() { return dataDir() + "/config.json"; }
 
 QString projectsRoot() { return dataDir() + "/Projects"; }

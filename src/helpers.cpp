@@ -1,4 +1,6 @@
 #include "helpers.h"
+
+#include "apppaths.h"
 #include "agentbackend.h"
 #include "anthropicapi.h"
 #include "configmanager.h"
@@ -10,6 +12,7 @@
 #include "summaryformat.h"
 #include "zoterorepository.h"
 
+#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -69,6 +72,23 @@ QString Helpers::markdownToHtml(const QString &markdown) const {
   QTextDocument doc;
   doc.setMarkdown(markdown);
 
+  // No image: the text comes from a model, an agent or OpenAlex, and the view
+  // would load "![](https://server/?d=<data>)" as soon as it is shown, sending
+  // data out without a click (S12).  Markdown images and inline <img> alike
+  // become image fragments, replaced (from the end, so positions stay valid)
+  // by a plain "[image]": the answer may refer to it.
+  QList<QPair<int, int>> images;
+  for (QTextBlock block = doc.begin(); block.isValid(); block = block.next())
+    for (auto it = block.begin(); !it.atEnd(); ++it)
+      if (it.fragment().charFormat().isImageFormat())
+        images.append({it.fragment().position(), it.fragment().length()});
+  for (auto it = images.crbegin(); it != images.crend(); ++it) {
+    QTextCursor c(&doc);
+    c.setPosition(it->first);
+    c.setPosition(it->first + it->second, QTextCursor::KeepAnchor);
+    c.insertText(tr("[image]"), QTextCharFormat());
+  }
+
   // Spacing in px.  Paragraph/heading margins collapse with the next block's
   // top margin, so each block only needs one side set.
   constexpr qreal paragraphGap = 10;
@@ -103,6 +123,18 @@ QString Helpers::markdownToHtml(const QString &markdown) const {
       QStringLiteral("<body style=\"[^\"]*\">"));
   html.replace(bodyStyle, QStringLiteral("<body>"));
   return html;
+}
+
+bool Helpers::openExternalLink(const QString &link) const {
+  const QUrl url(link);
+  const QString scheme = url.scheme().toLower();
+  // Only web pages: a link written by a model or found in OpenAlex could
+  // point to a local file or a share (file:, smb:...), opened by a click.
+  if ((scheme != u"https" && scheme != u"http") || url.host().isEmpty()) {
+    qWarning() << "[Helpers] Link not opened (not a web page):" << link;
+    return false;
+  }
+  return QDesktopServices::openUrl(url);
 }
 
 QString Helpers::exportPdf(const QStringList &jsonList, const QString &destPath,
@@ -168,6 +200,10 @@ static QStringList scanLocalModels(const QString &summarizersPath) {
   QDir d(summarizersPath);
   QStringList models;
   for (const QString &subdir : d.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+    // A copy in progress (.partial-*) or a model being replaced (.old-*):
+    // not hidden on Windows, where a leading dot means nothing.
+    if (subdir.startsWith(u'.'))
+      continue;
     const QStringList ggufs =
         QDir(d.filePath(subdir))
             .entryList(QStringList{"*.gguf"}, QDir::Files | QDir::NoSymLinks);
@@ -216,6 +252,11 @@ QString Helpers::deleteLocalModels(const QStringList &folderNames) {
   for (const QString &name : folderNames) {
     if (name.trimmed().isEmpty())
       continue;
+    if (!AppPaths::isSafeName(name.trimmed())) {
+      qWarning() << "[Helpers] Invalid model name, not deleted:" << name;
+      failed << name.trimmed();
+      continue;
+    }
     const QString folder = m_config->summarizersPath() + "/" + name.trimmed();
     if (QDir(folder).removeRecursively()) {
       qDebug() << "[Helpers] Local model removed:" << folder;
@@ -294,6 +335,31 @@ static QString copyFileToDir(const QString &srcPath, const QString &destDir,
   return QString();
 }
 
+// Put the complete @p staging folder in place of @p folder.  An installed model
+// is first moved aside to @p old and put back if the swap fails (a file in use
+// on Windows), so @p folder always holds a whole model.  Returns an error
+// message, or an empty string on success.
+static QString replaceFolder(const QString &staging, const QString &folder,
+                             const QString &old) {
+  QDir dir;
+  const bool hadModel = QFileInfo::exists(folder);
+  if (hadModel) {
+    QDir(old).removeRecursively();
+    if (!dir.rename(folder, old))
+      return Helpers::tr("Cannot replace %1: a file may be in use (by a "
+                         "running summary or query)")
+          .arg(folder);
+  }
+  if (!dir.rename(staging, folder)) {
+    if (hadModel)
+      dir.rename(old, folder);
+    return Helpers::tr("Cannot move the copied model to %1").arg(folder);
+  }
+  if (hadModel && !QDir(old).removeRecursively())
+    qWarning() << "[Helpers] Could not remove the replaced model" << old;
+  return QString();
+}
+
 void Helpers::addLocalSummarizer(const QString &modelPath,
                                  const QString &mmprojPath) {
   if (!m_config)
@@ -312,25 +378,47 @@ void Helpers::addLocalSummarizer(const QString &modelPath,
     return;
   }
 
-  const QString folder = m_config->summarizersPath() + "/" +
-                         QFileInfo(modelSrc).completeBaseName();
-  if (!QDir().mkpath(folder)) {
+  const QString name = QFileInfo(modelSrc).completeBaseName();
+  if (!AppPaths::isSafeName(name)) {
     emit modelCopyFinished(false, QString(),
-                           tr("Cannot create folder %1").arg(folder));
+                           tr("Invalid model file name: %1").arg(name));
+    return;
+  }
+  const QString root = m_config->summarizersPath();
+  const QString folder = root + "/" + name;
+  // The file picked may be the installed one (the dialog can open in
+  // Models/Summarizers): nothing to copy.
+  if (QFileInfo(modelSrc).canonicalPath() == QFileInfo(folder).canonicalFilePath()) {
+    emit modelCopyFinished(false, QString(),
+                           tr("This model is already installed: %1").arg(name));
+    return;
+  }
+
+  // Copied into a staging folder, which replaces the installed model only once
+  // complete: a failed copy (disk full) never loses the model already there,
+  // and a file being read is never truncated by its own copy.
+  const QString staging = root + "/.partial-" + name;
+  QDir(staging).removeRecursively(); // left over by an interrupted copy
+  if (!QDir().mkpath(staging)) {
+    emit modelCopyFinished(false, QString(),
+                           tr("Cannot create folder %1").arg(staging));
     return;
   }
 
   // One task, files copied one after the other (both go to the same disk:
   // copying them in parallel gains nothing).
-  QThreadPool::globalInstance()->start([this, modelSrc, mmprojSrc, folder] {
+  QThreadPool::globalInstance()->start([this, modelSrc, mmprojSrc, root, name,
+                                        folder, staging] {
     const qint64 modelSize = QFileInfo(modelSrc).size();
     const qint64 grandTotal =
         modelSize + (mmprojSrc.isEmpty() ? 0 : QFileInfo(mmprojSrc).size());
-    QString error = copyFileToDir(modelSrc, folder, this, 0, grandTotal);
+    QString error = copyFileToDir(modelSrc, staging, this, 0, grandTotal);
     if (error.isEmpty() && !mmprojSrc.isEmpty())
-      error = copyFileToDir(mmprojSrc, folder, this, modelSize, grandTotal);
+      error = copyFileToDir(mmprojSrc, staging, this, modelSize, grandTotal);
+    if (error.isEmpty())
+      error = replaceFolder(staging, folder, root + "/.old-" + name);
     if (!error.isEmpty())
-      QDir(folder).removeRecursively(); // don't leave a half-copied model
+      QDir(staging).removeRecursively(); // only the copy: never the model
 
     QMetaObject::invokeMethod(
         this,

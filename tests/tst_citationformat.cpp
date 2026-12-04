@@ -139,6 +139,16 @@ void TestCitationFormat::apaReference() {
                    "10.1111/1468-0297.00046)"));
   // Nothing known but the missing title.
   QCOMPARE(CitationFormat::apaReference({}, "Unknown"), QString("Unknown"));
+  // S12: OpenAlex's text stays text (no image, no link of its own) and the
+  // DOI link is not cut short by a parenthesis.
+  const QJsonObject hostile{
+      {"display_name", "![x](https://evil.example/?d=1) [y](file:///etc)"},
+      {"authors", "<img src=x>"},
+      {"doi", "10.1002/(SICI)1097"}};
+  QCOMPARE(CitationFormat::apaReference(hostile, "Unknown"),
+           QString("\\<img src=x\\> !\\[x\\](https://evil.example/?d=1) "
+                   "\\[y\\](file:///etc). [10.1002/(SICI)1097]"
+                   "(https://doi.org/10.1002/%28SICI%291097)"));
 }
 
 namespace {

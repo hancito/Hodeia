@@ -441,7 +441,7 @@ ThemedWindow {
                 textFormat: Text.StyledText
                 linkColor: Colors.primary
                 wrapMode: Text.WordWrap
-                onLinkActivated: link => Qt.openUrlExternally(link)
+                onLinkActivated: link => helpers.openExternalLink(link)
             }
 
             Rectangle {
@@ -472,7 +472,7 @@ ThemedWindow {
                         text: "<a href=\"%1\">%2</a>".arg(modelData.url).arg(modelData.name)
                         textFormat: Text.StyledText
                         linkColor: Colors.primary
-                        onLinkActivated: link => Qt.openUrlExternally(link)
+                        onLinkActivated: link => helpers.openExternalLink(link)
                     }
                 }
                 Repeater {
@@ -536,7 +536,7 @@ ThemedWindow {
                     textFormat: Text.MarkdownText
                     wrapMode: Text.WordWrap
                     linkColor: Colors.primary
-                    onLinkActivated: link => Qt.openUrlExternally(link)
+                    onLinkActivated: link => helpers.openExternalLink(link)
                 }
             }
 

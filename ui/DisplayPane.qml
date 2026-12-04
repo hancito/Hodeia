@@ -319,7 +319,7 @@ Rectangle {
                                     acceptedButtons: Qt.NoButton // Let the TextArea handle clicks and text selection
                                 }
                                 onLinkActivated: function (link) {
-                                    Qt.openUrlExternally(link);
+                                    helpers.openExternalLink(link);
                                 }
                                 text: {
                                     var model = databaseManager.citationsModel;

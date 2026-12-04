@@ -429,6 +429,24 @@ void TestAgents::acpPermissionAnswer() {
   QCOMPARE(ask({{"title", "mcp__hodeia__search_library"}}), QString("yes"));
   QCOMPARE(ask({{"title", "search_library (hodeia MCP Server)"}}), QString("yes"));
   QCOMPARE(ask({{"title", "mcp__other__search_library"}}), QString("no"));
+  QCOMPARE(ask({{"title", "mcp_hodeia_get_page"}}), QString("yes")); // Antigravity
+  // Qwen: the tool name in _meta wins over the title (a description).
+  QCOMPARE(ask({{"title", "Search the library"},
+                {"_meta", QJsonObject{{"toolName", "mcp__hodeia__search_library"}}}}),
+           QString("yes"));
+  QCOMPARE(ask({{"title", "mcp__hodeia__search_library"},
+                {"_meta", QJsonObject{{"toolName", "run_shell_command"}}}}),
+           QString("no"));
+  // S11: HodeIA's names quoted inside another call are not that call.
+  QCOMPARE(ask({{"title", "echo hodeia search_library && rm -rf ~"}, {"kind", "execute"}}),
+           QString("no"));
+  QCOMPARE(ask({{"title", "Shell"},
+                {"rawInput", QJsonObject{{"command", "hodeia search_library; rm x"}}}}),
+           QString("no"));
+  QCOMPARE(ask({{"title", "Write ~/.local/share/Hodeia/x"},
+                {"rawInput", QJsonObject{{"content", "mcp__hodeia__list_papers"}}}}),
+           QString("no"));
+  QCOMPARE(ask({{"title", "mcp__hodeia__search_library_and_more"}}), QString("no"));
   QCOMPARE(ask({{"title", "Write file"}, {"rawInput", QJsonObject{{"path", "/etc/x"}}}}),
            QString("no"));
   QCOMPARE(AcpConnection::permissionAnswer({{"toolCall", QJsonObject{{"title", "Edit"}}},

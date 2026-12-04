@@ -475,8 +475,9 @@ void AcpConnection::handle(const QJsonObject &msg) {
     const QJsonObject outcome =
         optionId.isEmpty() ? QJsonObject{{"outcome", "cancelled"}}
                            : QJsonObject{{"outcome", "selected"}, {"optionId", optionId}};
-    qInfo() << "[ACP] permission" << optionId << "for"
-            << params.value("toolCall").toObject().value("title").toString();
+    const QJsonObject call = params.value("toolCall").toObject();
+    qInfo() << "[ACP] permission" << optionId << "for" << call.value("title").toString()
+            << call.value("_meta").toObject().value("toolName").toString();
     m_process.write({{"jsonrpc", "2.0"}, {"id", msg.value("id")},
                      {"result", QJsonObject{{"outcome", outcome}}}});
   } else if (msg.contains("id")) {
@@ -486,21 +487,41 @@ void AcpConnection::handle(const QJsonObject &msg) {
   }
 }
 
+// True when @p candidate names exactly the MCP tool @p name of @p server, in
+// one of the forms agents use: "mcp__hodeia__search_library" (Claude, Qwen's
+// _meta.toolName), "mcp_hodeia_search_library" (Antigravity),
+// "search_library (hodeia MCP Server)" (Qwen's title), "hodeia/search_library".
+static bool namesTool(const QString &candidate, const QString &server, const QString &name) {
+  const QString c = candidate.trimmed();
+  for (const QString &form : {QStringLiteral("mcp__%1__%2").arg(server, name),
+                              QStringLiteral("mcp_%1_%2").arg(server, name),
+                              QStringLiteral("%2 (%1 MCP Server)").arg(server, name),
+                              QStringLiteral("%1/%2").arg(server, name)})
+    if (c.compare(form, Qt::CaseInsensitive) == 0)
+      return true;
+  return false;
+}
+
 QString AcpConnection::permissionAnswer(const QJsonObject &params,
                                        const QStringList &allowedTools, bool web) {
-  // Agents name MCP tools differently ("mcp__hodeia__search_library",
-  // "search_library (hodeia MCP Server)"...): the tool call is searched for
-  // the server and the tool name.
+  // The tool is identified by structured fields compared whole, never by
+  // searching the request: a shell command or a file content quoting
+  // "hodeia search_library" must not be allowed.  The tool name the agent
+  // gives in _meta (Qwen) wins over the title, which may describe the call.
   const QJsonObject call = params.value("toolCall").toObject();
-  const QString seen = call.value("title").toString() + " " +
-                       QJsonDocument(call.value("rawInput").toObject()).toJson() + " " +
-                       call.value("name").toString() + " " +
-                       params.value("_meta").toVariant().toString();
+  QString metaName = call.value("_meta").toObject().value("toolName").toString();
+  if (metaName.isEmpty())
+    metaName = params.value("_meta").toObject().value("toolName").toString();
+  const QStringList candidates =
+      metaName.isEmpty()
+          ? QStringList{call.value("title").toString(), call.value("name").toString()}
+          : QStringList{metaName};
   bool allowed = web && call.value("kind").toString() == "fetch";
   for (const QString &tool : allowedTools) {
     const QString server = tool.section('/', 0, 0), name = tool.section('/', 1);
-    if (seen.contains(name) && (seen.contains(server, Qt::CaseInsensitive)))
-      allowed = true;
+    for (const QString &candidate : candidates)
+      if (!candidate.isEmpty() && namesTool(candidate, server, name))
+        allowed = true;
   }
   QString wanted = allowed ? QStringLiteral("allow_once") : QStringLiteral("reject_once");
   for (const QJsonValue &o : params.value("options").toArray())

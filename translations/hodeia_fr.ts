@@ -24,12 +24,12 @@
         <translation>L’agent a refusé la demande.</translation>
     </message>
     <message>
-        <location filename="../src/agentbackend.cpp" line="177"/>
+        <location filename="../src/agentbackend.cpp" line="178"/>
         <source>The backend &quot;%1&quot; does not say which agent it uses: choose the agent again in the Backends window and check the connection.</source>
         <translation>Le backend « %1 » n’indique pas quel agent il utilise : choisissez de nouveau l’agent dans la fenêtre Backends et vérifiez la connexion.</translation>
     </message>
     <message>
-        <location filename="../src/agentbackend.cpp" line="185"/>
+        <location filename="../src/agentbackend.cpp" line="186"/>
         <source>No connector &quot;%1&quot;.</source>
         <translation>Aucun connecteur « %1 ».</translation>
     </message>
@@ -192,37 +192,37 @@
 <context>
     <name>Agents::AgentProcess</name>
     <message>
-        <location filename="../src/agents/agentprocess.cpp" line="62"/>
+        <location filename="../src/agents/agentprocess.cpp" line="132"/>
         <source>%1 needs %2.</source>
         <translation>%1 nécessite %2.</translation>
     </message>
     <message>
-        <location filename="../src/agents/agentprocess.cpp" line="65"/>
+        <location filename="../src/agents/agentprocess.cpp" line="135"/>
         <source>%1 is not installed on this computer.</source>
         <translation>%1 n’est pas installé sur cet ordinateur.</translation>
     </message>
     <message>
-        <location filename="../src/agents/agentprocess.cpp" line="72"/>
+        <location filename="../src/agents/agentprocess.cpp" line="142"/>
         <source>Install it with: %1</source>
         <translation>Installez-le avec : %1</translation>
     </message>
     <message>
-        <location filename="../src/agents/agentprocess.cpp" line="96"/>
+        <location filename="../src/agents/agentprocess.cpp" line="166"/>
         <source>the agent stopped unexpectedly</source>
         <translation>l’agent s’est arrêté de façon inattendue</translation>
     </message>
     <message>
-        <location filename="../src/agents/agentprocess.cpp" line="99"/>
+        <location filename="../src/agents/agentprocess.cpp" line="169"/>
         <source>the agent exited (code %1)</source>
         <translation>l’agent s’est terminé (code %1)</translation>
     </message>
     <message>
-        <location filename="../src/agents/agentprocess.cpp" line="133"/>
+        <location filename="../src/agents/agentprocess.cpp" line="203"/>
         <source>No command to start the agent.</source>
         <translation>Aucune commande pour lancer l’agent.</translation>
     </message>
     <message>
-        <location filename="../src/agents/agentprocess.cpp" line="150"/>
+        <location filename="../src/agents/agentprocess.cpp" line="220"/>
         <source>Cannot start &quot;%1&quot;: %2</source>
         <translation>Impossible de lancer « %1 » : %2</translation>
     </message>
@@ -512,12 +512,12 @@ Une copie du fichier endommagé a été conservée :
 %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="187"/>
+        <location filename="../src/configmanager.cpp" line="193"/>
         <source>Settings Not Saved</source>
         <translation>Réglages non enregistrés</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="188"/>
+        <location filename="../src/configmanager.cpp" line="194"/>
         <source>Your settings could not be saved, so changes (backends, API key, theme, active project...) will be lost when HodeIA closes.
 
 %1
@@ -532,93 +532,104 @@ Check the free disk space and the permissions of this folder.</source>
 Vérifiez l&apos;espace disque libre et les droits de ce dossier.</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="264"/>
+        <location filename="../src/configmanager.cpp" line="294"/>
         <source>Text only</source>
         <translation>Texte uniquement</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="265"/>
+        <location filename="../src/configmanager.cpp" line="295"/>
         <source>Full (all pages)</source>
         <translation>Complet (toutes les pages)</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="264"/>
+        <location filename="../src/configmanager.cpp" line="294"/>
         <source>Reduced (figures/tables)</source>
         <translation>Réduit (figures/tableaux)</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="420"/>
-        <location filename="../src/configmanager.cpp" line="460"/>
+        <location filename="../src/configmanager.cpp" line="456"/>
+        <location filename="../src/configmanager.cpp" line="499"/>
         <source>Project name is empty</source>
         <translation>Le nom du projet est vide</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="428"/>
+        <location filename="../src/configmanager.cpp" line="459"/>
+        <source>A project name cannot start with a dot or contain /, \ or :</source>
+        <translation>Un nom de projet ne peut pas commencer par un point ni contenir /, \ ou :</translation>
+    </message>
+    <message>
+        <location filename="../src/configmanager.cpp" line="467"/>
         <source>Project already exists: %1</source>
         <translation>Le projet existe déjà : %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="435"/>
+        <location filename="../src/configmanager.cpp" line="474"/>
         <source>Failed to create the project folder: %1</source>
         <translation>Impossible de créer le dossier du projet : %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="444"/>
+        <location filename="../src/configmanager.cpp" line="483"/>
         <source>Failed to create database file: %1</source>
         <translation>Échec de la création du fichier de base de données : %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="466"/>
+        <location filename="../src/configmanager.cpp" line="502"/>
+        <location filename="../src/configmanager.cpp" line="596"/>
+        <source>Invalid project name: %1</source>
+        <translation>Nom de projet invalide : %1</translation>
+    </message>
+    <message>
+        <location filename="../src/configmanager.cpp" line="508"/>
         <source>Project does not exist: %1</source>
         <translation>Le projet n&apos;existe pas : %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="476"/>
+        <location filename="../src/configmanager.cpp" line="518"/>
         <source>No project names provided</source>
         <translation>Aucun nom de projet fourni</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="532"/>
+        <location filename="../src/configmanager.cpp" line="579"/>
         <source>Could not fully delete project(s): %1. A file may still be in use.</source>
         <translation>Impossible de supprimer entièrement le(s) projet(s) : %1. Un fichier est peut-être encore utilisé.</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="537"/>
+        <location filename="../src/configmanager.cpp" line="584"/>
         <source>No projects were deleted (none existed)</source>
         <translation>Aucun projet n&apos;a été supprimé (aucun n&apos;existait)</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="546"/>
+        <location filename="../src/configmanager.cpp" line="593"/>
         <source>No active project to reset</source>
         <translation>Aucun projet actif à réinitialiser</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="554"/>
+        <location filename="../src/configmanager.cpp" line="603"/>
         <source>Active project directory does not exist: %1</source>
         <translation>Le répertoire du projet actif n&apos;existe pas : %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="572"/>
+        <location filename="../src/configmanager.cpp" line="621"/>
         <source>Some files could not be deleted (still in use?): %1</source>
         <translation>Certains fichiers n&apos;ont pas pu être supprimés (encore utilisés ?) : %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="579"/>
+        <location filename="../src/configmanager.cpp" line="628"/>
         <source>Failed to recreate the image folder: %1</source>
         <translation>Impossible de recréer le dossier des images : %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="588"/>
+        <location filename="../src/configmanager.cpp" line="637"/>
         <source>Failed to recreate database file: %1</source>
         <translation>Échec de la recréation du fichier de base de données : %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="653"/>
+        <location filename="../src/configmanager.cpp" line="703"/>
         <source>Bundled Models Not Installed</source>
         <translation>Modèles fournis non installés</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="654"/>
+        <location filename="../src/configmanager.cpp" line="704"/>
         <source>Some models shipped with HodeIA could not be copied to:
 %1
 
@@ -633,7 +644,7 @@ Indexing or summarizing may not work until they are. Check the free disk space, 
 L&apos;indexation ou les résumés risquent de ne pas fonctionner tant qu&apos;ils ne le sont pas. Vérifiez l&apos;espace disque libre, puis redémarrez HodeIA.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/configmanager.cpp" line="742"/>
+        <location filename="../src/configmanager.cpp" line="792"/>
         <source>%n page image(s) could not be deleted (still in use?). They only take disk space.</source>
         <translation>
             <numerusform>%n image de page n&apos;a pas pu être supprimée (encore utilisée ?). Elle occupe seulement de l&apos;espace disque.</numerusform>
@@ -702,74 +713,74 @@ L&apos;indexation ou les résumés risquent de ne pas fonctionner tant qu&apos;i
 <context>
     <name>ConversationPane</name>
     <message>
-        <location filename="../ui/ConversationPane.qml" line="41"/>
+        <location filename="../ui/ConversationPane.qml" line="55"/>
         <source>New conversation with %1</source>
         <translation>Nouvelle conversation avec %1</translation>
     </message>
     <message>
-        <location filename="../ui/ConversationPane.qml" line="42"/>
+        <location filename="../ui/ConversationPane.qml" line="56"/>
         <source>Conversation with %1</source>
         <translation>Conversation avec %1</translation>
     </message>
     <message>
-        <location filename="../ui/ConversationPane.qml" line="138"/>
+        <location filename="../ui/ConversationPane.qml" line="163"/>
         <source>Ask a question: the agent searches your library, answers with citations and suggests ways to take the research further.</source>
         <translation>Posez une question : l’agent cherche dans votre bibliothèque, répond avec des citations et propose des pistes pour poursuivre la recherche.</translation>
     </message>
     <message>
-        <location filename="../ui/ConversationPane.qml" line="169"/>
+        <location filename="../ui/ConversationPane.qml" line="194"/>
         <source>Message the agent (Enter to send, Shift+Enter for a new line)</source>
         <translation>Message à l’agent (Entrée pour envoyer, Maj+Entrée pour aller à la ligne)</translation>
     </message>
     <message>
-        <location filename="../ui/ConversationPane.qml" line="188"/>
+        <location filename="../ui/ConversationPane.qml" line="213"/>
         <source>Stop</source>
         <translation>Arrêter</translation>
     </message>
     <message>
-        <location filename="../ui/ConversationPane.qml" line="188"/>
+        <location filename="../ui/ConversationPane.qml" line="213"/>
         <source>Send</source>
         <translation>Envoyer</translation>
     </message>
     <message>
-        <location filename="../ui/ConversationPane.qml"/>
+        <location filename="../ui/ConversationPane.qml" line="59"/>
         <source>PDF</source>
         <translation>PDF</translation>
     </message>
     <message>
-        <location filename="../ui/ConversationPane.qml"/>
+        <location filename="../ui/ConversationPane.qml" line="235"/>
         <source>PDF Saved</source>
         <translation>PDF enregistré</translation>
     </message>
     <message>
-        <location filename="../ui/ConversationPane.qml"/>
+        <location filename="../ui/ConversationPane.qml" line="237"/>
         <source>PDF Export Failed</source>
         <translation>Échec de l&apos;export PDF</translation>
     </message>
     <message>
-        <location filename="../ui/ConversationPane.qml"/>
+        <location filename="../ui/ConversationPane.qml" line="35"/>
         <source>Conversation</source>
         <translation>Conversation</translation>
     </message>
     <message>
-        <location filename="../ui/ConversationPane.qml"/>
+        <location filename="../ui/ConversationPane.qml" line="60"/>
         <source>Export the conversation as PDF</source>
         <translation>Exporter la conversation en PDF</translation>
     </message>
     <message>
-        <location filename="../ui/ConversationPane.qml"/>
+        <location filename="../ui/ConversationPane.qml" line="228"/>
         <source>Save Conversation as PDF</source>
         <translation>Enregistrer la conversation en PDF</translation>
     </message>
     <message>
-        <location filename="../ui/ConversationPane.qml"/>
+        <location filename="../ui/ConversationPane.qml" line="235"/>
         <source>The conversation was saved to:
 %1</source>
         <translation>La conversation a été enregistrée dans :
 %1</translation>
     </message>
     <message>
-        <location filename="../ui/ConversationPane.qml"/>
+        <location filename="../ui/ConversationPane.qml" line="237"/>
         <source>The conversation could not be saved. See the log for details.</source>
         <translation>La conversation n&apos;a pas pu être enregistrée. Consultez le journal pour plus de détails.</translation>
     </message>
@@ -1011,69 +1022,143 @@ Vérifiez que le fichier existe et n&apos;est pas utilisé par un autre programm
     </message>
 </context>
 <context>
+    <name>FileDownloader</name>
+    <message>
+        <location filename="../src/filedownloader.cpp" line="63"/>
+        <source>Cannot create the folder %1.</source>
+        <translation>Impossible de créer le dossier %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/filedownloader.cpp" line="94"/>
+        <source>Cannot read the partial download: %1</source>
+        <translation>Impossible de lire le téléchargement partiel : %1</translation>
+    </message>
+    <message>
+        <location filename="../src/filedownloader.cpp" line="219"/>
+        <source>Cannot replace the file %1.</source>
+        <translation>Impossible de remplacer le fichier %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/filedownloader.cpp" line="271"/>
+        <source>Cannot write the download: %1</source>
+        <translation>Impossible d’écrire le téléchargement : %1</translation>
+    </message>
+    <message>
+        <location filename="../src/filedownloader.cpp" line="221"/>
+        <source>Cannot write the file %1.</source>
+        <translation>Impossible d’écrire le fichier %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/filedownloader.cpp" line="74"/>
+        <source>Not enough disk space for the download.</source>
+        <translation>Espace disque insuffisant pour le téléchargement.</translation>
+    </message>
+    <message>
+        <location filename="../src/filedownloader.cpp" line="149"/>
+        <location filename="../src/filedownloader.cpp" line="190"/>
+        <source>The download failed: %1</source>
+        <translation>Le téléchargement a échoué : %1</translation>
+    </message>
+    <message>
+        <location filename="../src/filedownloader.cpp" line="267"/>
+        <source>The downloaded file is not the expected one.</source>
+        <translation>Le fichier téléchargé n’est pas celui attendu.</translation>
+    </message>
+    <message>
+        <location filename="../src/filedownloader.cpp" line="59"/>
+        <source>The file to download is not valid.</source>
+        <translation>Le fichier à télécharger n’est pas valide.</translation>
+    </message>
+</context>
+<context>
     <name>Helpers</name>
     <message>
-        <location filename="../src/helpers.cpp" line="317"/>
+        <location filename="../src/helpers.cpp" line="441"/>
         <source>URL is empty</source>
         <translation>L&apos;URL est vide</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="394"/>
+        <location filename="../src/helpers.cpp" line="518"/>
         <source>Agent Not Available</source>
         <translation>Agent indisponible</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="395"/>
+        <location filename="../src/helpers.cpp" line="519"/>
         <source>The models of %1 could not be listed:
 %2</source>
         <translation>Les modèles de %1 n’ont pas pu être listés :
 %2</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="471"/>
+        <location filename="../src/helpers.cpp" line="595"/>
         <source>Invalid JSON</source>
         <translation>JSON invalide</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="270"/>
+        <location filename="../src/helpers.cpp" line="372"/>
         <source>Model file does not exist: %1</source>
         <translation>Le fichier de modèle n&apos;existe pas : %1</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="178"/>
+        <location filename="../src/helpers.cpp" line="89"/>
+        <source>[image]</source>
+        <translation>[image]</translation>
+    </message>
+    <message>
+        <location filename="../src/helpers.cpp" line="250"/>
         <source>No configuration available</source>
         <translation>Aucune configuration disponible</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="194"/>
+        <location filename="../src/helpers.cpp" line="271"/>
         <source>These models could not be fully deleted (a file may still be in use, e.g. by a running summary or query):</source>
         <translation>Ces modèles n&apos;ont pas pu être entièrement supprimés (un fichier est peut-être encore utilisé, par exemple par un résumé ou une requête en cours) :</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="221"/>
-        <location filename="../src/helpers.cpp" line="239"/>
+        <location filename="../src/helpers.cpp" line="298"/>
+        <location filename="../src/helpers.cpp" line="316"/>
         <source>Cannot read %1: %2</source>
         <translation>Impossible de lire %1 : %2</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="224"/>
+        <location filename="../src/helpers.cpp" line="301"/>
         <source>%1 is empty</source>
         <translation>%1 est vide</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="229"/>
-        <location filename="../src/helpers.cpp" line="241"/>
-        <location filename="../src/helpers.cpp" line="257"/>
+        <location filename="../src/helpers.cpp" line="306"/>
+        <location filename="../src/helpers.cpp" line="318"/>
+        <location filename="../src/helpers.cpp" line="334"/>
         <source>Cannot write %1: %2</source>
         <translation>Impossible d&apos;écrire %1 : %2</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="275"/>
+        <location filename="../src/helpers.cpp" line="349"/>
+        <source>Cannot replace %1: a file may be in use (by a running summary or query)</source>
+        <translation>Impossible de remplacer %1 : un fichier est peut-être utilisé (par un résumé ou une requête en cours)</translation>
+    </message>
+    <message>
+        <location filename="../src/helpers.cpp" line="356"/>
+        <source>Cannot move the copied model to %1</source>
+        <translation>Impossible de déplacer le modèle copié vers %1</translation>
+    </message>
+    <message>
+        <location filename="../src/helpers.cpp" line="377"/>
         <source>MMProj file does not exist: %1</source>
         <translation>Le fichier MMProj n&apos;existe pas : %1</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="283"/>
+        <location filename="../src/helpers.cpp" line="384"/>
+        <source>Invalid model file name: %1</source>
+        <translation>Nom de fichier de modèle invalide : %1</translation>
+    </message>
+    <message>
+        <location filename="../src/helpers.cpp" line="393"/>
+        <source>This model is already installed: %1</source>
+        <translation>Ce modèle est déjà installé : %1</translation>
+    </message>
+    <message>
+        <location filename="../src/helpers.cpp" line="404"/>
         <source>Cannot create folder %1</source>
         <translation>Impossible de créer le dossier %1</translation>
     </message>
@@ -1186,32 +1271,32 @@ Vérifiez que le fichier existe et n&apos;est pas utilisé par un autre programm
 <context>
     <name>LocalBackend</name>
     <message>
-        <location filename="../src/localbackend.cpp" line="137"/>
+        <location filename="../src/localbackend.cpp" line="140"/>
         <source>Loading model: %1</source>
         <translation>Chargement du modèle : %1</translation>
     </message>
     <message>
-        <location filename="../src/localbackend.cpp" line="169"/>
+        <location filename="../src/localbackend.cpp" line="172"/>
         <source>Invalid chat template in model: %1</source>
         <translation>Template de chat invalide dans le modèle : %1</translation>
     </message>
     <message>
-        <location filename="../src/localbackend.cpp" line="187"/>
+        <location filename="../src/localbackend.cpp" line="190"/>
         <source>Model loaded: %1</source>
         <translation>Modèle chargé : %1</translation>
     </message>
     <message>
-        <location filename="../src/localbackend.cpp" line="703"/>
+        <location filename="../src/localbackend.cpp" line="714"/>
         <source>Loading multimodal projector: %1</source>
         <translation>Chargement du projecteur multimodal : %1</translation>
     </message>
     <message>
-        <location filename="../src/localbackend.cpp" line="730"/>
+        <location filename="../src/localbackend.cpp" line="741"/>
         <source>Failed to load mmproj: %1</source>
         <translation>Échec du chargement du mmproj : %1</translation>
     </message>
     <message>
-        <location filename="../src/localbackend.cpp" line="734"/>
+        <location filename="../src/localbackend.cpp" line="745"/>
         <source>mmproj has no vision encoder: %1</source>
         <translation>Le mmproj n&apos;a pas d&apos;encodeur de vision : %1</translation>
     </message>
@@ -1219,52 +1304,52 @@ Vérifiez que le fichier existe et n&apos;est pas utilisé par un autre programm
 <context>
     <name>Main</name>
     <message>
-        <location filename="../ui/Main.qml" line="368"/>
+        <location filename="../ui/Main.qml" line="382"/>
         <source>Public domain</source>
         <translation>Domaine public</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="402"/>
+        <location filename="../ui/Main.qml" line="416"/>
         <source>Your personal research assistant — powered by AI.</source>
         <translation>Votre assistant de recherche personnel — propulsé par l’IA.</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="411"/>
+        <location filename="../ui/Main.qml" line="425"/>
         <source>Manage, summarize and search your collection of academic papers: import PDFs, get structured AI summaries, pull their references from OpenAlex, and ask questions across your entire library.</source>
         <translation>Gérez, résumez et explorez votre collection d’articles scientifiques : importez des PDF, obtenez des résumés structurés par l’IA, récupérez leurs références depuis OpenAlex et posez des questions sur toute votre bibliothèque.</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="417"/>
+        <location filename="../ui/Main.qml" line="431"/>
         <source>“HodeIA” — from the Ancient Greek ὁδός (hodós), meaning “path”.</source>
         <translation>« HodeIA » — du grec ancien ὁδός (hodós), qui signifie « chemin ».</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="424"/>
+        <location filename="../ui/Main.qml" line="438"/>
         <source>Free and open source software, licensed under the &lt;a href=&quot;%1&quot;&gt;GNU AGPL-3.0&lt;/a&gt;.&lt;br&gt;Source code: &lt;a href=&quot;%2&quot;&gt;%2&lt;/a&gt;</source>
         <translation>Logiciel libre et open source, sous licence &lt;a href=&quot;%1&quot;&gt;GNU AGPL-3.0&lt;/a&gt;.&lt;br&gt;Code source : &lt;a href=&quot;%2&quot;&gt;%2&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="440"/>
+        <location filename="../ui/Main.qml" line="454"/>
         <source>Third-Party Components</source>
         <translation>Composants tiers</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="480"/>
+        <location filename="../ui/Main.qml" line="494"/>
         <source>Each component remains under its own license; see the NOTICE file shipped with HodeIA for the full notices.</source>
         <translation>Chaque composant reste sous sa propre licence ; consultez le fichier NOTICE fourni avec HodeIA pour les mentions complètes.</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="359"/>
+        <location filename="../ui/Main.qml" line="373"/>
         <source>About HodeIA</source>
         <translation>À propos de HodeIA</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="202"/>
+        <location filename="../ui/Main.qml" line="216"/>
         <source>Cannot Create Project</source>
         <translation>Impossible de créer le projet</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="397"/>
+        <location filename="../ui/Main.qml" line="411"/>
         <source>Version %1</source>
         <translation>Version %1</translation>
     </message>
@@ -1274,149 +1359,149 @@ Vérifiez que le fichier existe et n&apos;est pas utilisé par un autre programm
         <translation>HodeIA - %1</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="72"/>
-        <location filename="../ui/Main.qml" line="221"/>
+        <location filename="../ui/Main.qml" line="80"/>
+        <location filename="../ui/Main.qml" line="235"/>
         <source>Cannot Switch Project</source>
         <translation>Impossible de changer de projet</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="148"/>
+        <location filename="../ui/Main.qml" line="162"/>
         <source>New Project</source>
         <translation>Nouveau projet</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="164"/>
+        <location filename="../ui/Main.qml" line="178"/>
         <source>Enter the Project Name</source>
         <translation>Saisir le nom du projet</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="169"/>
+        <location filename="../ui/Main.qml" line="183"/>
         <source>Type here...</source>
         <translation>Tapez ici...</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="180"/>
+        <location filename="../ui/Main.qml" line="194"/>
         <source>Please enter a name or cancel</source>
         <translation>Veuillez saisir un nom ou annuler</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="152"/>
+        <location filename="../ui/Main.qml" line="166"/>
         <source>Create</source>
         <translation>Créer</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="211"/>
+        <location filename="../ui/Main.qml" line="225"/>
         <source>Project Already Exists</source>
         <translation>Le projet existe déjà</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="226"/>
+        <location filename="../ui/Main.qml" line="240"/>
         <source>Project &quot;%1&quot; already exists. Switch to it?</source>
         <translation>Le projet « %1 » existe déjà. Voulez-vous y basculer ?</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="213"/>
+        <location filename="../ui/Main.qml" line="227"/>
         <source>Switch</source>
         <translation>Basculer</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="110"/>
+        <location filename="../ui/Main.qml" line="124"/>
         <source>Cannot Open Query Window</source>
         <translation>Impossible d&apos;ouvrir la fenêtre de requêtes</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="237"/>
+        <location filename="../ui/Main.qml" line="251"/>
         <source>Clear Project Data</source>
         <translation>Vider le projet</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="241"/>
+        <location filename="../ui/Main.qml" line="255"/>
         <source>Clear all data of project &quot;%1&quot;? Its papers, summaries and queries will be permanently removed; the empty project is kept.</source>
         <translation>Vider toutes les données du projet « %1 » ? Ses articles, résumés et requêtes seront définitivement supprimés ; le projet vide est conservé.</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="247"/>
+        <location filename="../ui/Main.qml" line="261"/>
         <source>Cannot Clear Project</source>
         <translation>Impossible de vider le projet</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="257"/>
+        <location filename="../ui/Main.qml" line="271"/>
         <source>Delete Projects</source>
         <translation>Supprimer les projets</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="264"/>
+        <location filename="../ui/Main.qml" line="278"/>
         <source>Delete the selected project(s)? This cannot be undone.</source>
         <translation>Supprimer le(s) projet(s) sélectionné(s) ? Cette action est irréversible.</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="281"/>
+        <location filename="../ui/Main.qml" line="295"/>
         <source>Project Deletion Failed</source>
         <translation>Échec de la suppression du projet</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="295"/>
+        <location filename="../ui/Main.qml" line="309"/>
         <source>Delete Models</source>
         <translation>Supprimer les modèles</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="302"/>
+        <location filename="../ui/Main.qml" line="316"/>
         <source>Delete the selected model(s)? This cannot be undone.</source>
         <translation>Supprimer le(s) modèle(s) sélectionné(s) ? Cette action est irréversible.</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="318"/>
+        <location filename="../ui/Main.qml" line="332"/>
         <source>Model Deletion Failed</source>
         <translation>Échec de la suppression du modèle</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="330"/>
+        <location filename="../ui/Main.qml" line="344"/>
         <source>OpenAlex API Key</source>
         <translation>Clé API OpenAlex</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="336"/>
+        <location filename="../ui/Main.qml" line="350"/>
         <source>Enter your OpenAlex API key:</source>
         <translation>Saisissez votre clé API OpenAlex :</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="342"/>
+        <location filename="../ui/Main.qml" line="356"/>
         <source>Paste your API key...</source>
         <translation>Collez votre clé API...</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="535"/>
+        <location filename="../ui/Main.qml" line="735"/>
         <source>Add Local Model</source>
         <translation>Ajouter un modèle local</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="547"/>
+        <location filename="../ui/Main.qml" line="747"/>
         <source>Model:</source>
         <translation>Modèle :</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="553"/>
+        <location filename="../ui/Main.qml" line="753"/>
         <source>Select a .gguf model file...</source>
         <translation>Sélectionnez un fichier de modèle .gguf...</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="557"/>
-        <location filename="../ui/Main.qml" line="577"/>
+        <location filename="../ui/Main.qml" line="757"/>
+        <location filename="../ui/Main.qml" line="777"/>
         <source>Browse...</source>
         <translation>Parcourir...</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="567"/>
+        <location filename="../ui/Main.qml" line="767"/>
         <source>MMProj:</source>
         <translation>MMProj :</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="573"/>
+        <location filename="../ui/Main.qml" line="773"/>
         <source>Select a .gguf mmproj file...</source>
         <translation>Sélectionnez un fichier mmproj .gguf...</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/Main.qml" line="527"/>
+        <location filename="../ui/Main.qml" line="727"/>
         <source>Zotero: %n new PDF(s) to import (Zotero button in the toolbar)</source>
         <translation>
             <numerusform>Zotero : %n nouveau PDF à importer (bouton Zotero de la barre d&apos;outils)</numerusform>
@@ -1424,52 +1509,53 @@ Vérifiez que le fichier existe et n&apos;est pas utilisé par un autre programm
         </translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="606"/>
+        <location filename="../ui/Main.qml" line="806"/>
         <source>Select GGUF Model File</source>
         <translation>Sélectionner le fichier de modèle GGUF</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="617"/>
+        <location filename="../ui/Main.qml" line="817"/>
         <source>Select MMProj GGUF File</source>
         <translation>Sélectionner le fichier MMProj GGUF</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="641"/>
+        <location filename="../ui/Main.qml" line="841"/>
         <source>Adding Model</source>
         <translation>Ajout du modèle</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="651"/>
+        <location filename="../ui/Main.qml" line="851"/>
         <source>Preparing the copy...</source>
         <translation>Préparation de la copie...</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="651"/>
+        <location filename="../ui/Main.qml" line="851"/>
         <source>Copying %1</source>
         <translation>Copie de %1</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="662"/>
+        <location filename="../ui/Main.qml" line="862"/>
         <source>%1% — please wait, large models can take a few minutes.</source>
         <translation>%1 % — veuillez patienter, la copie d&apos;un gros modèle peut prendre quelques minutes.</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="675"/>
+        <location filename="../ui/Main.qml" line="875"/>
         <source>Copying model: %1 — %2%</source>
         <translation>Copie du modèle : %1 — %2 %</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="680"/>
+        <location filename="../ui/Main.qml" line="880"/>
         <source>Model copied: %1</source>
         <translation>Modèle copié : %1</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="681"/>
+        <location filename="../ui/Main.qml" line="680"/>
+        <location filename="../ui/Main.qml" line="881"/>
         <source>Model Added</source>
         <translation>Modèle ajouté</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="681"/>
+        <location filename="../ui/Main.qml" line="881"/>
         <source>The model was added and can now be selected in the toolbar.
 
 %1</source>
@@ -1478,30 +1564,30 @@ Vérifiez que le fichier existe et n&apos;est pas utilisé par un autre programm
 %1</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="683"/>
+        <location filename="../ui/Main.qml" line="883"/>
         <source>Copy failed: %1</source>
         <translation>Échec de la copie : %1</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="684"/>
+        <location filename="../ui/Main.qml" line="884"/>
         <source>Model Copy Failed</source>
         <translation>Échec de la copie du modèle</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="684"/>
+        <location filename="../ui/Main.qml" line="884"/>
         <source>The model could not be added:
 %1</source>
         <translation>Le modèle n&apos;a pas pu être ajouté :
 %1</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="692"/>
-        <location filename="../ui/Main.qml" line="693"/>
+        <location filename="../ui/Main.qml" line="892"/>
+        <location filename="../ui/Main.qml" line="893"/>
         <source>%1 -- Ready</source>
         <translation>%1 -- Prêt</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/Main.qml" line="696"/>
+        <location filename="../ui/Main.qml" line="896"/>
         <source>Zotero: %n new PDF(s)</source>
         <translation>
             <numerusform>Zotero : %n nouveau PDF</numerusform>
@@ -1509,12 +1595,12 @@ Vérifiez que le fichier existe et n&apos;est pas utilisé par un autre programm
         </translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml" line="700"/>
+        <location filename="../ui/Main.qml" line="900"/>
         <source>Improving search: %1%</source>
         <translation>Amélioration de la recherche : %1 %</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/Main.qml" line="707"/>
+        <location filename="../ui/Main.qml" line="907"/>
         <source>Search improved: %n passage(s) indexed again</source>
         <translation>
             <numerusform>Recherche améliorée : %n passage réindexé</numerusform>
@@ -1522,256 +1608,364 @@ Vérifiez que le fichier existe et n&apos;est pas utilisé par un autre programm
         </translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="88"/>
+        <location filename="../ui/Main.qml" line="680"/>
         <source>%1 is installed and can be selected in the toolbar.</source>
         <translation>%1 est installé et peut être sélectionné dans la barre d’outils.</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="604"/>
         <source>%1% — you can keep working.</source>
         <translation>%1 % — vous pouvez continuer à travailler.</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="616"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="567"/>
         <source>Download</source>
         <translation>Télécharger</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="563"/>
+        <location filename="../ui/Main.qml" line="616"/>
         <source>Later</source>
         <translation>Plus tard</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="665"/>
         <source>Cannot Check for Updates</source>
         <translation>Impossible de vérifier les mises à jour</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="641"/>
         <source>Cannot Update HodeIA</source>
         <translation>Impossible de mettre à jour HodeIA</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="567"/>
         <source>Download and Install</source>
         <translation>Télécharger et installer</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="545"/>
         <source>Download it from the release page, then install it over this version. Your projects and settings are kept.</source>
         <translation>Téléchargez-la depuis la page de la version, puis installez-la par-dessus celle-ci. Vos projets et vos réglages sont conservés.</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="592"/>
         <source>Downloading HodeIA %1</source>
         <translation>Téléchargement de HodeIA %1</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="521"/>
         <source>HodeIA %1 is available (you have %2).</source>
         <translation>HodeIA %1 est disponible (vous avez la version %2).</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="662"/>
         <source>HodeIA %1 is the latest version.</source>
         <translation>HodeIA %1 est la dernière version.</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="604"/>
         <source>HodeIA will close, install version %1 and start again. Running imports, summaries and queries will be stopped.</source>
         <translation>HodeIA va se fermer, installer la version %1 et redémarrer. Les imports, résumés et requêtes en cours seront arrêtés.</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="545"/>
         <source>HodeIA will download the update, then ask before closing to install it. Your projects and settings are kept.</source>
         <translation>HodeIA va télécharger la mise à jour, puis demander confirmation avant de se fermer pour l’installer. Vos projets et vos réglages sont conservés.</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="620"/>
         <source>Install and Restart</source>
         <translation>Installer et redémarrer</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="88"/>
         <source>Model Already Installed</source>
         <translation>Modèle déjà installé</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="684"/>
         <source>Model Download Failed</source>
         <translation>Échec du téléchargement du modèle</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="679"/>
         <source>Model installed: %1</source>
         <translation>Modèle installé : %1</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="662"/>
         <source>No Update Available</source>
         <translation>Aucune mise à jour disponible</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="558"/>
         <source>Skip This Version</source>
         <translation>Ignorer cette version</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="513"/>
         <source>Update Available</source>
         <translation>Mise à jour disponible</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="592"/>
         <source>Update Ready</source>
         <translation>Mise à jour prête</translation>
     </message>
     <message>
-        <location filename="../ui/Main.qml"/>
+        <location filename="../ui/Main.qml" line="683"/>
         <source>What was downloaded is kept: resume it from the Models menu.</source>
         <translation>Ce qui a été téléchargé est conservé : reprenez depuis le menu Modèles.</translation>
     </message>
 </context>
 <context>
+    <name>ModelDownloadDialog</name>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml" line="13"/>
+        <source>%1 MB</source>
+        <translation>%1 Mo</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml" line="137"/>
+        <source>%1% of %2 — you can keep working.</source>
+        <translation>%1 % de %2 — vous pouvez continuer à travailler.</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml" line="149"/>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml" line="159"/>
+        <source>Pause</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml" line="89"/>
+        <source>Later</source>
+        <translation>Plus tard</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml" line="98"/>
+        <source>Download</source>
+        <translation>Télécharger</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml" line="98"/>
+        <source>Resume</source>
+        <translation>Reprendre</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml" line="81"/>
+        <source>Configure a Backend...</source>
+        <translation>Configurer un backend...</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml" line="44"/>
+        <source>Download the Default Model</source>
+        <translation>Télécharger le modèle par défaut</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml" line="121"/>
+        <source>Downloading the Model</source>
+        <translation>Téléchargement du modèle</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml" line="44"/>
+        <source>Resume the Model Download</source>
+        <translation>Reprendre le téléchargement du modèle</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml" line="52"/>
+        <source>No local model is installed.</source>
+        <translation>Aucun modèle local n’est installé.</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml" line="58"/>
+        <source>HodeIA can download %1, a small model that summarizes and answers questions on your computer, page images included (%2).</source>
+        <translation>HodeIA peut télécharger %1, un petit modèle qui résume les articles et répond aux questions sur votre ordinateur, images des pages comprises (%2).</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml" line="58"/>
+        <source>The download of %1 was interrupted. HodeIA can resume it where it stopped.</source>
+        <translation>Le téléchargement de %1 a été interrompu. HodeIA peut le reprendre là où il s’est arrêté.</translation>
+    </message>
+    <message>
+        <location filename="../ui/ModelDownloadDialog.qml" line="68"/>
+        <source>You can also use another backend, or add your own GGUF model from the Models menu.</source>
+        <translation>Vous pouvez aussi utiliser un autre backend, ou ajouter votre propre modèle GGUF depuis le menu Modèles.</translation>
+    </message>
+</context>
+<context>
+    <name>ModelDownloader</name>
+    <message>
+        <location filename="../src/modeldownloader.cpp" line="144"/>
+        <source>Cannot create the folder %1.</source>
+        <translation>Impossible de créer le dossier %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/modeldownloader.cpp" line="107"/>
+        <source>Cannot write in the folder %1.</source>
+        <translation>Impossible d’écrire dans le dossier %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/modeldownloader.cpp" line="154"/>
+        <source>Cannot write the file %1.</source>
+        <translation>Impossible d’écrire le fichier %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/modeldownloader.cpp" line="117"/>
+        <source>Not enough disk space to download the model.</source>
+        <translation>Espace disque insuffisant pour télécharger le modèle.</translation>
+    </message>
+    <message>
+        <location filename="../src/modeldownloader.cpp" line="105"/>
+        <source>The model is already being downloaded by another HodeIA window.</source>
+        <translation>Le modèle est déjà en cours de téléchargement dans une autre fenêtre HodeIA.</translation>
+    </message>
+</context>
+<context>
     <name>MyMenuBar</name>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="226"/>
+        <location filename="../ui/MyMenuBar.qml" line="225"/>
         <source>Help</source>
         <translation>Aide</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="228"/>
+        <location filename="../ui/MyMenuBar.qml" line="227"/>
         <source>About HodeIA...</source>
         <translation>À propos de HodeIA...</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="104"/>
-        <location filename="../ui/MyMenuBar.qml" line="161"/>
+        <location filename="../ui/MyMenuBar.qml" line="101"/>
+        <location filename="../ui/MyMenuBar.qml" line="160"/>
         <source>Delete Selected</source>
         <translation>Supprimer la sélection</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="170"/>
+        <location filename="../ui/MyMenuBar.qml" line="169"/>
         <source>Settings</source>
         <translation>Paramètres</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="60"/>
+        <location filename="../ui/MyMenuBar.qml" line="59"/>
         <source>Project</source>
         <translation>Projet</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="62"/>
+        <location filename="../ui/MyMenuBar.qml" line="61"/>
         <source>New Project...</source>
         <translation>Nouveau projet...</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="66"/>
+        <location filename="../ui/MyMenuBar.qml" line="65"/>
         <source>Open Project</source>
         <translation>Ouvrir un projet</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="82"/>
+        <location filename="../ui/MyMenuBar.qml" line="81"/>
         <source>Clear Project Data...</source>
         <translation>Vider le projet...</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="87"/>
+        <location filename="../ui/MyMenuBar.qml" line="86"/>
         <source>Delete Projects</source>
         <translation>Supprimer des projets</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="112"/>
+        <location filename="../ui/MyMenuBar.qml" line="109"/>
         <source>Quit</source>
         <translation>Quitter</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="118"/>
+        <location filename="../ui/MyMenuBar.qml" line="115"/>
         <source>Models</source>
         <translation>Modèles</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="135"/>
+        <location filename="../ui/MyMenuBar.qml" line="132"/>
         <source>Manage Backends...</source>
         <translation>Gérer les backends...</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="140"/>
+        <location filename="../ui/MyMenuBar.qml" line="137"/>
         <source>Add Local Model...</source>
         <translation>Ajouter un modèle local...</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="144"/>
+        <location filename="../ui/MyMenuBar.qml" line="145"/>
         <source>Delete Local Models</source>
         <translation>Supprimer des modèles locaux</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="172"/>
+        <location filename="../ui/MyMenuBar.qml" line="171"/>
         <source>Theme</source>
         <translation>Thème</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="189"/>
+        <location filename="../ui/MyMenuBar.qml" line="188"/>
         <source>Language</source>
         <translation>Langue</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="191"/>
+        <location filename="../ui/MyMenuBar.qml" line="190"/>
         <source>English</source>
         <translation>English</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="197"/>
+        <location filename="../ui/MyMenuBar.qml" line="196"/>
         <source>Français</source>
         <translation>Français</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="206"/>
+        <location filename="../ui/MyMenuBar.qml" line="205"/>
         <source>Answer Language</source>
         <translation>Langue des réponses</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="220"/>
+        <location filename="../ui/MyMenuBar.qml" line="219"/>
         <source>OpenAlex API Key...</source>
         <translation>Clé API OpenAlex...</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml" line="120"/>
+        <location filename="../ui/MyMenuBar.qml" line="117"/>
         <source>Backend</source>
         <translation>Backend</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml"/>
+        <location filename="../ui/MyMenuBar.qml" line="238"/>
         <source>Check for Updates at Startup</source>
         <translation>Vérifier les mises à jour au démarrage</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml"/>
+        <location filename="../ui/MyMenuBar.qml" line="233"/>
         <source>Check for Updates...</source>
         <translation>Vérifier les mises à jour...</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml"/>
+        <location filename="../ui/MyMenuBar.qml" line="233"/>
         <source>Checking for Updates...</source>
         <translation>Vérification des mises à jour...</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml"/>
+        <location filename="../ui/MyMenuBar.qml" line="141"/>
         <source>Download the Default Model...</source>
         <translation>Télécharger le modèle par défaut...</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml"/>
+        <location filename="../ui/MyMenuBar.qml" line="141"/>
         <source>Resume the Model Download...</source>
         <translation>Reprendre le téléchargement du modèle...</translation>
     </message>
     <message>
-        <location filename="../ui/MyMenuBar.qml"/>
+        <location filename="../ui/MyMenuBar.qml" line="141"/>
         <source>Show the Model Download...</source>
         <translation>Afficher le téléchargement du modèle...</translation>
     </message>
@@ -1848,12 +2042,12 @@ Vérifiez que le fichier existe et n&apos;est pas utilisé par un autre programm
 <context>
     <name>PdfExtractor</name>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="142"/>
+        <location filename="../src/pdfextractor.cpp" line="143"/>
         <source>Text Recognition Unavailable</source>
         <translation>Reconnaissance de texte indisponible</translation>
     </message>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="143"/>
+        <location filename="../src/pdfextractor.cpp" line="144"/>
         <source>The OCR engine could not start, so scanned pages (images without text) cannot be read. Papers with selectable text are not affected.
 
 The language data may be missing from:
@@ -1868,23 +2062,23 @@ Les données de langue manquent peut-être dans :
 Réinstaller HodeIA devrait corriger le problème.</translation>
     </message>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="472"/>
+        <location filename="../src/pdfextractor.cpp" line="480"/>
         <source>invalid path</source>
         <translation>chemin invalide</translation>
     </message>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="481"/>
-        <location filename="../src/pdfextractor.cpp" line="488"/>
+        <location filename="../src/pdfextractor.cpp" line="491"/>
+        <location filename="../src/pdfextractor.cpp" line="497"/>
         <source>PDF reader initialisation failed</source>
         <translation>échec de l&apos;initialisation du lecteur PDF</translation>
     </message>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="495"/>
+        <location filename="../src/pdfextractor.cpp" line="505"/>
         <source>the file cannot be opened (damaged or not a PDF?)</source>
         <translation>le fichier ne peut pas être ouvert (endommagé ou pas un PDF ?)</translation>
     </message>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="507"/>
+        <location filename="../src/pdfextractor.cpp" line="516"/>
         <source>the pages cannot be read (damaged file?)</source>
         <translation>les pages ne peuvent pas être lues (fichier endommagé ?)</translation>
     </message>
@@ -2033,95 +2227,95 @@ Réinstaller HodeIA devrait corriger le problème.</translation>
 <context>
     <name>QueryPane</name>
     <message>
-        <location filename="../ui/QueryPane.qml" line="117"/>
+        <location filename="../ui/QueryPane.qml" line="147"/>
         <source>Error: %1</source>
         <translation>Erreur : %1</translation>
     </message>
     <message>
-        <location filename="../ui/QueryPane.qml" line="134"/>
+        <location filename="../ui/QueryPane.qml" line="164"/>
         <source>Query your library</source>
         <translation>Interroger votre bibliothèque</translation>
     </message>
     <message>
-        <location filename="../ui/QueryPane.qml" line="146"/>
-        <location filename="../ui/QueryPane.qml" line="147"/>
+        <location filename="../ui/QueryPane.qml" line="176"/>
+        <location filename="../ui/QueryPane.qml" line="177"/>
         <source>Query</source>
         <translation>Interroger</translation>
     </message>
     <message>
-        <location filename="../ui/QueryPane.qml" line="146"/>
+        <location filename="../ui/QueryPane.qml" line="176"/>
         <source>Stop</source>
         <translation>Arrêter</translation>
     </message>
     <message>
-        <location filename="../ui/QueryPane.qml" line="182"/>
+        <location filename="../ui/QueryPane.qml" line="212"/>
         <source>Ask a question about your paper library...</source>
         <translation>Posez une question sur votre bibliothèque d&apos;articles...</translation>
     </message>
     <message>
-        <location filename="../ui/QueryPane.qml" line="191"/>
+        <location filename="../ui/QueryPane.qml" line="221"/>
         <source>Context</source>
         <translation>Contexte</translation>
     </message>
     <message>
-        <location filename="../ui/QueryPane.qml" line="208"/>
+        <location filename="../ui/QueryPane.qml" line="238"/>
         <source>Auto (%1)</source>
         <translation>Auto (%1)</translation>
     </message>
     <message>
-        <location filename="../ui/QueryPane.qml" line="227"/>
+        <location filename="../ui/QueryPane.qml" line="257"/>
         <source>GPU</source>
         <translation>GPU</translation>
     </message>
     <message>
-        <location filename="../ui/QueryPane.qml" line="227"/>
+        <location filename="../ui/QueryPane.qml" line="257"/>
         <source>GPU + CPU</source>
         <translation>GPU + CPU</translation>
     </message>
     <message>
-        <location filename="../ui/QueryPane.qml" line="227"/>
+        <location filename="../ui/QueryPane.qml" line="257"/>
         <source>CPU (slow)</source>
         <translation>CPU (lent)</translation>
     </message>
     <message>
-        <location filename="../ui/QueryPane.qml" line="228"/>
+        <location filename="../ui/QueryPane.qml" line="258"/>
         <source>%1 · truncated</source>
         <translation>%1 · tronqué</translation>
     </message>
     <message>
-        <location filename="../ui/QueryPane.qml"/>
+        <location filename="../ui/QueryPane.qml" line="268"/>
         <source>PDF</source>
         <translation>PDF</translation>
     </message>
     <message>
-        <location filename="../ui/QueryPane.qml"/>
+        <location filename="../ui/QueryPane.qml" line="293"/>
         <source>PDF Saved</source>
         <translation>PDF enregistré</translation>
     </message>
     <message>
-        <location filename="../ui/QueryPane.qml"/>
+        <location filename="../ui/QueryPane.qml" line="295"/>
         <source>PDF Export Failed</source>
         <translation>Échec de l&apos;export PDF</translation>
     </message>
     <message>
-        <location filename="../ui/QueryPane.qml"/>
+        <location filename="../ui/QueryPane.qml" line="269"/>
         <source>Export the query and its answer as PDF</source>
         <translation>Exporter la requête et sa réponse en PDF</translation>
     </message>
     <message>
-        <location filename="../ui/QueryPane.qml"/>
+        <location filename="../ui/QueryPane.qml" line="286"/>
         <source>Save Query as PDF</source>
         <translation>Enregistrer la requête en PDF</translation>
     </message>
     <message>
-        <location filename="../ui/QueryPane.qml"/>
+        <location filename="../ui/QueryPane.qml" line="293"/>
         <source>The query was saved to:
 %1</source>
         <translation>La requête a été enregistrée dans :
 %1</translation>
     </message>
     <message>
-        <location filename="../ui/QueryPane.qml"/>
+        <location filename="../ui/QueryPane.qml" line="295"/>
         <source>The query could not be saved. See the log for details.</source>
         <translation>La requête n&apos;a pas pu être enregistrée. Consultez le journal pour plus de détails.</translation>
     </message>
@@ -2377,36 +2571,46 @@ Nouvel essai au prochain démarrage.</translation>
 <context>
     <name>SqliteVecManager</name>
     <message>
-        <location filename="../src/sqlitevec.cpp" line="63"/>
-        <location filename="../src/sqlitevec.cpp" line="65"/>
+        <location filename="../src/sqlitevec.cpp" line="64"/>
+        <location filename="../src/sqlitevec.cpp" line="66"/>
         <source>Embedding model file not found: %1</source>
         <translation>Fichier du modèle d&apos;embedding introuvable : %1</translation>
     </message>
     <message>
-        <location filename="../src/sqlitevec.cpp" line="69"/>
+        <location filename="../src/sqlitevec.cpp" line="70"/>
         <source>Loading embedding model: %1</source>
         <translation>Chargement du modèle d&apos;embedding : %1</translation>
     </message>
     <message>
-        <location filename="../src/sqlitevec.cpp" line="95"/>
         <location filename="../src/sqlitevec.cpp" line="97"/>
+        <location filename="../src/sqlitevec.cpp" line="99"/>
         <source>Failed to load embedding model: %1</source>
         <translation>Échec du chargement du modèle d&apos;embedding : %1</translation>
     </message>
     <message>
-        <location filename="../src/sqlitevec.cpp" line="120"/>
+        <location filename="../src/sqlitevec.cpp" line="122"/>
         <source>The embedding model could not be started (not enough memory?)</source>
         <translation>Le modèle d&apos;embedding n&apos;a pas pu démarrer (mémoire insuffisante ?)</translation>
     </message>
     <message>
-        <location filename="../src/sqlitevec.cpp" line="122"/>
+        <location filename="../src/sqlitevec.cpp" line="124"/>
         <source>Failed to create llama context</source>
         <translation>Échec de la création du contexte llama</translation>
     </message>
     <message>
-        <location filename="../src/sqlitevec.cpp" line="136"/>
+        <location filename="../src/sqlitevec.cpp" line="138"/>
         <source>E5 embedding model loaded (%1 dimensions)</source>
         <translation>Modèle d&apos;embedding E5 chargé (%1 dimensions)</translation>
+    </message>
+    <message>
+        <location filename="../src/sqlitevec.cpp" line="224"/>
+        <source>The embedding model could not encode a passage.</source>
+        <translation>Le modèle d&apos;embedding n&apos;a pas pu encoder un passage.</translation>
+    </message>
+    <message>
+        <location filename="../src/sqlitevec.cpp" line="233"/>
+        <source>The embedding model returned no vector for a passage.</source>
+        <translation>Le modèle d&apos;embedding n&apos;a renvoyé aucun vecteur pour un passage.</translation>
     </message>
 </context>
 <context>
@@ -2465,75 +2669,71 @@ Nouvel essai au prochain démarrage.</translation>
 <context>
     <name>SummaryDbPane</name>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="79"/>
-        <location filename="../ui/SummaryDbPane.qml" line="97"/>
-        <location filename="../ui/SummaryDbPane.qml" line="127"/>
-        <location filename="../ui/SummaryDbPane.qml" line="157"/>
         <source>Paper Number: %1</source>
-        <translation>Nombre d&apos;articles : %1</translation>
+        <translation type="vanished">Nombre d&apos;articles : %1</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="108"/>
+        <location filename="../ui/SummaryDbPane.qml" line="124"/>
         <source>Summarizing...</source>
         <translation>Résumé en cours...</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="138"/>
+        <location filename="../ui/SummaryDbPane.qml" line="153"/>
         <source>Summarize done: %1/%2 in %3</source>
         <translation>Résumés terminés : %1/%2 en %3</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="159"/>
+        <location filename="../ui/SummaryDbPane.qml" line="173"/>
         <source>Summarization stopped by user after %1</source>
         <translation>Résumé arrêté par l&apos;utilisateur après %1</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="171"/>
+        <location filename="../ui/SummaryDbPane.qml" line="185"/>
         <source>Search paper</source>
         <translation>Rechercher un article</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="180"/>
+        <location filename="../ui/SummaryDbPane.qml" line="194"/>
         <source>Summarize</source>
         <translation>Résumer</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="202"/>
+        <location filename="../ui/SummaryDbPane.qml" line="216"/>
         <source>Refresh</source>
         <translation>Rafraîchir</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="214"/>
+        <location filename="../ui/SummaryDbPane.qml" line="228"/>
         <source>Generate Report from selection</source>
         <translation>Générer un rapport à partir de la sélection</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="241"/>
+        <location filename="../ui/SummaryDbPane.qml" line="255"/>
         <source>Delete</source>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="60"/>
+        <location filename="../ui/SummaryDbPane.qml" line="62"/>
         <source>No Papers Selected</source>
         <translation>Aucun article sélectionné</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="60"/>
+        <location filename="../ui/SummaryDbPane.qml" line="62"/>
         <source>Select at least one paper first.</source>
         <translation>Sélectionnez d&apos;abord au moins un article.</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="77"/>
+        <location filename="../ui/SummaryDbPane.qml" line="79"/>
         <source>Deletion Incomplete</source>
         <translation>Suppression incomplète</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="132"/>
+        <location filename="../ui/SummaryDbPane.qml" line="147"/>
         <source>Summarization Stopped</source>
         <translation>Résumé arrêté</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/SummaryDbPane.qml" line="132"/>
+        <location filename="../ui/SummaryDbPane.qml" line="147"/>
         <source>%n paper(s) failed before the stop:</source>
         <translation>
             <numerusform>%n article a échoué avant l&apos;arrêt :</numerusform>
@@ -2541,12 +2741,12 @@ Nouvel essai au prochain démarrage.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="142"/>
+        <location filename="../ui/SummaryDbPane.qml" line="157"/>
         <source>Summarization Complete</source>
         <translation>Résumé terminé</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/SummaryDbPane.qml" line="142"/>
+        <location filename="../ui/SummaryDbPane.qml" line="157"/>
         <source>%n paper(s) summarized in %1.</source>
         <translation>
             <numerusform>%n article résumé en %1.</numerusform>
@@ -2554,12 +2754,12 @@ Nouvel essai au prochain démarrage.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="144"/>
+        <location filename="../ui/SummaryDbPane.qml" line="159"/>
         <source>%1 of %2 paper(s) summarized in %3.</source>
         <translation>%1 article(s) résumé(s) sur %2 en %3.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/SummaryDbPane.qml" line="145"/>
+        <location filename="../ui/SummaryDbPane.qml" line="160"/>
         <source>%n paper(s) failed:</source>
         <translation>
             <numerusform>%n article a échoué :</numerusform>
@@ -2567,144 +2767,144 @@ Nouvel essai au prochain démarrage.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="146"/>
+        <location filename="../ui/SummaryDbPane.qml" line="161"/>
         <source>Summarization Failed</source>
         <translation>Échec du résumé</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="146"/>
+        <location filename="../ui/SummaryDbPane.qml" line="161"/>
         <source>Summarization Partly Failed</source>
         <translation>Résumé partiellement échoué</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="273"/>
+        <location filename="../ui/SummaryDbPane.qml" line="287"/>
         <source>Summarizing %1/%2 papers</source>
         <translation>Résumé en cours : %1/%2 articles</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="285"/>
+        <location filename="../ui/SummaryDbPane.qml" line="299"/>
         <source>Elapsed Time: %1h %2m</source>
         <translation>Temps écoulé : %1h %2m</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="289"/>
+        <location filename="../ui/SummaryDbPane.qml" line="303"/>
         <source>Elapsed Time: %1m %2s</source>
         <translation>Temps écoulé : %1m %2s</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="291"/>
+        <location filename="../ui/SummaryDbPane.qml" line="305"/>
         <source>Elapsed Time: %1s</source>
         <translation>Temps écoulé : %1s</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="302"/>
+        <location filename="../ui/SummaryDbPane.qml" line="316"/>
         <source>Stop</source>
         <translation>Arrêter</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="336"/>
+        <location filename="../ui/SummaryDbPane.qml" line="350"/>
         <source>Select All</source>
         <translation>Tout sélectionner</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="355"/>
+        <location filename="../ui/SummaryDbPane.qml" line="369"/>
         <source>Documents: %1</source>
         <translation>Documents : %1</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="370"/>
+        <location filename="../ui/SummaryDbPane.qml" line="384"/>
         <source>Sort by</source>
         <translation>Trier par</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="377"/>
+        <location filename="../ui/SummaryDbPane.qml" line="391"/>
         <source>Title</source>
         <translation>Titre</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="377"/>
+        <location filename="../ui/SummaryDbPane.qml" line="391"/>
         <source>Date</source>
         <translation>Date</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="377"/>
+        <location filename="../ui/SummaryDbPane.qml" line="391"/>
         <source>Pages</source>
         <translation>Pages</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="377"/>
+        <location filename="../ui/SummaryDbPane.qml" line="391"/>
         <source>Model</source>
         <translation>Modèle</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="377"/>
+        <location filename="../ui/SummaryDbPane.qml" line="391"/>
         <source>Year</source>
         <translation>Année</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="377"/>
+        <location filename="../ui/SummaryDbPane.qml" line="391"/>
         <source>Citations</source>
         <translation>Citations</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="402"/>
+        <location filename="../ui/SummaryDbPane.qml" line="416"/>
         <source>Descending</source>
         <translation>Décroissant</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="500"/>
+        <location filename="../ui/SummaryDbPane.qml" line="514"/>
         <source>Please summarise for authors name</source>
         <translation>Veuillez résumer pour obtenir les noms des auteurs</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="512"/>
+        <location filename="../ui/SummaryDbPane.qml" line="526"/>
         <source>Year: %1 · %2 pages </source>
         <translation>Année : %1 · %2 pages </translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="521"/>
+        <location filename="../ui/SummaryDbPane.qml" line="535"/>
         <source>· cited by %1</source>
         <translation>· cité par %1</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="568"/>
+        <location filename="../ui/SummaryDbPane.qml" line="582"/>
         <source>Save Report as PDF</source>
         <translation>Enregistrer le rapport en PDF</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="574"/>
+        <location filename="../ui/SummaryDbPane.qml" line="588"/>
         <source>Report Saved</source>
         <translation>Rapport enregistré</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="574"/>
+        <location filename="../ui/SummaryDbPane.qml" line="588"/>
         <source>The report was saved to:
 %1</source>
         <translation>Le rapport a été enregistré dans :
 %1</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="576"/>
+        <location filename="../ui/SummaryDbPane.qml" line="590"/>
         <source>Report Export Failed</source>
         <translation>Échec de l&apos;export du rapport</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="576"/>
+        <location filename="../ui/SummaryDbPane.qml" line="590"/>
         <source>The report could not be saved. See the log for details.</source>
         <translation>Le rapport n&apos;a pas pu être enregistré. Consultez le journal pour plus de détails.</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="590"/>
+        <location filename="../ui/SummaryDbPane.qml" line="604"/>
         <source>Delete Papers</source>
         <translation>Supprimer les articles</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="594"/>
+        <location filename="../ui/SummaryDbPane.qml" line="608"/>
         <source>Delete the selected paper(s)? This cannot be undone.</source>
         <translation>Supprimer le(s) article(s) sélectionné(s) ? Cette action est irréversible.</translation>
     </message>
     <message>
-        <location filename="../ui/SummaryDbPane.qml" line="600"/>
+        <location filename="../ui/SummaryDbPane.qml" line="614"/>
         <source>Deletion cancelled</source>
         <translation>Suppression annulée</translation>
     </message>
@@ -2712,44 +2912,75 @@ Nouvel essai au prochain démarrage.</translation>
 <context>
     <name>SummaryFormat</name>
     <message>
-        <location filename="../src/summaryformat.cpp" line="289"/>
+        <location filename="../src/summaryformat.cpp" line="318"/>
         <source>Journal: %1</source>
         <translation>Revue : %1</translation>
     </message>
     <message>
-        <location filename="../src/summaryformat.cpp" line="293"/>
+        <location filename="../src/summaryformat.cpp" line="322"/>
         <source>Topics: %1</source>
         <translation>Thèmes : %1</translation>
     </message>
     <message>
-        <location filename="../src/summaryformat.cpp" line="294"/>
+        <location filename="../src/summaryformat.cpp" line="323"/>
         <source>Research objective</source>
         <translation>Objectif de recherche</translation>
     </message>
     <message>
-        <location filename="../src/summaryformat.cpp" line="296"/>
+        <location filename="../src/summaryformat.cpp" line="325"/>
         <source>Methodology</source>
         <translation>Méthodologie</translation>
     </message>
     <message>
-        <location filename="../src/summaryformat.cpp" line="298"/>
+        <location filename="../src/summaryformat.cpp" line="327"/>
         <source>Core findings and significance</source>
         <translation>Principaux résultats et portée</translation>
     </message>
     <message>
-        <location filename="../src/summaryformat.cpp" line="300"/>
+        <location filename="../src/summaryformat.cpp" line="329"/>
         <source>Critical limitations</source>
         <translation>Limites</translation>
     </message>
     <message>
-        <location filename="../src/summaryformat.cpp" line="302"/>
+        <location filename="../src/summaryformat.cpp" line="331"/>
         <source>Citable summary</source>
         <translation>Résumé citable</translation>
     </message>
     <message>
-        <location filename="../src/summaryformat.cpp" line="311"/>
+        <location filename="../src/summaryformat.cpp" line="340"/>
         <source>Research Summary Report</source>
         <translation>Rapport de synthèse</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateChecker</name>
+    <message>
+        <location filename="../src/updatechecker.cpp" line="177"/>
+        <source>Could not reach GitHub: %1</source>
+        <translation>Impossible de joindre GitHub : %1</translation>
+    </message>
+    <message>
+        <location filename="../src/updatechecker.cpp" line="175"/>
+        <source>GitHub refused the request (too many requests). Try again later.</source>
+        <translation>GitHub a refusé la demande (trop de requêtes). Réessayez plus tard.</translation>
+    </message>
+    <message>
+        <location filename="../src/updatechecker.cpp" line="186"/>
+        <source>GitHub sent an unexpected answer.</source>
+        <translation>GitHub a envoyé une réponse inattendue.</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateInstaller</name>
+    <message>
+        <location filename="../src/updateinstaller.cpp" line="215"/>
+        <source>Cannot start the installer: %1</source>
+        <translation>Impossible de lancer l’installateur : %1</translation>
+    </message>
+    <message>
+        <location filename="../src/updateinstaller.cpp" line="234"/>
+        <source>The installation was canceled. The update is kept: check for updates to install it later.</source>
+        <translation>L’installation a été annulée. La mise à jour est conservée : recherchez les mises à jour pour l’installer plus tard.</translation>
     </message>
 </context>
 <context>
@@ -2952,191 +3183,6 @@ Nouvel essai au prochain démarrage.</translation>
         <location filename="../ui/ZoteroWindow.qml" line="322"/>
         <source>Import (%1)</source>
         <translation>Importer (%1)</translation>
-    </message>
-</context>
-<context>
-    <name>FileDownloader</name>
-    <message>
-        <location filename="../src/filedownloader.cpp"/>
-        <source>Cannot create the folder %1.</source>
-        <translation>Impossible de créer le dossier %1.</translation>
-    </message>
-    <message>
-        <location filename="../src/filedownloader.cpp"/>
-        <source>Cannot read the partial download: %1</source>
-        <translation>Impossible de lire le téléchargement partiel : %1</translation>
-    </message>
-    <message>
-        <location filename="../src/filedownloader.cpp"/>
-        <source>Cannot replace the file %1.</source>
-        <translation>Impossible de remplacer le fichier %1.</translation>
-    </message>
-    <message>
-        <location filename="../src/filedownloader.cpp"/>
-        <source>Cannot write the download: %1</source>
-        <translation>Impossible d’écrire le téléchargement : %1</translation>
-    </message>
-    <message>
-        <location filename="../src/filedownloader.cpp"/>
-        <source>Cannot write the file %1.</source>
-        <translation>Impossible d’écrire le fichier %1.</translation>
-    </message>
-    <message>
-        <location filename="../src/filedownloader.cpp"/>
-        <source>Not enough disk space for the download.</source>
-        <translation>Espace disque insuffisant pour le téléchargement.</translation>
-    </message>
-    <message>
-        <location filename="../src/filedownloader.cpp"/>
-        <source>The download failed: %1</source>
-        <translation>Le téléchargement a échoué : %1</translation>
-    </message>
-    <message>
-        <location filename="../src/filedownloader.cpp"/>
-        <source>The downloaded file is not the expected one.</source>
-        <translation>Le fichier téléchargé n’est pas celui attendu.</translation>
-    </message>
-    <message>
-        <location filename="../src/filedownloader.cpp"/>
-        <source>The file to download is not valid.</source>
-        <translation>Le fichier à télécharger n’est pas valide.</translation>
-    </message>
-</context>
-<context>
-    <name>ModelDownloader</name>
-    <message>
-        <location filename="../src/modeldownloader.cpp"/>
-        <source>Cannot create the folder %1.</source>
-        <translation>Impossible de créer le dossier %1.</translation>
-    </message>
-    <message>
-        <location filename="../src/modeldownloader.cpp"/>
-        <source>Cannot write in the folder %1.</source>
-        <translation>Impossible d’écrire dans le dossier %1.</translation>
-    </message>
-    <message>
-        <location filename="../src/modeldownloader.cpp"/>
-        <source>Cannot write the file %1.</source>
-        <translation>Impossible d’écrire le fichier %1.</translation>
-    </message>
-    <message>
-        <location filename="../src/modeldownloader.cpp"/>
-        <source>Not enough disk space to download the model.</source>
-        <translation>Espace disque insuffisant pour télécharger le modèle.</translation>
-    </message>
-    <message>
-        <location filename="../src/modeldownloader.cpp"/>
-        <source>The model is already being downloaded by another HodeIA window.</source>
-        <translation>Le modèle est déjà en cours de téléchargement dans une autre fenêtre HodeIA.</translation>
-    </message>
-</context>
-<context>
-    <name>ModelDownloadDialog</name>
-    <message>
-        <location filename="../ui/ModelDownloadDialog.qml"/>
-        <source>%1 MB</source>
-        <translation>%1 Mo</translation>
-    </message>
-    <message>
-        <location filename="../ui/ModelDownloadDialog.qml"/>
-        <source>%1% of %2 — you can keep working.</source>
-        <translation>%1 % de %2 — vous pouvez continuer à travailler.</translation>
-    </message>
-    <message>
-        <location filename="../ui/ModelDownloadDialog.qml"/>
-        <source>Cancel</source>
-        <translation>Annuler</translation>
-    </message>
-    <message>
-        <location filename="../ui/ModelDownloadDialog.qml"/>
-        <source>Pause</source>
-        <translation>Pause</translation>
-    </message>
-    <message>
-        <location filename="../ui/ModelDownloadDialog.qml"/>
-        <source>Later</source>
-        <translation>Plus tard</translation>
-    </message>
-    <message>
-        <location filename="../ui/ModelDownloadDialog.qml"/>
-        <source>Download</source>
-        <translation>Télécharger</translation>
-    </message>
-    <message>
-        <location filename="../ui/ModelDownloadDialog.qml"/>
-        <source>Resume</source>
-        <translation>Reprendre</translation>
-    </message>
-    <message>
-        <location filename="../ui/ModelDownloadDialog.qml"/>
-        <source>Configure a Backend...</source>
-        <translation>Configurer un backend...</translation>
-    </message>
-    <message>
-        <location filename="../ui/ModelDownloadDialog.qml"/>
-        <source>Download the Default Model</source>
-        <translation>Télécharger le modèle par défaut</translation>
-    </message>
-    <message>
-        <location filename="../ui/ModelDownloadDialog.qml"/>
-        <source>Downloading the Model</source>
-        <translation>Téléchargement du modèle</translation>
-    </message>
-    <message>
-        <location filename="../ui/ModelDownloadDialog.qml"/>
-        <source>Resume the Model Download</source>
-        <translation>Reprendre le téléchargement du modèle</translation>
-    </message>
-    <message>
-        <location filename="../ui/ModelDownloadDialog.qml"/>
-        <source>No local model is installed.</source>
-        <translation>Aucun modèle local n’est installé.</translation>
-    </message>
-    <message>
-        <location filename="../ui/ModelDownloadDialog.qml"/>
-        <source>HodeIA can download %1, a small model that summarizes and answers questions on your computer, page images included (%2).</source>
-        <translation>HodeIA peut télécharger %1, un petit modèle qui résume les articles et répond aux questions sur votre ordinateur, images des pages comprises (%2).</translation>
-    </message>
-    <message>
-        <location filename="../ui/ModelDownloadDialog.qml"/>
-        <source>The download of %1 was interrupted. HodeIA can resume it where it stopped.</source>
-        <translation>Le téléchargement de %1 a été interrompu. HodeIA peut le reprendre là où il s’est arrêté.</translation>
-    </message>
-    <message>
-        <location filename="../ui/ModelDownloadDialog.qml"/>
-        <source>You can also use another backend, or add your own GGUF model from the Models menu.</source>
-        <translation>Vous pouvez aussi utiliser un autre backend, ou ajouter votre propre modèle GGUF depuis le menu Modèles.</translation>
-    </message>
-</context>
-<context>
-    <name>UpdateChecker</name>
-    <message>
-        <location filename="../src/updatechecker.cpp"/>
-        <source>Could not reach GitHub: %1</source>
-        <translation>Impossible de joindre GitHub : %1</translation>
-    </message>
-    <message>
-        <location filename="../src/updatechecker.cpp"/>
-        <source>GitHub refused the request (too many requests). Try again later.</source>
-        <translation>GitHub a refusé la demande (trop de requêtes). Réessayez plus tard.</translation>
-    </message>
-    <message>
-        <location filename="../src/updatechecker.cpp"/>
-        <source>GitHub sent an unexpected answer.</source>
-        <translation>GitHub a envoyé une réponse inattendue.</translation>
-    </message>
-</context>
-<context>
-    <name>UpdateInstaller</name>
-    <message>
-        <location filename="../src/updateinstaller.cpp"/>
-        <source>Cannot start the installer: %1</source>
-        <translation>Impossible de lancer l’installateur : %1</translation>
-    </message>
-    <message>
-        <location filename="../src/updateinstaller.cpp"/>
-        <source>The installation was canceled. The update is kept: check for updates to install it later.</source>
-        <translation>L’installation a été annulée. La mise à jour est conservée : recherchez les mises à jour pour l’installer plus tard.</translation>
     </message>
 </context>
 </TS>

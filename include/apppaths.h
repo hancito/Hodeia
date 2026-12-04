@@ -11,6 +11,14 @@ namespace AppPaths {
 QString dataDir();
 /// The settings file (config.json).
 QString configFile();
+/// True when @p name can be used as one folder under a root (a project or a
+/// local model): not empty, no path separator, no ':' (a Windows drive), not
+/// "." or "..", no leading '.' and no control character.  Every project or
+/// model name coming from the UI, the settings or an agent must pass it
+/// before it is joined to a root, or "../.." would reach the whole data
+/// folder (removeRecursively on it would delete everything).
+bool isSafeName(const QString &name);
+
 /// Folder of the projects (Projects/<name>/<name>.db + IMG/).
 QString projectsRoot();
 QString projectDbPath(const QString &projectName);

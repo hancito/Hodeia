@@ -454,6 +454,9 @@ std::expected<void, QString>
 ConfigManager::createProject(const QString &projectName) {
   if (projectName.trimmed().isEmpty())
     return std::unexpected{tr("Project name is empty")};
+  if (!AppPaths::isSafeName(projectName.trimmed()))
+    return std::unexpected{
+        tr("A project name cannot start with a dot or contain /, \\ or :")};
 
   QString projectDir = projectsRoot() + "/" + projectName.trimmed();
 
@@ -494,6 +497,9 @@ std::expected<void, QString>
 ConfigManager::switchToProject(const QString &projectName) {
   if (projectName.trimmed().isEmpty())
     return std::unexpected{tr("Project name is empty")};
+  if (!AppPaths::isSafeName(projectName.trimmed()))
+    return std::unexpected{
+        tr("Invalid project name: %1").arg(projectName.trimmed())};
 
   QString projectDir = projectsRoot() + "/" + projectName.trimmed();
   if (!QDir(projectDir).exists()) {
@@ -526,6 +532,11 @@ ConfigManager::deleteProjects(const QStringList &projectNames) {
   for (const QString &projectName : projectNames) {
     if (projectName.trimmed().isEmpty())
       continue;
+    if (!AppPaths::isSafeName(projectName.trimmed())) {
+      qWarning() << "Invalid project name, skipping:" << projectName;
+      failed << projectName.trimmed();
+      continue;
+    }
 
     QString projectDir = projectsRoot() + "/" + projectName.trimmed();
     QDir dir(projectDir);
@@ -581,6 +592,8 @@ std::expected<void, QString> ConfigManager::resetActiveProject() {
     qWarning() << "No active project to reset";
     return std::unexpected{tr("No active project to reset")};
   }
+  if (!AppPaths::isSafeName(name))
+    return std::unexpected{tr("Invalid project name: %1").arg(name)};
 
   QString projectDir = projectsRoot() + "/" + name;
   QDir dir(projectDir);

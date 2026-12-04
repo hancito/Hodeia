@@ -117,6 +117,9 @@ std::expected<void, QString> McpLibrary::openActiveProject() {
   if (project.isEmpty())
     return std::unexpected(
         QStringLiteral("No project is active in HodeIA: open one there."));
+  if (!AppPaths::isSafeName(project))
+    return std::unexpected(
+        QStringLiteral("The active project's name is not valid."));
   if (project == m_project && m_db.isOpen())
     return {};
 

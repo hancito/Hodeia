@@ -524,7 +524,7 @@ In HodeIA an agent may only use HodeIA's MCP tools and, with `SessionOptions::we
 | --- | --- | --- |
 | Claude Code | `--tools "WebSearch,WebFetch"`, both in `--allowedTools` | `--setting-sources ""` (the user's permission rules are not read), `--strict-mcp-config` |
 | Codex | `web_search = "live"` in the thread config | `sandbox: read-only`, `approvalPolicy: never`, shell/apps/plugins/skills features off, user MCP servers disabled, HodeIA's tools approved one by one (`approval_mode = "approve"`) |
-| Qwen Code | `tools.core = [web_fetch, web_search, tool_search]` | system settings written to `${stateDir}/settings.json` and passed with `QWEN_CODE_SYSTEM_SETTINGS_PATH` (highest precedence): `tools.core` allow-list, `permissions.deny` for shell, write, edit and sub-agents |
+| Qwen Code | `tools.core = [web_fetch, web_search, tool_search]` | system settings written to `${stateDir}/settings.json` and passed with `QWEN_CODE_SYSTEM_SETTINGS_PATH` (highest precedence): `tools.core` allow-list, `permissions.deny` for shell, write, edit and sub-agents, `tools.disabled` for `ask_user_question` and `skill` (HodeIA cannot show their prompts), `memory.enableManagedAutoMemory` and `enableManagedAutoDream` off (its memory, shared by every project, leaked one project into another) |
 | Antigravity | `search_web`, `read_url_content` | `${workDir}/.agents/hooks.json`: a `PreToolUse` hook on every tool runs `Hodeia --agent-guard "search_web,read_url_content,mcp_hodeia_*"`, which answers allow or deny (`Agents::guardDecision`) |
 | Hermes Agent | toolset `web` | setup creates a Hermes profile `hodeia` (`hermes profile create hodeia --clone`) with `platform_toolsets.acp = ["web"]`; the agent runs as `hermes -p hodeia acp` |
 

@@ -1,6 +1,7 @@
 // DatabaseManager: the shared connection is never closed under a worker
 // operation, nor a project deleted or cleared under an import.
 
+#include "apppaths.h"
 #include "configmanager.h"
 #include "database.h"
 #include "sqlitevec.h"
@@ -23,6 +24,7 @@ private slots:
   void operationBlocksProjectChanges();
   void operationWaitsForSwitch();
   void importBlocksDeleteAndClear();
+  void unsafeProjectNamesRefused();
 
 private:
   ConfigManager *m_config = nullptr;
@@ -110,6 +112,28 @@ void TestDatabase::importBlocksDeleteAndClear() {
   QCOMPARE(m_database->clearActiveProject(), QString());
   QCOMPARE(m_database->deleteProjects({"Second"}), QString());
   QVERIFY(!m_config->projectList().contains("Second"));
+}
+
+// S1: a name is one folder under the projects root, never a path out of it
+// ("..", "../..", a separator or a drive would reach the whole data folder).
+void TestDatabase::unsafeProjectNamesRefused() {
+  for (const QString &bad : {QStringLiteral(".."), QStringLiteral("."),
+                             QStringLiteral("../.."), QStringLiteral(".hidden"),
+                             QStringLiteral("a/b"), QStringLiteral("a\\b"),
+                             QStringLiteral("C:"), QStringLiteral("a\nb")})
+    QVERIFY2(!AppPaths::isSafeName(bad), qPrintable(bad));
+  for (const QString &good : {QStringLiteral("Default"), QStringLiteral("Thèse 2026"),
+                              QStringLiteral("v1.2")})
+    QVERIFY2(AppPaths::isSafeName(good), qPrintable(good));
+
+  const QString data = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+  QVERIFY(!m_config->deleteProjects({".."}).has_value());
+  QVERIFY(!m_config->deleteProjects({"../.."}).has_value());
+  QVERIFY(QFileInfo::exists(AppPaths::projectsRoot()));
+  QVERIFY(QFileInfo::exists(data + "/config.json"));
+  QVERIFY(!m_config->createProject("../Escaped").has_value());
+  QVERIFY(!QFileInfo::exists(data + "/Escaped"));
+  QVERIFY(!m_config->switchToProject("..").has_value());
 }
 
 QTEST_MAIN(TestDatabase)

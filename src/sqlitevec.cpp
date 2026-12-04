@@ -141,6 +141,13 @@ bool SqliteVecManager::initialize(const QString &modelPath) {
 
 /* ── Embedding ───────────────────────────────────────────────── */
 
+// Free the memory/KV cache slot: encoder models accumulate slots on each
+// encode and leak VRAM if never cleared.
+static void clearMemory(llama_context *ctx) {
+  if (auto mem = llama_get_memory(ctx))
+    llama_memory_clear(mem, true);
+}
+
 QVector<float> SqliteVecManager::embed(const QStringList &texts,
                                        EmbedMode mode) {
   if (texts.isEmpty())
@@ -210,18 +217,22 @@ QVector<float> SqliteVecManager::embed(const QStringList &texts,
 
     // E5 is an encoder-only (BERT) model: encode, not decode.
     if (llama_process(ctx, LLAMA_PROCESS_TYPE_ENCODE, batch.get()) != 0) {
-      qWarning() << "[SqliteVec] llama_process (encode) failed";
-      for (int d = 0; d < m_dim; ++d)
-        results.append(0.0f);
-      continue;
+      // Fail the whole call, as for an empty tokenization: a zero vector
+      // would be stored and the passage never found by a search.
+      qWarning() << "[SqliteVec] llama_process (encode) failed: embedding "
+                    "aborted";
+      setLastError(tr("The embedding model could not encode a passage."));
+      clearMemory(ctx);
+      return {};
     }
 
     float *embd_raw = llama_get_embeddings_seq(ctx, 0);
     if (!embd_raw) {
-      qWarning() << "[SqliteVec] No embeddings available for sequence";
-      for (int d = 0; d < m_dim; ++d)
-        results.append(0.0f);
-      continue;
+      qWarning() << "[SqliteVec] No embeddings available for sequence: "
+                    "embedding aborted";
+      setLastError(tr("The embedding model returned no vector for a passage."));
+      clearMemory(ctx);
+      return {};
     }
 
     // L2-normalize the raw mean-pooled embedding (required by E5 for correct
@@ -231,11 +242,7 @@ QVector<float> SqliteVecManager::embed(const QStringList &texts,
                           /*embd_norm=*/2); // 2 = L2 / euclidean
     results.append(normalized);
 
-    // Free the memory/KV cache slot — encoder models accumulate slots on
-    // each encode and leak VRAM if never cleared.
-    auto mem = llama_get_memory(ctx);
-    if (mem)
-      llama_memory_clear(mem, true);
+    clearMemory(ctx);
   }
 
   return results;

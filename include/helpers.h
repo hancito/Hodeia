@@ -38,6 +38,10 @@ public:
   /// spacing.  Qt's MarkdownText lays blocks out with no margins at all, so
   /// a long answer reads as one dense wall of text.
   Q_INVOKABLE QString markdownToHtml(const QString &markdown) const;
+  /// Opens @p link in the browser if it is an http(s) web page; anything else
+  /// (file:, smb:, a custom scheme) is refused.  For every link shown in a
+  /// view whose text the user did not write.
+  Q_INVOKABLE bool openExternalLink(const QString &link) const;
 
   /// Export a list of JSON summaries as a PDF (a single summary is a
   /// one-paper report). Returns the saved path on success, or an empty

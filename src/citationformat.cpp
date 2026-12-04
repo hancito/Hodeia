@@ -26,12 +26,16 @@ QString sentence(const QString &text) {
   return t + ".";
 }
 
+// OpenAlex's fields are written by third parties and shown as Markdown: a
+// title holding "![](https://...)" must stay text, not become an image the
+// view loads (S12).
 QString apaReference(const QJsonObject &work, const QString &untitled) {
+  using TextFormat::escapeMarkdown;
   QStringList names;
   for (const QString &s : work.value("authors").toString().split(QChar(0x1F))) {
     const QString t = s.trimmed();
     if (!t.isEmpty())
-      names << t;
+      names << escapeMarkdown(t);
   }
   QString line;
   if (!names.isEmpty())
@@ -44,18 +48,22 @@ QString apaReference(const QJsonObject &work, const QString &untitled) {
   if (year > 0)
     line += "(" + QString::number(year) + "). ";
   const QString title = work.value("display_name").toString();
-  line += title.isEmpty() ? untitled : sentence(title);
+  line += title.isEmpty() ? untitled : escapeMarkdown(sentence(title));
   const QString journal = work.value("journal").toString();
   if (!journal.isEmpty())
-    line += " " + sentence(journal);
+    line += " " + escapeMarkdown(sentence(journal));
   const QString doi = work.value("doi").toString();
   if (!doi.isEmpty()) {
     // OpenAlex returns a full URL; a bare DOI gets the canonical resolver.
-    const QString url = doi.startsWith("http://", Qt::CaseInsensitive) ||
-                                doi.startsWith("https://", Qt::CaseInsensitive)
-                            ? doi
-                            : QStringLiteral("https://doi.org/") + doi;
-    line += " [" + doi + "](" + url + ")";
+    QString url = doi.startsWith("http://", Qt::CaseInsensitive) ||
+                          doi.startsWith("https://", Qt::CaseInsensitive)
+                      ? doi
+                      : QStringLiteral("https://doi.org/") + doi;
+    // Parentheses and spaces would end the link target early.
+    url.replace(u' ', QStringLiteral("%20"))
+        .replace(u'(', QStringLiteral("%28"))
+        .replace(u')', QStringLiteral("%29"));
+    line += " [" + escapeMarkdown(doi) + "](" + url + ")";
   }
   return line;
 }
