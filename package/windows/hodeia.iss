@@ -1,4 +1,4 @@
-; Hodeia — Inno Setup script (Inno Setup 6.5.2+ / 7).
+﻿; Hodeia — Inno Setup script (Inno Setup 6.5.2+ / 7).
 ;
 ; Packages the deployed Release build (build\Release: Hodeia.exe, Qt runtime
 ; from windeployqt, llama.cpp/CUDA/Vulkan/OCR DLLs, themes, fonts, tessdata,
