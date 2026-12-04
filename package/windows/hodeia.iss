@@ -1,11 +1,11 @@
-﻿; Hodeia — Inno Setup script (Inno Setup 6.5.2+ / 7).
+; Hodeia — Inno Setup script (Inno Setup 6.5.2+ / 7).
 ;
 ; Packages the deployed Release build (build\Release: Hodeia.exe, Qt runtime
 ; from windeployqt, llama.cpp/CUDA/Vulkan/OCR DLLs, themes, fonts, tessdata,
 ; i18n, bundled E5 model) into a single Hodeia-<version>-x64.exe.
 ;
 ; Normally built by scripts\Windows\package-app.ps1, which passes:
-;   /DAppVersion=<x.y[suffix]>  full version, e.g. 0.99rc4 (CMakeLists.txt)
+;   /DAppVersion=<x.y[suffix]>  full version, e.g. 0.99rc5 (CMakeLists.txt)
 ;   /DAppVersionNumeric=<x.y>   numeric part only (project(VERSION))
 ;   /DBuildDir=<path>           deployed build folder (default build\Release)
 ;   /DVCRedistBuild=<n>         build number of the bundled vc_redist.x64.exe
@@ -13,7 +13,7 @@
 ;   iscc package\windows\hodeia.iss
 
 #ifndef AppVersion
-  #define AppVersion "0.99rc4"
+  #define AppVersion "0.99rc5"
 #endif
 #ifndef AppVersionNumeric
   #define AppVersionNumeric "0.99"
@@ -91,6 +91,9 @@ CloseApplications=force
 ; meanwhile (updateRunning(), src/main.cpp).
 SetupMutex=HodeiaSetup,Global\HodeiaSetup
 RestartApplications=no
+; Always a log in %TEMP% (Setup Log <date> #NNN.txt): the app starts the
+; installer silently, without /LOG.
+SetupLogging=yes
 UsePreviousAppDir=yes
 UsePreviousTasks=yes
 
@@ -498,7 +501,11 @@ begin
   begin
     Result := True;
     for I := 0 to GetArrayLength(Names) - 1 do
-      if (Names[I] <> BackupName) and (Names[I] <> DiscardedName) then
+      // The logs stay (never shipped, nothing to put back).  Up to 0.99rc5
+      // the app leaked its Hodeia.log handle into the installer it started,
+      // which then could not move it.
+      if (Names[I] <> BackupName) and (Names[I] <> DiscardedName) and
+         not WildcardMatch(Lowercase(Names[I]), 'hodeia*.log') then
         if not RenameFile(Dir + Names[I], Backup + Names[I]) then
         begin
           Log('Cannot set aside ' + Dir + Names[I]);

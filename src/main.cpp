@@ -58,6 +58,19 @@
 static FILE *s_logFile = nullptr;
 static QString s_logPath;
 
+// Logs are opened non-inheritable: QProcess::startDetached passes
+// bInheritHandles=TRUE on Windows, so the update installer would otherwise
+// keep Hodeia.log open after the app exits and fail to set the previous
+// version aside ("HodeIA ne s'est pas fermé").  'N' is MSVC's O_NOINHERIT,
+// 'e' glibc's O_CLOEXEC.
+#ifdef _WIN32
+static constexpr char kLogMode[] = "abN";
+#elif defined(__GLIBC__)
+static constexpr char kLogMode[] = "abe";
+#else
+static constexpr char kLogMode[] = "ab";
+#endif
+
 static void crashLogWrite(const QString &line) {
   if (!s_logFile)
     return;
@@ -84,7 +97,7 @@ static void initCrashLog() {
   const auto open = [](const QString &dir) {
     LogRotation::rotate(dir, QStringLiteral("Hodeia"));
     s_logPath = LogRotation::pathOf(dir, QStringLiteral("Hodeia"), 0);
-    s_logFile = fopen(s_logPath.toUtf8().constData(), "ab");
+    s_logFile = fopen(s_logPath.toUtf8().constData(), kLogMode);
     if (s_logFile)
       LogRedact::restrictToOwner(s_logPath);
   };
@@ -349,7 +362,7 @@ static int runMcpServer(int argc, char *argv[]) {
   LogRotation::rotate(dataDir, QStringLiteral("Hodeia-mcp"));
   const QString mcpLogPath =
       LogRotation::pathOf(dataDir, QStringLiteral("Hodeia-mcp"), 0);
-  s_mcpLogFile = fopen(mcpLogPath.toUtf8().constData(), "ab");
+  s_mcpLogFile = fopen(mcpLogPath.toUtf8().constData(), kLogMode);
   if (s_mcpLogFile)
     LogRedact::restrictToOwner(mcpLogPath);
   qInstallMessageHandler(
