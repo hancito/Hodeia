@@ -58,6 +58,8 @@ void ConfigManager::loadConfig() {
   QFile file(getFilePath());
   if (!file.open(QIODevice::ReadOnly))
     return; // Use hardcoded defaults if file missing
+  // A file written before 0.99rc4 was readable by every account (S4).
+  file.setPermissions(QFile::ReadOwner | QFile::WriteOwner);
 
   QJsonParseError parseError;
   QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &parseError);
@@ -182,6 +184,8 @@ void ConfigManager::saveConfig() {
 
   QJsonDocument doc(obj);
   file.write(doc.toJson());
+  // API keys inside: the user's only (Linux, macOS; S4).
+  file.setPermissions(QFile::ReadOwner | QFile::WriteOwner);
   if (!file.commit())
     reportSaveFailure(file.errorString());
 }

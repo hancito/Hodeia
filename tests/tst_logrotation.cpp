@@ -1,5 +1,6 @@
 // LogRotation: the logs of the previous runs.
 
+#include "logredact.h"
 #include "logrotation.h"
 
 #include <QTemporaryDir>
@@ -47,6 +48,32 @@ private slots:
                QByteArray::number(last - n));
     QCOMPARE(QDir(dir.path()).entryList(QDir::Files).size(),
              LogRotation::kKept + 1);
+  }
+
+  // S4: secrets out of the log lines.
+  void redactsSecrets() {
+    QCOMPARE(LogRedact::apply("URL: \"https://api.openalex.org/works?filter=x&api_key=abc123&page=2\""),
+             QString("URL: \"https://api.openalex.org/works?filter=x&api_key=***&page=2\""));
+    QCOMPARE(LogRedact::apply("https://h/v1?key=SECRET"), QString("https://h/v1?key=***"));
+    QCOMPARE(LogRedact::apply("Authorization: Bearer sk-ant-xyz.123"),
+             QString("Authorization: Bearer ***"));
+    QCOMPARE(LogRedact::apply("x-api-key: sk-1"), QString("x-api-key: ***"));
+    // Left alone: no secret.
+    QCOMPARE(LogRedact::apply("cache_key=1 monkey=2 per-page=20"),
+             QString("cache_key=1 monkey=2 per-page=20"));
+  }
+
+  // The logs written before are rewritten without the key, and private.
+  void scrubsOldLogs() {
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Hodeia.1.log");
+    write(path, "a\nURL: x?api_key=abc&y=1\nb\n");
+    LogRedact::scrubFile(path);
+    QCOMPARE(read(path), QByteArray("a\nURL: x?api_key=***&y=1\nb\n"));
+#ifndef Q_OS_WIN
+    QCOMPARE(QFile::permissions(path) & (QFile::ReadOther | QFile::ReadGroup),
+             QFileDevice::Permissions{});
+#endif
   }
 
   void otherFilesUntouched() {

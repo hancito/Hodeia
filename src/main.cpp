@@ -5,6 +5,7 @@
 #include "enginemanager.h"
 #include "helpers.h"
 #include "llama.h"
+#include "logredact.h"
 #include "logrotation.h"
 #include "mcplibrary.h"
 #include "mcpserver.h"
@@ -64,13 +65,28 @@ static void crashLogWrite(const QString &line) {
   fflush(s_logFile);
 }
 
+// The logs written before 0.99rc4 held the OpenAlex key (S4): rewritten
+// without it, and made private, wherever they are.
+static void scrubOldLogs() {
+  const QStringList dirs{
+      QCoreApplication::applicationDirPath(),
+      QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)};
+  for (const QString &dir : dirs)
+    for (const QString &name : {QStringLiteral("Hodeia"), QStringLiteral("Hodeia-mcp")})
+      for (int n = 0; n <= LogRotation::kKept; ++n)
+        LogRedact::scrubFile(LogRotation::pathOf(dir, name, n));
+}
+
 static void initCrashLog() {
+  scrubOldLogs();
   const QString appDir = QCoreApplication::applicationDirPath();
   // Appended to: a log that could not be set aside is another instance's.
   const auto open = [](const QString &dir) {
     LogRotation::rotate(dir, QStringLiteral("Hodeia"));
     s_logPath = LogRotation::pathOf(dir, QStringLiteral("Hodeia"), 0);
     s_logFile = fopen(s_logPath.toUtf8().constData(), "ab");
+    if (s_logFile)
+      LogRedact::restrictToOwner(s_logPath);
   };
   open(appDir);
   if (!s_logFile) {
@@ -135,8 +151,8 @@ static void consoleWrite(const QString &text) {
 /// log file.  Used by the Qt and llama log sinks so diagnostics are captured
 /// whether or not the app was launched from a terminal.
 static void logOut(const QString &tag, const QString &msg) {
-  const QString line =
-      QString::fromLatin1("[") + tag + QString::fromLatin1("] ") + msg;
+  const QString line = QString::fromLatin1("[") + tag +
+                       QString::fromLatin1("] ") + LogRedact::apply(msg);
   crashLogWrite(line);
 #ifdef Q_OS_WIN
   // Windows: a WIN32 build has no console of its own; mirror to the attached
@@ -298,7 +314,7 @@ static bool hasArgument(int argc, char *argv[], const char *arg) {
 static FILE *s_mcpLogFile = nullptr;
 
 static void mcpLog(const QString &line) {
-  const QByteArray bytes = line.toUtf8() + '\n';
+  const QByteArray bytes = LogRedact::apply(line).toUtf8() + '\n';
 #ifdef Q_OS_WIN
   // GUI-subsystem build: write to the inherited stderr handle directly.
   HANDLE h = GetStdHandle(STD_ERROR_HANDLE);
@@ -331,10 +347,11 @@ static int runMcpServer(int argc, char *argv[]) {
   // a log that could not be set aside is another MCP server's (one runs per
   // agent session).
   LogRotation::rotate(dataDir, QStringLiteral("Hodeia-mcp"));
-  s_mcpLogFile = fopen(LogRotation::pathOf(dataDir, QStringLiteral("Hodeia-mcp"), 0)
-                           .toUtf8()
-                           .constData(),
-                       "ab");
+  const QString mcpLogPath =
+      LogRotation::pathOf(dataDir, QStringLiteral("Hodeia-mcp"), 0);
+  s_mcpLogFile = fopen(mcpLogPath.toUtf8().constData(), "ab");
+  if (s_mcpLogFile)
+    LogRedact::restrictToOwner(mcpLogPath);
   qInstallMessageHandler(
       [](QtMsgType type, const QMessageLogContext &, const QString &msg) {
         const char *tag = type == QtDebugMsg      ? "DEBUG"
