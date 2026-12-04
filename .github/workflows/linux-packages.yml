@@ -246,7 +246,9 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: build/deps/install
-          key: deps-${{ matrix.id }}-cuda${{ env.CUDA_VERSION }}-${{ hashFiles('deps/**') }}
+          # deps/vcpkg is Windows-only, and its vcpkg.json carries the app's
+          # version: hashing it threw the cache away at every release.
+          key: deps-${{ matrix.id }}-cuda${{ env.CUDA_VERSION }}-${{ hashFiles('deps/**', '!deps/vcpkg/**') }}
 
       - name: Build third-party dependencies
         if: steps.deps.outputs.cache-hit != 'true'
