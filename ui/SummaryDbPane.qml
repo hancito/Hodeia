@@ -7,7 +7,9 @@ import QtQuick.Layouts
 
 Rectangle {
     id: summaryDbPane
-    property int npapers: databaseManager.summaryModel.rowCount()
+    // Papers shown: follows the list itself, so a project switch, a new or
+    // cleared project, an import or a filter all update it.
+    property int npapers: databaseManager.summaryProxyModel.rowCount()
     property list<string> selectedPapers: []
     property string activePaperHash: ""
     property var statusBarLabel: null
@@ -76,7 +78,6 @@ Rectangle {
         if (err !== "")
             messageBox.showError(qsTr("Deletion Incomplete"), err);
         databaseManager.summaryModel.loadAll();
-        numberPaper.text = qsTr("Paper Number: %1").arg(databaseManager.summaryProxyModel.rowCount());
     }
 
     border.width: 1
@@ -87,6 +88,22 @@ Rectangle {
     clip: true
 
     Connections {
+        target: databaseManager.summaryProxyModel
+        function onRowsInserted() {
+            summaryDbPane.npapers = databaseManager.summaryProxyModel.rowCount();
+        }
+        function onRowsRemoved() {
+            summaryDbPane.npapers = databaseManager.summaryProxyModel.rowCount();
+        }
+        function onModelReset() {
+            summaryDbPane.npapers = databaseManager.summaryProxyModel.rowCount();
+        }
+        function onLayoutChanged() {
+            summaryDbPane.npapers = databaseManager.summaryProxyModel.rowCount();
+        }
+    }
+
+    Connections {
         target: engineController
         function onIngestionStarted() {
             summaryDbPane.ingesting = true;
@@ -94,7 +111,6 @@ Rectangle {
         function onIngestionFinished() {
             summaryDbPane.ingesting = false;
             databaseManager.summaryModel.loadAll();
-            numberPaper.text = qsTr("Paper Number: %1").arg(databaseManager.summaryProxyModel.rowCount());
         }
     }
 
@@ -124,7 +140,6 @@ Rectangle {
             summaryDbPane.paperProgress = 0;
             summaryDbPane.elapsedTime = 0;
             databaseManager.summaryModel.loadAll();
-            numberPaper.text = qsTr("Paper Number: %1").arg(databaseManager.summaryProxyModel.rowCount());
             // After Stop, allFinished still fires: keep the "stopped" status
             // and only report papers that failed before the stop.
             if (summaryDbPane.summaryWasStopped) {
@@ -154,7 +169,6 @@ Rectangle {
             summaryDbPane.paperProgress = 0;
             summaryDbPane.elapsedTime = 0;
             databaseManager.summaryModel.loadAll();
-            numberPaper.text = qsTr("Paper Number: %1").arg(databaseManager.summaryProxyModel.rowCount());
             if (summaryDbPane.statusBarLabel)
                 summaryDbPane.statusBarLabel.text = qsTr("Summarization stopped by user after %1").arg(summaryDbPane.summaryDuration());
         }
