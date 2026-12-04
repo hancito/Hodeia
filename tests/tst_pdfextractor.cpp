@@ -78,6 +78,42 @@ QByteArray jpxPdf(int pages) {
   return pdf;
 }
 
+
+/// A PDF of @p pages pages of @p size points square (14400 = 5 m, the most
+/// PDF allows), each with a line of text long enough to skip the OCR.
+QByteArray sizedPdf(int pages, int size) {
+  QList<QByteArray> objects{"<< /Type /Catalog /Pages 2 0 R >>", QByteArray(),
+                            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"};
+  const QByteArray content =
+      "BT /F1 12 Tf 20 20 Td (" +
+      QByteArray("A page of text, long enough to skip the OCR fallback. ").repeated(3) +
+      ") Tj ET";
+  objects << "<< /Length " + QByteArray::number(content.size()) + " >>\nstream\n" +
+                 content + "\nendstream";
+  QByteArray kids;
+  for (int i = 0; i < pages; ++i) {
+    kids += QByteArray::number(objects.size() + 1) + " 0 R ";
+    objects << "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + QByteArray::number(size) +
+                   " " + QByteArray::number(size) +
+                   "] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>";
+  }
+  objects[1] = "<< /Type /Pages /Kids [" + kids + "] /Count " +
+               QByteArray::number(pages) + " >>";
+  QByteArray pdf = "%PDF-1.5\n";
+  QList<qsizetype> offsets;
+  for (int n = 0; n < objects.size(); ++n) {
+    offsets << pdf.size();
+    pdf += QByteArray::number(n + 1) + " 0 obj\n" + objects[n] + "\nendobj\n";
+  }
+  const qsizetype xref = pdf.size();
+  pdf += "xref\n0 " + QByteArray::number(objects.size() + 1) + "\n0000000000 65535 f \n";
+  for (qsizetype off : offsets)
+    pdf += QByteArray::number(off).rightJustified(10, '0') + " 00000 n \n";
+  pdf += "trailer\n<< /Size " + QByteArray::number(objects.size() + 1) +
+         " /Root 1 0 R >>\nstartxref\n" + QByteArray::number(xref) + "\n%%EOF\n";
+  return pdf;
+}
+
 } // namespace
 
 class TestPdfExtractor : public QObject {
@@ -89,6 +125,8 @@ private slots:
   void damagedFile();
   void truncatedFile();
   void parallelJpxImages();
+  void giantPage();
+  void tooManyPages();
 
 private:
   QString writePdf(const QString &name, const QStringList &pages,
@@ -245,6 +283,35 @@ void TestPdfExtractor::parallelJpxImages() {
     QVERIFY(r.pageMetadata[0].hasFigure); // the image was decoded
     QVERIFY(!r.pageMetadata[0].isScanned);
   }
+}
+
+// S5: a 5 m page is rendered within kMaxPagePixels (50 Mpx), not at 200 DPI
+// (1.6 Gpx, ~5 GB), and its text is still read.
+void TestPdfExtractor::giantPage() {
+  const QString path = m_dir.filePath("giant.pdf");
+  QFile f(path);
+  QVERIFY(f.open(QIODevice::WriteOnly));
+  f.write(sizedPdf(1, 14400));
+  f.close();
+  const ExtractionResult r = extract(path);
+  QVERIFY2(r.error.isEmpty(), qPrintable(r.error));
+  QCOMPARE(r.pageCount, 1);
+  const QImage img(QDir(m_dir.path()).filePath(r.paperHash + "_page_001.png"));
+  QVERIFY(!img.isNull());
+  QVERIFY2(qint64(img.width()) * img.height() <= qint64(50e6),
+           qPrintable(QString("%1x%2").arg(img.width()).arg(img.height())));
+  QVERIFY(img.width() > 5000); // lowered, not dropped
+}
+
+// S5: a document over kMaxPages is refused with a message.
+void TestPdfExtractor::tooManyPages() {
+  const QString path = m_dir.filePath("many.pdf");
+  QFile f(path);
+  QVERIFY(f.open(QIODevice::WriteOnly));
+  f.write(sizedPdf(2001, 100));
+  f.close();
+  const ExtractionResult r = extract(path);
+  QVERIFY(r.error.contains("2001"));
 }
 
 QTEST_MAIN(TestPdfExtractor)

@@ -461,7 +461,7 @@ build/deps/
 1. **File hashing** — MD5 computed per file for deduplication (parallelized via `QtConcurrent`).
 2. **Text extraction** — MuPDF's structured-text engine performs DFS traversal with column segmentation, paragraph breaks, dehyphenation, and clip preservation.
 3. **OCR fallback** — if a page yields < 100 characters, Tesseract runs at 300 DPI grayscale. APIs are cached per-thread to minimize initialization overhead.
-4. **Page images** — each page rendered as a 200 DPI PNG (`kPageImageDpi`), shown in the PDF tab; vision models receive them scaled down to `PageImage::kModelMaxPixels`.
+4. **Page images** — each page rendered as a 200 DPI PNG (`kPageImageDpi`), shown in the PDF tab; vision models receive them scaled down to `PageImage::kModelMaxPixels`. A page too large for 50 Mpx at its DPI (a poster, a plan, a crafted file) is rendered at fewer DPI, for the image and the OCR alike (`kMaxPagePixels`), and a PDF of more than 2000 pages is refused (`kMaxPages`): a page size declared in the file must not exhaust the memory.
 5. **Chunking** — words broken by line-wrap hyphens are rejoined, the text is split into sentences, and sentences are packed into ~1500-character chunks with a 200-character overlap. A per-character page map is kept aligned with the normalized text, so each chunk gets the exact page of its first *new* sentence (not of the overlap carried over from the previous chunk).
 6. **Embedding** — batches of 64 chunks sent through the E5 model; 384-dim vectors stored in the `chunks` (`vec0`) virtual table.
 7. **Batch processing** — 10 PDFs per batch, with incremental progress reporting and memory cleanup.

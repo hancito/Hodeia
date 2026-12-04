@@ -489,12 +489,12 @@
 <context>
     <name>ConfigManager</name>
     <message>
-        <location filename="../src/configmanager.cpp" line="76"/>
+        <location filename="../src/configmanager.cpp" line="78"/>
         <source>Settings Reset</source>
         <translation>Réglages réinitialisés</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="77"/>
+        <location filename="../src/configmanager.cpp" line="79"/>
         <source>The settings file was damaged and could not be read, so default settings are used. Backends and the OpenAlex API key may need to be entered again.
 
 A copy of the damaged file was kept:
@@ -505,19 +505,19 @@ Une copie du fichier endommagé a été conservée :
 %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="82"/>
+        <location filename="../src/configmanager.cpp" line="84"/>
         <source>The settings file was damaged and could not be read, so default settings are used for this session. Changes will not be saved, to keep the original file:
 %1</source>
         <translation>Le fichier des réglages était endommagé et n&apos;a pas pu être lu : les réglages par défaut sont utilisés pour cette session. Les modifications ne seront pas enregistrées, afin de conserver le fichier d&apos;origine :
 %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="193"/>
+        <location filename="../src/configmanager.cpp" line="197"/>
         <source>Settings Not Saved</source>
         <translation>Réglages non enregistrés</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="194"/>
+        <location filename="../src/configmanager.cpp" line="198"/>
         <source>Your settings could not be saved, so changes (backends, API key, theme, active project...) will be lost when HodeIA closes.
 
 %1
@@ -532,104 +532,104 @@ Check the free disk space and the permissions of this folder.</source>
 Vérifiez l&apos;espace disque libre et les droits de ce dossier.</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="294"/>
+        <location filename="../src/configmanager.cpp" line="298"/>
         <source>Text only</source>
         <translation>Texte uniquement</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="295"/>
+        <location filename="../src/configmanager.cpp" line="299"/>
         <source>Full (all pages)</source>
         <translation>Complet (toutes les pages)</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="294"/>
+        <location filename="../src/configmanager.cpp" line="298"/>
         <source>Reduced (figures/tables)</source>
         <translation>Réduit (figures/tableaux)</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="456"/>
-        <location filename="../src/configmanager.cpp" line="499"/>
+        <location filename="../src/configmanager.cpp" line="460"/>
+        <location filename="../src/configmanager.cpp" line="503"/>
         <source>Project name is empty</source>
         <translation>Le nom du projet est vide</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="459"/>
+        <location filename="../src/configmanager.cpp" line="463"/>
         <source>A project name cannot start with a dot or contain /, \ or :</source>
         <translation>Un nom de projet ne peut pas commencer par un point ni contenir /, \ ou :</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="467"/>
+        <location filename="../src/configmanager.cpp" line="471"/>
         <source>Project already exists: %1</source>
         <translation>Le projet existe déjà : %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="474"/>
+        <location filename="../src/configmanager.cpp" line="478"/>
         <source>Failed to create the project folder: %1</source>
         <translation>Impossible de créer le dossier du projet : %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="483"/>
+        <location filename="../src/configmanager.cpp" line="487"/>
         <source>Failed to create database file: %1</source>
         <translation>Échec de la création du fichier de base de données : %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="502"/>
-        <location filename="../src/configmanager.cpp" line="596"/>
+        <location filename="../src/configmanager.cpp" line="506"/>
+        <location filename="../src/configmanager.cpp" line="600"/>
         <source>Invalid project name: %1</source>
         <translation>Nom de projet invalide : %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="508"/>
+        <location filename="../src/configmanager.cpp" line="512"/>
         <source>Project does not exist: %1</source>
         <translation>Le projet n&apos;existe pas : %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="518"/>
+        <location filename="../src/configmanager.cpp" line="522"/>
         <source>No project names provided</source>
         <translation>Aucun nom de projet fourni</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="579"/>
+        <location filename="../src/configmanager.cpp" line="583"/>
         <source>Could not fully delete project(s): %1. A file may still be in use.</source>
         <translation>Impossible de supprimer entièrement le(s) projet(s) : %1. Un fichier est peut-être encore utilisé.</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="584"/>
+        <location filename="../src/configmanager.cpp" line="588"/>
         <source>No projects were deleted (none existed)</source>
         <translation>Aucun projet n&apos;a été supprimé (aucun n&apos;existait)</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="593"/>
+        <location filename="../src/configmanager.cpp" line="597"/>
         <source>No active project to reset</source>
         <translation>Aucun projet actif à réinitialiser</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="603"/>
+        <location filename="../src/configmanager.cpp" line="607"/>
         <source>Active project directory does not exist: %1</source>
         <translation>Le répertoire du projet actif n&apos;existe pas : %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="621"/>
+        <location filename="../src/configmanager.cpp" line="625"/>
         <source>Some files could not be deleted (still in use?): %1</source>
         <translation>Certains fichiers n&apos;ont pas pu être supprimés (encore utilisés ?) : %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="628"/>
+        <location filename="../src/configmanager.cpp" line="632"/>
         <source>Failed to recreate the image folder: %1</source>
         <translation>Impossible de recréer le dossier des images : %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="637"/>
+        <location filename="../src/configmanager.cpp" line="641"/>
         <source>Failed to recreate database file: %1</source>
         <translation>Échec de la recréation du fichier de base de données : %1</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="703"/>
+        <location filename="../src/configmanager.cpp" line="707"/>
         <source>Bundled Models Not Installed</source>
         <translation>Modèles fournis non installés</translation>
     </message>
     <message>
-        <location filename="../src/configmanager.cpp" line="704"/>
+        <location filename="../src/configmanager.cpp" line="708"/>
         <source>Some models shipped with HodeIA could not be copied to:
 %1
 
@@ -644,7 +644,7 @@ Indexing or summarizing may not work until they are. Check the free disk space, 
 L&apos;indexation ou les résumés risquent de ne pas fonctionner tant qu&apos;ils ne le sont pas. Vérifiez l&apos;espace disque libre, puis redémarrez HodeIA.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/configmanager.cpp" line="792"/>
+        <location filename="../src/configmanager.cpp" line="796"/>
         <source>%n page image(s) could not be deleted (still in use?). They only take disk space.</source>
         <translation>
             <numerusform>%n image de page n&apos;a pas pu être supprimée (encore utilisée ?). Elle occupe seulement de l&apos;espace disque.</numerusform>
@@ -2047,12 +2047,12 @@ Vérifiez que le fichier existe et n&apos;est pas utilisé par un autre programm
 <context>
     <name>PdfExtractor</name>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="143"/>
+        <location filename="../src/pdfextractor.cpp" line="146"/>
         <source>Text Recognition Unavailable</source>
         <translation>Reconnaissance de texte indisponible</translation>
     </message>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="144"/>
+        <location filename="../src/pdfextractor.cpp" line="147"/>
         <source>The OCR engine could not start, so scanned pages (images without text) cannot be read. Papers with selectable text are not affected.
 
 The language data may be missing from:
@@ -2067,25 +2067,30 @@ Les données de langue manquent peut-être dans :
 Réinstaller HodeIA devrait corriger le problème.</translation>
     </message>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="480"/>
+        <location filename="../src/pdfextractor.cpp" line="510"/>
         <source>invalid path</source>
         <translation>chemin invalide</translation>
     </message>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="491"/>
-        <location filename="../src/pdfextractor.cpp" line="497"/>
+        <location filename="../src/pdfextractor.cpp" line="521"/>
+        <location filename="../src/pdfextractor.cpp" line="527"/>
         <source>PDF reader initialisation failed</source>
         <translation>échec de l&apos;initialisation du lecteur PDF</translation>
     </message>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="505"/>
+        <location filename="../src/pdfextractor.cpp" line="535"/>
         <source>the file cannot be opened (damaged or not a PDF?)</source>
         <translation>le fichier ne peut pas être ouvert (endommagé ou pas un PDF ?)</translation>
     </message>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="516"/>
+        <location filename="../src/pdfextractor.cpp" line="543"/>
         <source>the pages cannot be read (damaged file?)</source>
         <translation>les pages ne peuvent pas être lues (fichier endommagé ?)</translation>
+    </message>
+    <message>
+        <location filename="../src/pdfextractor.cpp" line="550"/>
+        <source>too many pages (%1; at most %2)</source>
+        <translation>trop de pages (%1 ; %2 au maximum)</translation>
     </message>
 </context>
 <context>

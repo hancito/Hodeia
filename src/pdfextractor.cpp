@@ -17,6 +17,9 @@
 
 extern "C" {
 #include <mupdf/fitz.h>
+
+#include <algorithm>
+#include <cmath>
 }
 #include <tesseract/baseapi.h>
 
@@ -158,6 +161,27 @@ private:
   bool m_failed = false;
 };
 
+/// Largest image a page is rendered to, in pixels (S5).  A page may declare
+/// any size (a poster, a plan, or a crafted file): at 300 DPI a 5 m page
+/// would need tens of GB.  50 Mpx = 150 MB in RGB, an A0 sheet at 200 DPI;
+/// a page of a paper (A4: 4 Mpx at 200 DPI) never comes near it.
+static constexpr double kMaxPagePixels = 50e6;
+
+/// The DPI rendering a page of @p bounds at @p dpi, lowered for this page so
+/// that its image stays under kMaxPagePixels.  Plain arithmetic: safe inside
+/// fz_try.
+static float cappedDpi(fz_rect bounds, float dpi) {
+  const double w = double(bounds.x1 - bounds.x0) * dpi / 72.0;
+  const double h = double(bounds.y1 - bounds.y0) * dpi / 72.0;
+  const double pixels = w * h;
+  if (!(pixels > kMaxPagePixels)) // also an empty page
+    return dpi;
+  // A page too large for any useful image: MuPDF refuses the tiny scale
+  // or the pixmap, and the page is skipped.
+  // 1 % under: MuPDF rounds the pixmap's edges up.
+  return std::max(float(dpi * 0.99 * std::sqrt(kMaxPagePixels / pixels)), 1e-3f);
+}
+
 /// Text of a page by OCR, empty if it cannot be read.
 QString extractTextWithOcr(OcrEngine &ocr, fz_context *ctx, fz_page *page) {
   tesseract::TessBaseAPI *api = ocr.api();
@@ -167,10 +191,13 @@ QString extractTextWithOcr(OcrEngine &ocr, fz_context *ctx, fz_page *page) {
   // Render at 300 DPI grayscale — optimal quality/speed trade-off.  In its
   // own fz_try, before any Qt object of this function exists: a MuPDF error
   // must not jump over C++ destructors.
-  const fz_matrix ctm = fz_scale(300.0f / 72.0f, 300.0f / 72.0f);
+  // A page larger than kMaxPagePixels at 300 DPI gets fewer DPI.
+  volatile float dpi = 300.0f;
   fz_pixmap *volatile pix = nullptr;
   fz_try(ctx) {
-    pix = fz_new_pixmap_from_page(ctx, page, ctm, fz_device_gray(ctx), 0);
+    dpi = cappedDpi(fz_bound_page(ctx, page), 300.0f);
+    pix = fz_new_pixmap_from_page(ctx, page, fz_scale(dpi / 72.0f, dpi / 72.0f),
+                                  fz_device_gray(ctx), 0);
   }
   fz_catch(ctx) {
     qWarning() << "[OCR] page rendering failed:" << fz_caught_message(ctx);
@@ -181,7 +208,7 @@ QString extractTextWithOcr(OcrEngine &ocr, fz_context *ctx, fz_page *page) {
 
   // Tesseract accepts raw grayscale bytes directly.
   api->SetImage(pix->samples, pix->w, pix->h, 1, pix->stride);
-  api->SetSourceResolution(300);
+  api->SetSourceResolution(std::max(1, int(dpi)));
 
   char *text = api->GetUTF8Text();
   QString result;
@@ -456,6 +483,9 @@ static constexpr float kPageImageDpi = 200.0f;
 /// 157 pages of papers: 91 ms and 825 KB a page, against 165 ms and 946 KB
 /// with Qt's default; the encoding was most of a text page's extraction.
 static constexpr int kPagePngQuality = 70;
+/// Most pages a PDF may have to be imported (S5).  Theses and books stay
+/// under it; 2000 pages of images are already ~1.3 GB.
+static constexpr int kMaxPages = 2000;
 
 /// Cache of each MuPDF context (one per file being extracted).  Pages are
 /// read once, in order: a small cache costs nothing, and several files are
@@ -507,13 +537,17 @@ ExtractionResult PdfExtractor::extract(const IngestionJob &job,
   }
 
   int pageCount = 0;
-  float zoom = kPageImageDpi / 72.0f;
-  fz_matrix ctm = fz_scale(zoom, zoom);
-
   fz_try(ctx) { pageCount = fz_count_pages(ctx, doc); }
   fz_catch(ctx) {
     fz_drop_document(ctx, doc);
     result.error = tr("the pages cannot be read (damaged file?)");
+    return result;
+  }
+  // S5: a document is extracted whole, page images included (~650 KB each);
+  // a book-length scan or a crafted file is refused up front.
+  if (pageCount > kMaxPages) {
+    fz_drop_document(ctx, doc);
+    result.error = tr("too many pages (%1; at most %2)").arg(pageCount).arg(kMaxPages);
     return result;
   }
 
@@ -587,7 +621,10 @@ ExtractionResult PdfExtractor::extract(const IngestionJob &job,
       // ------------------------------------------------------------------
       // 2. Page image (kPageImageDpi, RGB), from the page already loaded
       // ------------------------------------------------------------------
-      pix = fz_new_pixmap_from_page(ctx, page, ctm, fz_device_rgb(ctx), 0);
+      // Fewer DPI for a page too large for kMaxPagePixels (S5).
+      const float dpi = cappedDpi(fz_bound_page(ctx, page), kPageImageDpi);
+      pix = fz_new_pixmap_from_page(ctx, page, fz_scale(dpi / 72.0f, dpi / 72.0f),
+                                    fz_device_rgb(ctx), 0);
       loaded = true;
     }
     fz_catch(ctx) {
