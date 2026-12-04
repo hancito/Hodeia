@@ -121,7 +121,11 @@ void EngineController::stopEngine() {
   m_thread->requestInterruption();
   m_thread->quit();
   if (!m_thread->wait(5000)) {
-    qWarning() << "[EngineController] Thread did not stop in 5s, forcing";
+    // Not left running: the import would go on using the database and the
+    // embedding model while the app destroys them (B15).  It stops between
+    // two pages or two embedding batches.
+    qWarning() << "[EngineController] The import is still stopping; waiting";
+    m_thread->wait();
   }
   // Clear pointers after stop so the destructor's stopEngine() call is safe.
   // The lambda above also nullifies these when the thread finishes naturally.

@@ -319,11 +319,22 @@ static int runMcpServer(int argc, char *argv[]) {
   QCoreApplication app(argc, argv);
   app.setApplicationName("Hodeia");
   app.setApplicationVersion(QStringLiteral(HODEIA_VERSION));
+  // Tests start the real executable: Qt's test folders, never the user's
+  // settings, projects or logs.
+  if (!qEnvironmentVariableIsEmpty("HODEIA_TEST_MODE"))
+    QStandardPaths::setTestModeEnabled(true);
 
   const QString dataDir =
       QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
   QDir().mkpath(dataDir);
-  s_mcpLogFile = fopen((dataDir + "/Hodeia-mcp.log").toUtf8().constData(), "wb");
+  // The logs of the previous runs are kept, as for Hodeia.log; appended to:
+  // a log that could not be set aside is another MCP server's (one runs per
+  // agent session).
+  LogRotation::rotate(dataDir, QStringLiteral("Hodeia-mcp"));
+  s_mcpLogFile = fopen(LogRotation::pathOf(dataDir, QStringLiteral("Hodeia-mcp"), 0)
+                           .toUtf8()
+                           .constData(),
+                       "ab");
   qInstallMessageHandler(
       [](QtMsgType type, const QMessageLogContext &, const QString &msg) {
         const char *tag = type == QtDebugMsg      ? "DEBUG"

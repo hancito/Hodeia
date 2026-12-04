@@ -501,6 +501,12 @@ void OpenAlexClient::semanticSearch() {
   runSearchTier(query, "SEMANTIC", [this]() { searchByAuthor(); });
 }
 
+QString OpenAlexClient::authorFilter(const QString &author) {
+  QString name = author;
+  name.replace(u',', u' ').replace(u'|', u' ');
+  return QStringLiteral("raw_author_name.search:") + name.simplified();
+}
+
 void OpenAlexClient::searchByAuthor() {
   // Tier 3 (last resort): search by the first author's name.
   // raw_author_name.search is the only author-name filter on /works
@@ -515,8 +521,7 @@ void OpenAlexClient::searchByAuthor() {
     return;
   }
   QUrlQuery query;
-  query.addQueryItem("filter", QString("raw_author_name.search:%1")
-                                   .arg(authors.first().trimmed()));
+  query.addQueryItem("filter", authorFilter(authors.first()));
   query.addQueryItem("sort", "publication_year:desc");
   query.addQueryItem("per-page", "50");
   query.addQueryItem("select", kSearchSelect);

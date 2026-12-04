@@ -12,6 +12,7 @@ private slots:
   void normalizeDoi_data();
   void normalizeDoi();
   void workIdOf();
+  void authorFilter();
 };
 
 void TestOpenAlex::normalizeDoi_data() {
@@ -40,6 +41,14 @@ void TestOpenAlex::workIdOf() {
            QString("W2741809807"));
   QVERIFY(OpenAlexClient::workIdOf("{\"error\":\"Not found\"}").isEmpty());
   QVERIFY(OpenAlexClient::workIdOf("not json").isEmpty());
+}
+
+// B21: a comma or a bar in the name no longer splits the filter.
+void TestOpenAlex::authorFilter() {
+  QCOMPARE(OpenAlexClient::authorFilter(" Barmby, Tim "),
+           QString("raw_author_name.search:Barmby Tim"));
+  QCOMPARE(OpenAlexClient::authorFilter("A|B,  C"),
+           QString("raw_author_name.search:A B C"));
 }
 
 QTEST_GUILESS_MAIN(TestOpenAlex)

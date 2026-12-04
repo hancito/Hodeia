@@ -85,6 +85,10 @@ public:
   static QString normalizeDoi(const QString &doi);
   /// The work id ("W123...") of a /works/<id> reply, empty if none.
   static QString workIdOf(const QByteArray &body);
+  /// The "filter" value searching works by @p author's name.  ',' and '|'
+  /// separate OpenAlex filters and alternatives: in a name ("Barmby, Tim")
+  /// they broke the filter, so they become spaces.
+  static QString authorFilter(const QString &author);
 
   /// Scan the Citations table for rows missing citation data and queue them.
   /// Safe to call from any thread (the DB read runs on the main thread).

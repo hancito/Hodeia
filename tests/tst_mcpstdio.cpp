@@ -15,6 +15,9 @@ QList<QJsonObject> exchange(const QList<QJsonObject> &requests) {
   QProcess hodeia;
   hodeia.setProgram(QStringLiteral(HODEIA_EXE));
   hodeia.setArguments({"--mcp"});
+  QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+  env.insert(QStringLiteral("HODEIA_TEST_MODE"), QStringLiteral("1"));
+  hodeia.setProcessEnvironment(env);
   hodeia.start();
   if (!hodeia.waitForStarted(30000))
     return {};
@@ -57,6 +60,7 @@ class TestMcpStdio : public QObject {
 private slots:
   void legacyClient();
   void modernClient();
+  void logInTestFolder();
 };
 
 void TestMcpStdio::legacyClient() {
@@ -101,6 +105,25 @@ void TestMcpStdio::modernClient() {
   QCOMPARE(replies[1]["result"].toObject()["resultType"].toString(),
            QString("complete"));
   QCOMPARE(replies[1]["result"].toObject()["isError"].toBool(), false);
+}
+
+// The test runs write Qt's test folder, not the user's Hodeia-mcp.log, and
+// the log of the previous run is kept as Hodeia-mcp.1.log.
+void TestMcpStdio::logInTestFolder() {
+  QStandardPaths::setTestModeEnabled(true);
+  QCoreApplication::setApplicationName(QStringLiteral("Hodeia"));
+  const QString dir =
+      QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+  QFile::remove(dir + "/Hodeia-mcp.log");
+  QFile::remove(dir + "/Hodeia-mcp.1.log");
+  const QJsonObject init = request(
+      1, "initialize",
+      {{"protocolVersion", "2025-11-25"}, {"capabilities", QJsonObject{}}});
+  QCOMPARE(exchange({init}).size(), 1);
+  QVERIFY(QFileInfo(dir + "/Hodeia-mcp.log").size() > 0);
+  QCOMPARE(exchange({init}).size(), 1);
+  QVERIFY(QFileInfo(dir + "/Hodeia-mcp.1.log").size() > 0);
+  QVERIFY(QFileInfo(dir + "/Hodeia-mcp.log").size() > 0);
 }
 
 QTEST_GUILESS_MAIN(TestMcpStdio)

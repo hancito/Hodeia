@@ -1,9 +1,12 @@
 #pragma once
 
 #include <QObject>
+#include <QThreadPool>
 #include <QString>
 #include <QStringList>
 #include <QVariantList>
+
+#include <atomic>
 
 class ConfigManager;
 class DatabaseManager;
@@ -145,4 +148,13 @@ private:
   QNetworkAccessManager *m_networkManager = nullptr;
   QNetworkReply *m_currentReply = nullptr;
   QStringList m_localModelList;
+  /// The background tasks (model copy, agent model listing): they call back
+  /// into this object, so the destructor waits for them; a copy stops early
+  /// once m_closing is set.
+  QThreadPool m_pool;
+  std::atomic<bool> m_closing{false};
+
+public:
+  /// Set while the object is being destroyed (read by the copy loop).
+  bool isClosing() const { return m_closing.load(); }
 };

@@ -44,7 +44,12 @@ Helpers::Helpers(ConfigManager *config, QObject *parent)
   // ready (MyToolBar): loading them here too would start an agent twice.
 }
 
-Helpers::~Helpers() = default;
+Helpers::~Helpers() {
+  // A model copy or an agent listing still running would call back into a
+  // destroyed object (quitting during a copy): stop the copy, wait for both.
+  m_closing = true;
+  m_pool.waitForDone();
+}
 
 /* ── Summaries ───────────────────────────────────────────────── */
 
@@ -312,6 +317,8 @@ static QString copyFileToDir(const QString &srcPath, const QString &destDir,
   qint64 copied = 0;
   int lastPct = -1;
   while (copied < total) {
+    if (helper->isClosing())
+      return Helpers::tr("The copy was interrupted: HodeIA is closing");
     const qint64 n = src.read(buf.data(), buf.size());
     if (n <= 0)
       return Helpers::tr("Cannot read %1: %2").arg(srcPath, src.errorString());
@@ -408,7 +415,7 @@ void Helpers::addLocalSummarizer(const QString &modelPath,
 
   // One task, files copied one after the other (both go to the same disk:
   // copying them in parallel gains nothing).
-  QThreadPool::globalInstance()->start([this, modelSrc, mmprojSrc, root, name,
+  m_pool.start([this, modelSrc, mmprojSrc, root, name,
                                         folder, staging] {
     const qint64 modelSize = QFileInfo(modelSrc).size();
     const qint64 grandTotal =
@@ -498,7 +505,7 @@ void Helpers::checkAgentModels(const QString &name, const QString &agentId,
 
 void Helpers::fetchAgentModels(const QVariantMap &config, const QString &saveAs) {
   const int request = m_modelsRequest;
-  QThreadPool::globalInstance()->start([this, config, saveAs, request] {
+  m_pool.start([this, config, saveAs, request] {
     const auto models = AgentBackend::listModels(config);
     QMetaObject::invokeMethod(
         this,

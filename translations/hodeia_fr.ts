@@ -788,22 +788,22 @@ L&apos;indexation ou les résumés risquent de ne pas fonctionner tant qu&apos;i
 <context>
     <name>DatabaseManager</name>
     <message>
-        <location filename="../src/database.cpp" line="79"/>
+        <location filename="../src/database.cpp" line="97"/>
         <source>No Project Database</source>
         <translation>Aucune base de projet</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="80"/>
+        <location filename="../src/database.cpp" line="98"/>
         <source>No active project could be opened. Create a project from the Project menu.</source>
         <translation>Aucun projet actif n&apos;a pu être ouvert. Créez un projet depuis le menu Projet.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="91"/>
+        <location filename="../src/database.cpp" line="109"/>
         <source>Project Database Unavailable</source>
         <translation>Base du projet indisponible</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="92"/>
+        <location filename="../src/database.cpp" line="110"/>
         <source>The database of project &quot;%1&quot; could not be opened, so the library is empty.
 
 %2
@@ -820,76 +820,76 @@ Check that the file exists and is not used by another program, or switch to anot
 Vérifiez que le fichier existe et n&apos;est pas utilisé par un autre programme, ou passez à un autre projet.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="119"/>
+        <location filename="../src/database.cpp" line="137"/>
         <source>This project was saved by a newer version of HodeIA (database version %1; this version reads up to %2). Update HodeIA to open it.</source>
         <translation>Ce projet a été enregistré par une version plus récente de HodeIA (version de base %1 ; cette version lit jusqu&apos;à %2). Mettez HodeIA à jour pour l&apos;ouvrir.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="126"/>
+        <location filename="../src/database.cpp" line="144"/>
         <source>The project database needs an update, but the safety copy made before updating failed, so it was left unchanged: %1</source>
         <translation>La base du projet doit être mise à jour, mais la copie de sécurité préalable a échoué, elle n&apos;a donc pas été modifiée : %1</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="132"/>
+        <location filename="../src/database.cpp" line="150"/>
         <source>The project database could not be updated to the new version; the failed step was undone.</source>
         <translation>La base du projet n&apos;a pas pu être mise à jour vers la nouvelle version ; l&apos;étape en échec a été annulée.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="136"/>
+        <location filename="../src/database.cpp" line="154"/>
         <source>A copy from before the update is kept: %1</source>
         <translation>Une copie d&apos;avant la mise à jour est conservée : %1</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="156"/>
-        <location filename="../src/database.cpp" line="265"/>
+        <location filename="../src/database.cpp" line="174"/>
+        <location filename="../src/database.cpp" line="284"/>
         <source>Cannot switch project while an operation (summary, query) is in progress. Try again once it has finished.</source>
         <translation>Impossible de changer de projet pendant une opération (résumé, requête). Réessayez une fois qu&apos;elle est terminée.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="180"/>
+        <location filename="../src/database.cpp" line="198"/>
         <source>The project database could not be opened: %1</source>
         <translation>La base de données du projet n&apos;a pas pu être ouverte : %1</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="203"/>
-        <location filename="../src/database.cpp" line="260"/>
-        <location filename="../src/database.cpp" line="294"/>
+        <location filename="../src/database.cpp" line="222"/>
+        <location filename="../src/database.cpp" line="279"/>
+        <location filename="../src/database.cpp" line="313"/>
         <source>No configuration available</source>
         <translation>Aucune configuration disponible</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="213"/>
+        <location filename="../src/database.cpp" line="232"/>
         <source>Cannot delete the project &quot;%1&quot; while papers are being imported into it.</source>
         <translation>Impossible de supprimer le projet «&#xa0;%1&#xa0;» pendant que des articles y sont importés.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="229"/>
+        <location filename="../src/database.cpp" line="248"/>
         <source>Cannot delete the active project while an operation is in progress.</source>
         <translation>Impossible de supprimer le projet actif pendant qu&apos;une opération est en cours.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="296"/>
+        <location filename="../src/database.cpp" line="315"/>
         <source>Cannot clear the project while papers are being imported into it.</source>
         <translation>Impossible de vider le projet pendant que des articles y sont importés.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="300"/>
+        <location filename="../src/database.cpp" line="319"/>
         <source>Cannot clear the project while an operation (summary, query) is in progress. Try again once it has finished.</source>
         <translation>Impossible de vider le projet pendant une opération (résumé, requête). Réessayez une fois qu&apos;elle est terminée.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="349"/>
-        <location filename="../src/database.cpp" line="364"/>
+        <location filename="../src/database.cpp" line="368"/>
+        <location filename="../src/database.cpp" line="383"/>
         <source>The project database is not open.</source>
         <translation>La base de données du projet n&apos;est pas ouverte.</translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="353"/>
+        <location filename="../src/database.cpp" line="372"/>
         <source>The papers could not be deleted (database error).</source>
         <translation>Les articles n&apos;ont pas pu être supprimés (erreur de base de données).</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/database.cpp" line="355"/>
+        <location filename="../src/database.cpp" line="374"/>
         <source>%n paper(s) could not be fully deleted: %1</source>
         <translation>
             <numerusform>%n article n&apos;a pas pu être entièrement supprimé : %1</numerusform>
@@ -897,12 +897,12 @@ Vérifiez que le fichier existe et n&apos;est pas utilisé par un autre programm
         </translation>
     </message>
     <message>
-        <location filename="../src/database.cpp" line="372"/>
+        <location filename="../src/database.cpp" line="391"/>
         <source>The queries could not be deleted (database error).</source>
         <translation>Les requêtes n&apos;ont pas pu être supprimées (erreur de base de données).</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/database.cpp" line="376"/>
+        <location filename="../src/database.cpp" line="395"/>
         <source>%n query(ies) could not be deleted: %1</source>
         <translation>
             <numerusform>%n requête n&apos;a pas pu être supprimée : %1</numerusform>
@@ -1073,92 +1073,97 @@ Vérifiez que le fichier existe et n&apos;est pas utilisé par un autre programm
 <context>
     <name>Helpers</name>
     <message>
-        <location filename="../src/helpers.cpp" line="441"/>
+        <location filename="../src/helpers.cpp" line="449"/>
         <source>URL is empty</source>
         <translation>L&apos;URL est vide</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="518"/>
+        <location filename="../src/helpers.cpp" line="526"/>
         <source>Agent Not Available</source>
         <translation>Agent indisponible</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="519"/>
+        <location filename="../src/helpers.cpp" line="527"/>
         <source>The models of %1 could not be listed:
 %2</source>
         <translation>Les modèles de %1 n’ont pas pu être listés :
 %2</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="595"/>
+        <location filename="../src/helpers.cpp" line="598"/>
         <source>Invalid JSON</source>
         <translation>JSON invalide</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="372"/>
+        <location filename="../src/helpers.cpp" line="380"/>
         <source>Model file does not exist: %1</source>
         <translation>Le fichier de modèle n&apos;existe pas : %1</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="89"/>
+        <location filename="../src/helpers.cpp" line="95"/>
         <source>[image]</source>
         <translation>[image]</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="250"/>
+        <location filename="../src/helpers.cpp" line="256"/>
         <source>No configuration available</source>
         <translation>Aucune configuration disponible</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="271"/>
+        <location filename="../src/helpers.cpp" line="277"/>
         <source>These models could not be fully deleted (a file may still be in use, e.g. by a running summary or query):</source>
         <translation>Ces modèles n&apos;ont pas pu être entièrement supprimés (un fichier est peut-être encore utilisé, par exemple par un résumé ou une requête en cours) :</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="298"/>
-        <location filename="../src/helpers.cpp" line="316"/>
+        <location filename="../src/helpers.cpp" line="304"/>
+        <location filename="../src/helpers.cpp" line="324"/>
         <source>Cannot read %1: %2</source>
         <translation>Impossible de lire %1 : %2</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="301"/>
+        <location filename="../src/helpers.cpp" line="307"/>
         <source>%1 is empty</source>
         <translation>%1 est vide</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="306"/>
-        <location filename="../src/helpers.cpp" line="318"/>
-        <location filename="../src/helpers.cpp" line="334"/>
+        <location filename="../src/helpers.cpp" line="312"/>
+        <location filename="../src/helpers.cpp" line="326"/>
+        <location filename="../src/helpers.cpp" line="342"/>
         <source>Cannot write %1: %2</source>
         <translation>Impossible d&apos;écrire %1 : %2</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="349"/>
+        <location filename="../src/helpers.cpp" line="321"/>
+        <source>The copy was interrupted: HodeIA is closing</source>
+        <translation>La copie a été interrompue : HodeIA se ferme</translation>
+    </message>
+    <message>
+        <location filename="../src/helpers.cpp" line="357"/>
         <source>Cannot replace %1: a file may be in use (by a running summary or query)</source>
         <translation>Impossible de remplacer %1 : un fichier est peut-être utilisé (par un résumé ou une requête en cours)</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="356"/>
+        <location filename="../src/helpers.cpp" line="364"/>
         <source>Cannot move the copied model to %1</source>
         <translation>Impossible de déplacer le modèle copié vers %1</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="377"/>
+        <location filename="../src/helpers.cpp" line="385"/>
         <source>MMProj file does not exist: %1</source>
         <translation>Le fichier MMProj n&apos;existe pas : %1</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="384"/>
+        <location filename="../src/helpers.cpp" line="392"/>
         <source>Invalid model file name: %1</source>
         <translation>Nom de fichier de modèle invalide : %1</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="393"/>
+        <location filename="../src/helpers.cpp" line="401"/>
         <source>This model is already installed: %1</source>
         <translation>Ce modèle est déjà installé : %1</translation>
     </message>
     <message>
-        <location filename="../src/helpers.cpp" line="404"/>
+        <location filename="../src/helpers.cpp" line="412"/>
         <source>Cannot create folder %1</source>
         <translation>Impossible de créer le dossier %1</translation>
     </message>
@@ -2011,7 +2016,7 @@ Vérifiez que le fichier existe et n&apos;est pas utilisé par un autre programm
         <translation>Modèle actif</translation>
     </message>
     <message>
-        <location filename="../ui/MyToolBar.qml" line="250"/>
+        <location filename="../ui/MyToolBar.qml" line="235"/>
         <source>Query your library</source>
         <translation>Interroger votre bibliothèque</translation>
     </message>
@@ -2538,32 +2543,32 @@ Nouvel essai au prochain démarrage.</translation>
         <translation>Erreur SSL : %1</translation>
     </message>
     <message>
-        <location filename="../src/remotebackend.cpp" line="66"/>
+        <location filename="../src/remotebackend.cpp" line="57"/>
         <source>Sending request to %1</source>
         <translation>Envoi de la requête vers %1</translation>
     </message>
     <message>
-        <location filename="../src/remotebackend.cpp" line="146"/>
+        <location filename="../src/remotebackend.cpp" line="133"/>
         <source>Backend not configured (URL or model missing)</source>
         <translation>Backend non configuré (URL ou modèle manquant)</translation>
     </message>
     <message>
-        <location filename="../src/remotebackend.cpp" line="260"/>
+        <location filename="../src/remotebackend.cpp" line="247"/>
         <source>JSON parse error: %1</source>
         <translation>Erreur d&apos;analyse JSON : %1</translation>
     </message>
     <message>
-        <location filename="../src/remotebackend.cpp" line="270"/>
+        <location filename="../src/remotebackend.cpp" line="257"/>
         <source>Empty response from server</source>
         <translation>Réponse vide du serveur</translation>
     </message>
     <message>
-        <location filename="../src/remotebackend.cpp" line="289"/>
+        <location filename="../src/remotebackend.cpp" line="276"/>
         <source>Empty content in response</source>
         <translation>Contenu vide dans la réponse</translation>
     </message>
     <message>
-        <location filename="../src/remotebackend.cpp" line="293"/>
+        <location filename="../src/remotebackend.cpp" line="280"/>
         <source>Response received (%1 chars)</source>
         <translation>Réponse reçue (%1 caractères)</translation>
     </message>

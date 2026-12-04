@@ -212,30 +212,15 @@ ToolBar {
             }
             currentIndex: configManager.visualMode
             onActivated: index => configManager.visualMode = index
-            // Debug trace: the combo once showed "Text only" while the saved
-            // mode stayed Full after switching from a remote backend to the
-            // local one (not reproduced since).  Kept to catch it if it
-            // comes back; remove once the cause is known.
-            onCurrentIndexChanged: {
-                console.log("[TRACE visualMode] currentIndex ->", currentIndex,
-                            "| text:", currentText, "| config:", configManager.visualMode);
-                console.trace();
-            }
-            onModelChanged: console.log("[TRACE visualMode] model changed | count:", count,
-                                        "| index:", currentIndex, "| config:", configManager.visualMode)
-            onDisplayTextChanged: console.log("[TRACE visualMode] displayText ->", displayText,
-                                              "| index:", currentIndex, "| config:", configManager.visualMode)
-            onEnabledChanged: console.log("[TRACE visualMode] enabled ->", enabled)
+            // A choice made in the combo sets currentIndex itself, which
+            // breaks the binding above: later changes of the saved mode (by a
+            // backend switch) then left the combo on the old one.  Follow
+            // them explicitly, and after the model is rebuilt.
+            onModelChanged: currentIndex = configManager.visualMode
             Connections {
                 target: configManager
                 function onVisualModeChanged() {
-                    console.log("[TRACE visualMode] config ->", configManager.visualMode,
-                                "| combo index:", visualModeCombo.currentIndex);
-                }
-                function onActiveBackendChanged() {
-                    console.log("[TRACE visualMode] backend ->", configManager.activeBackend,
-                                "| combo index:", visualModeCombo.currentIndex,
-                                "| config:", configManager.visualMode);
+                    visualModeCombo.currentIndex = configManager.visualMode;
                 }
             }
         }
