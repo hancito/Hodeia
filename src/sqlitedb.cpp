@@ -292,6 +292,10 @@ int64_t SqliteDb::dataVersion() {
   return step && *step ? stmt.columnInt64(0) : -1;
 }
 
+int64_t SqliteDb::totalChanges() const {
+  return m_db ? sqlite3_total_changes64(m_db) : 0;
+}
+
 std::expected<void, QString> SqliteDb::checkpoint() {
   return exec("PRAGMA wal_checkpoint(TRUNCATE)");
 }

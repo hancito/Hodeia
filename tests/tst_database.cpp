@@ -4,6 +4,9 @@
 #include "apppaths.h"
 #include "configmanager.h"
 #include "database.h"
+#include "libraryrepository.h"
+#include "sqlitedb.h"
+#include "summaryformat.h"
 #include "sqlitevec.h"
 
 #include <QDir>
@@ -25,6 +28,7 @@ private slots:
   void operationWaitsForSwitch();
   void importBlocksDeleteAndClear();
   void unsafeProjectNamesRefused();
+  void ownSummariesNotSeenAsExternal();
 
 private:
   ConfigManager *m_config = nullptr;
@@ -134,6 +138,29 @@ void TestDatabase::unsafeProjectNamesRefused() {
   QVERIFY(!m_config->createProject("../Escaped").has_value());
   QVERIFY(!QFileInfo::exists(data + "/Escaped"));
   QVERIFY(!m_config->switchToProject("..").has_value());
+}
+
+// Lot 3: a summary HodeIA saved itself, then an import committing through
+// its own connection, is not "written by another process"; a summary another
+// connection saves still is.
+void TestDatabase::ownSummariesNotSeenAsExternal() {
+  QSignalSpy elsewhere(m_database, &DatabaseManager::summariesChangedElsewhere);
+  PaperSummary summary;
+  summary.title = QStringLiteral("Own");
+  QVERIFY(LibraryRepository(m_database->db())
+              .saveSummary("aaaa", summary, "{\"title\":\"Own\"}", "m"));
+  QTest::qWait(2600); // one check sees the own write alone
+
+  SqliteDb other; // an import's connection
+  QVERIFY(other.open(m_config->projectDbPath(m_config->lastProject())));
+  QVERIFY(other.exec("CREATE TABLE IF NOT EXISTS ImportProbe(x)"));
+  QTest::qWait(2600);
+  QCOMPARE(elsewhere.count(), 0);
+
+  summary.title = QStringLiteral("Agent");
+  QVERIFY(LibraryRepository(other).saveSummary("bbbb", summary,
+                                               "{\"title\":\"Agent\"}", "m"));
+  QVERIFY(elsewhere.wait(5000));
 }
 
 QTEST_MAIN(TestDatabase)

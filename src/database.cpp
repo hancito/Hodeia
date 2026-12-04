@@ -58,14 +58,32 @@ DatabaseManager::DatabaseManager(ConfigManager *config,
 void DatabaseManager::checkExternalChanges() {
   if (!m_db.isOpen())
     return;
+  // The summaries HodeIA writes through this connection (a summary run, a
+  // deletion) change the signature too: without taking them in, the next
+  // commit of another connection (an import) made them look written
+  // elsewhere.
+  const int64_t own = m_db.totalChanges();
+  const bool wroteOwn = own != m_ownChanges;
+  m_ownChanges = own;
   // Changes with every commit of another connection, including HodeIA's
   // own workers (an import): then compare the summaries only.
   const int64_t version = m_db.dataVersion();
-  if (version == m_dataVersion)
+  if (version == m_dataVersion) {
+    if (wroteOwn)
+      m_summariesSignature = LibraryRepository(m_db).summariesSignature();
     return;
+  }
   m_dataVersion = version;
-  if (LibraryRepository(m_db).summariesSignature() == m_summariesSignature)
+  const QString signature = LibraryRepository(m_db).summariesSignature();
+  if (signature == m_summariesSignature)
     return;
+  if (wroteOwn) {
+    // Both wrote since the last check: which changed the summaries is not
+    // known.  Reload quietly rather than report a write of our own.
+    m_summariesSignature = signature;
+    reloadModels();
+    return;
+  }
   qInfo() << "[Database] Summaries written by another process: reloading";
   reloadModels();
   emit summariesChangedElsewhere();
@@ -191,6 +209,7 @@ DatabaseManager::switchDatabaseLocked(const QString &dbPath) {
 
 void DatabaseManager::reloadModels() {
   m_summariesSignature = LibraryRepository(m_db).summariesSignature();
+  m_ownChanges = m_db.totalChanges();
   if (m_config)
     m_summaryModel->setZoteroPriority(m_config->zoteroPriority());
   m_summaryModel->loadAll();

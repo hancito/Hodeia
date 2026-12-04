@@ -78,6 +78,9 @@ public:
   /// PRAGMA data_version: changes when another connection (another thread's
   /// or process's) commits to the database; -1 on error.
   int64_t dataVersion();
+  /// Rows changed by this connection since it was opened (its own writes,
+  /// from any thread); 0 when closed.
+  int64_t totalChanges() const;
 
   // Prepare a statement for repeated use
   SqliteStatement prepare(const QString &sql);

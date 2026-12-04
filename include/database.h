@@ -120,5 +120,6 @@ private:
   QString m_ingestionTarget;
   QTimer *m_externalWatch = nullptr;
   int64_t m_dataVersion = -1;  ///< at the last check
+  int64_t m_ownChanges = 0;    ///< m_db.totalChanges() at the last check
   QString m_summariesSignature; ///< at the last reload
 };
