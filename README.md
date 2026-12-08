@@ -15,7 +15,7 @@ HodeIA helps you manage, summarize, and search through your collection of academ
 ## Features
 
 - **Local AI first**: HodeIA is built around a local-AI-first strategy, a performance-focused stack (C++, llama.cpp, Qt, SQLite) keeps it fast and lightweight. If you prefer, you can also point it at a model server (Ollama, LM Studio, or any OpenAI-compatible API) for faster inference.
-- **Import PDF papers**: Add individual files or whole folders. HodeIA extracts the text automatically, and falls back to OCR for scanned documents.
+- **Import PDF papers**: Add individual files or whole folders. HodeIA extracts the text automatically, and falls back to OCR for scanned documents and for unreadable text layers. Formulas the OCR cannot read are marked `[formula]`, and the models are shown the page image instead.
 - **Zotero**: Follow Zotero collections in a project; HodeIA proposes their new PDFs and imports the ones you pick. It only reads Zotero, never writes to it.
 - **Summarize your papers**: Get a structured summary per paper — title, authors, journal, year, topics, research objective, methodology, key findings, limitations, and a citable abstract.
 - **References & citations**: After a paper is summarized, HodeIA pulls the works it cites and the works that cite it from [OpenAlex](https://openalex.org), formatted as APA-style bibliographies.
@@ -98,9 +98,11 @@ The Windows folders: Claude Code `$env:USERPROFILE\.local\bin`, Codex `$env:LOCA
 3. Select the backend in **Models → Backend** and a model in **Active Model** (*default* lets the agent choose).
 4. Open **Query your library**, turn on **Agent mode**, click **New Conversation**. Conversations are kept in the project and resume where you left them.
 
-**What the agent can do.** It uses HodeIA's library tools (search, list of papers, summaries, pages, citations, saving a summary) and can search the web, for instance to find papers that are not in your library. HodeIA forbids everything else (shell commands, changing or deleting files), even when the agent's own settings allow it elsewhere. For Hermes Agent, HodeIA creates a `hodeia` Hermes profile limited to the web for this. Your questions, the agent's web searches and the passages it reads go to the agent's provider, under the terms of your account; an agent such as Qwen Code or Hermes Agent set up with a local model keeps everything on your machine.
+**What the agent can do.** It uses HodeIA's library tools (search, list of papers, summaries, pages and their images, citations, saving a summary, your other projects when you ask for them) and can search the web, for instance to find papers that are not in your library. HodeIA forbids everything else (shell commands, changing or deleting files), even when the agent's own settings allow it elsewhere. For Hermes Agent, HodeIA creates a `hodeia` Hermes profile limited to the web for this. Your questions, the agent's web searches and the passages it reads go to the agent's provider, under the terms of your account; an agent such as Qwen Code or Hermes Agent set up with a local model keeps everything on your machine.
 
-**HodeIA as an MCP server.** The same library tools are available to any MCP client (Claude Desktop, an editor...): register the command `Hodeia --mcp` (stdio). It serves the project open in HodeIA.
+**Project memory.** Each project keeps notes for the agents: its subject, its audience, your decisions and preferences. When you state something lasting, the agent proposes a note and HodeIA asks you to save it (you may reword it first). When you explicitly ask it to remember something, the agent saves the note at once and HodeIA shows it to you, to keep or remove. Every new conversation starts with these notes. **Project → Project Memory...** shows and edits them; they are a Markdown file, `memory.md`, in the project's folder. Clearing a project keeps its memory.
+
+**HodeIA as an MCP server.** The same library tools are available to any MCP client (Claude Desktop, an editor...): register the command `Hodeia --mcp` (stdio). It serves the project open in HodeIA, or another project when the agent names it, and the project memory too.
 
 ### Optional: OpenAlex API key
 

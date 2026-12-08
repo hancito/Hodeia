@@ -139,7 +139,7 @@
                         <article class="card">
                             <span class="icon" style="-webkit-mask-image: url(../assets/icons/file-pdf-regular-full.svg); mask-image: url(../assets/icons/file-pdf-regular-full.svg)" aria-hidden="true"></span>
                             <h3>Import de PDF</h3>
-                            <p>Ajoutez des fichiers isolés ou des dossiers entiers. Le texte est extrait automatiquement, avec repli sur l'OCR pour les documents numérisés.</p>
+                            <p>Ajoutez des fichiers isolés ou des dossiers entiers. Le texte est extrait automatiquement, avec repli sur l'OCR pour les documents numérisés et les couches texte illisibles. Les formules que l'OCR ne sait pas lire sont signalées, et les modèles reçoivent alors l'image de la page.</p>
                         </article>
                         <article class="card">
                             <span class="icon" style="-webkit-mask-image: url(../assets/icons/zotero.svg); mask-image: url(../assets/icons/zotero.svg)" aria-hidden="true"></span>
@@ -554,12 +554,19 @@
                         </li>
                     </ol>
                     <p class="note">
-                        L'agent travaille sur votre bibliothèque à travers les outils de HodeIA (recherche, liste des articles, résumés, pages, citations, enregistrement d'un
-                        résumé) et peut chercher sur le web, par exemple pour trouver des articles absents de votre bibliothèque. HodeIA lui interdit tout le reste (commandes,
+                        L'agent travaille sur votre bibliothèque à travers les outils de HodeIA (recherche, liste des articles, résumés, pages et leurs images, citations,
+                        enregistrement d'un résumé, vos autres projets quand vous le demandez) et peut chercher sur le web, par exemple pour trouver des articles absents de votre bibliothèque. HodeIA lui interdit tout le reste (commandes,
                         modification ou suppression de fichiers), même si les réglages de l'agent l'autorisent ailleurs ; pour Hermes Agent, HodeIA crée à cet effet un profil
                         <code>hodeia</code> limité au web. En revanche, vos questions, ses recherches web et les passages qu'il lit sont envoyés au fournisseur de l'agent
                         (Anthropic, OpenAI, Google...), selon les conditions de votre compte. Pour tout garder sur votre machine, configurez un agent comme Qwen Code ou Hermes Agent
                         avec un modèle local.
+                    </p>
+                    <p class="note">
+                        <strong>Mémoire du projet.</strong> Chaque projet garde des notes pour les agents : son sujet, son public, vos décisions et vos préférences. Quand vous
+                        dites quelque chose de durable, l'agent propose une note et HodeIA vous demande de l'enregistrer (vous pouvez la reformuler). Quand vous lui demandez
+                        explicitement de retenir quelque chose, l'agent l'enregistre aussitôt et HodeIA vous la montre, pour la garder ou la retirer. Chaque nouvelle conversation
+                        commence avec ces notes. <strong>Projet → Mémoire du projet...</strong> permet de les voir et de les modifier ; c'est un fichier Markdown,
+                        <code>memory.md</code>, dans le dossier du projet.
                     </p>
                 </div>
             </section>

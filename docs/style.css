@@ -200,6 +200,7 @@ th { background: var(--bg-alt); font-weight: 600; }
 tr:last-child td { border-bottom: none; }
 
 .note { color: var(--muted); margin-top: 2rem; }
+.note + .note { margin-top: 1rem; }
 
 /* Footer */
 .footer {

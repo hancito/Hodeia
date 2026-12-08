@@ -137,7 +137,7 @@
                         <article class="card">
                             <span class="icon" style="-webkit-mask-image: url(assets/icons/file-pdf-regular-full.svg); mask-image: url(assets/icons/file-pdf-regular-full.svg)" aria-hidden="true"></span>
                             <h3>Import PDF papers</h3>
-                            <p>Add single files or whole folders. Text is extracted automatically, with OCR fallback for scanned documents.</p>
+                            <p>Add single files or whole folders. Text is extracted automatically, with OCR fallback for scanned documents and unreadable text layers. Formulas the OCR cannot read are flagged, and the models then get the page image.</p>
                         </article>
                         <article class="card">
                             <span class="icon" style="-webkit-mask-image: url(assets/icons/zotero.svg); mask-image: url(assets/icons/zotero.svg)" aria-hidden="true"></span>
@@ -545,11 +545,18 @@
                         </li>
                     </ol>
                     <p class="note">
-                        The agent works on your library through HodeIA's tools (search, list of papers, summaries, pages, citations, saving a summary) and can search the web,
+                        The agent works on your library through HodeIA's tools (search, list of papers, summaries, pages and their images, citations, saving a summary,
+                        your other projects when you ask for them) and can search the web,
                         for instance to find papers that are not in your library. HodeIA forbids everything else (commands, changing or deleting files), even if the agent's own
                         settings allow it elsewhere; for Hermes Agent, HodeIA creates a <code>hodeia</code> profile limited to the web for this. However, your questions, its web
                         searches and the passages it reads are sent to the agent's provider (Anthropic, OpenAI, Google...), under the terms of your account. To keep everything on
                         your machine, set up an agent such as Qwen Code or Hermes Agent with a local model.
+                    </p>
+                    <p class="note">
+                        <strong>Project memory.</strong> Each project keeps notes for the agents: its subject, its audience, your decisions and preferences. When you say something
+                        lasting, the agent proposes a note and HodeIA asks you to save it (you may reword it). When you explicitly ask it to remember something, the agent saves it
+                        at once and HodeIA shows it to you, to keep or remove. Every new conversation starts with these notes. <strong>Project → Project Memory...</strong> shows
+                        and edits them; they are a Markdown file, <code>memory.md</code>, in the project's folder.
                     </p>
                 </div>
             </section>

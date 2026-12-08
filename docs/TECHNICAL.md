@@ -175,7 +175,9 @@ Hodeia/
 │   ├── zoterosync.cpp  zoterorepository.cpp  zoterocollectionmodel.cpp  zoterocontroller.cpp
 │   │                               # Zotero connector: what to propose, its tables, QML `zoteroController`
 │   ├── mcpserver.cpp  mcpstdio.cpp # MCP server (JSON-RPC over stdio) for `Hodeia --mcp`
-│   ├── mcplibrary.cpp              # The MCP library tools (search, list, summary, page, citations, save)
+│   ├── mcplibrary.cpp              # The MCP library tools (search, list, summary, page, page image, citations, save, projects, memory)
+│   ├── projectmemory.cpp           # A project's memory.md: notes served to agents, their proposals
+│   ├── projectmemorycontroller.cpp # Project memory for QML (`projectMemoryController`), file watcher
 │   ├── agentchatcontroller.cpp     # Agent mode: conversations with an agent (QML `agentChat`)
 │   ├── agentbackend.cpp            # "Agent" chat backend, agent profiles for QML, work folder
 │   ├── conversationrepository.cpp  # SQL of the Conversations tables
@@ -195,7 +197,7 @@ Hodeia/
 │
 ├── ui/                             # QML files
 │   ├── Main.qml                    # Main window (split view: paper list + detail)
-│   ├── RagWindow.qml               # Secondary window for RAG queries + history
+│   ├── RagWindow.qml               # Query window (classic queries, agent mode); independent of the main window, follows its project
 │   ├── DisplayPane.qml             # Paper detail: text / LaTeX / references / PDF tabs
 │   ├── SummaryDbPane.qml           # Paper list with search, sort, select, summarize
 │   ├── RagDbPane.qml               # Query history list
@@ -207,6 +209,8 @@ Hodeia/
 │   ├── ConversationListPane.qml    # Agent mode: list of conversations
 │   ├── ConversationPane.qml        # Agent mode: messages, tool steps, input
 │   ├── ZoteroWindow.qml            # Zotero: data folder, followed collections, new PDFs
+│   ├── ProjectMemoryWindow.qml     # Project memory: edit the notes served to agents
+│   ├── MemoryReviewWindow.qml      # Opens when an agent proposed or saved a memory note
 │   ├── IngestionDialog.qml  StatusBar.qml  ThemedWindow.qml  MessageBox.qml
 │   ├── Style.qml  Styled*.qml      # Shared look and the styled controls
 │   ├── Colors.qml                  # Singleton: theme color properties
@@ -460,7 +464,8 @@ build/deps/
 
 1. **File hashing** — MD5 computed per file for deduplication (parallelized via `QtConcurrent`).
 2. **Text extraction** — MuPDF's structured-text engine performs DFS traversal with column segmentation, paragraph breaks, dehyphenation, and clip preservation.
-3. **OCR fallback** — if a page yields < 100 characters, Tesseract runs at 300 DPI grayscale. APIs are cached per-thread to minimize initialization overhead.
+3. **OCR fallback** — Tesseract runs at 300 DPI grayscale when a page's text layer is too short (< 100 characters) or garbled: less than half of its text is readable (runs of 3+ letters or digits). Scanned books often carry an invisible text layer without a real Unicode mapping (U+FFFD, unrelated symbols). The layer is kept when the OCR reads even worse (maths, tables of contents score low but are still better). APIs are cached per-thread to minimize initialization overhead.
+   - **Maths** — the OCR turns formulas into symbol soup: `markFormulas()` replaces each unreadable run with `[formula]` (consecutive lines merged into one marker), keeping the prose around it. Such pages, and text-layer pages with large operators (∑ ∏ ∫ ∬ ∮ √), are flagged `has_math` in the page metadata: in **Reduced** visual mode their image is sent too, and the prompts tell the model to read a `[formula]` from the image, never to guess it.
 4. **Page images** — each page rendered as a 200 DPI PNG (`kPageImageDpi`), shown in the PDF tab; vision models receive them scaled down to `PageImage::kModelMaxPixels`. A page too large for 50 Mpx at its DPI (a poster, a plan, a crafted file) is rendered at fewer DPI, for the image and the OCR alike (`kMaxPagePixels`), and a PDF of more than 2000 pages is refused (`kMaxPages`): a page size declared in the file must not exhaust the memory.
 5. **Chunking** — words broken by line-wrap hyphens are rejoined, the text is split into sentences, and sentences are packed into ~1500-character chunks with a 200-character overlap. A per-character page map is kept aligned with the normalized text, so each chunk gets the exact page of its first *new* sentence (not of the overlap carried over from the previous chunk).
 6. **Embedding** — batches of 64 chunks sent through the E5 model; 384-dim vectors stored in the `chunks` (`vec0`) virtual table.
@@ -496,11 +501,34 @@ build/deps/
 
 ### HodeIA as an MCP server
 
-`Hodeia --mcp` starts a headless `QCoreApplication` that speaks MCP over stdin/stdout (`McpServer` + `McpStdioTransport`); logs go to stderr and `Hodeia-mcp.log` (rotated like `Hodeia.log`: `Hodeia-mcp.1.log`…), never to stdout. With `HODEIA_TEST_MODE` set it uses Qt's test folders (`QStandardPaths::setTestModeEnabled`): the tests never touch the user's settings, projects or logs. `McpLibrary` registers the tools: `search_library`, `list_papers`, `get_summary`, `get_page`, `get_citations` (read-only) and `save_summary` (the only write; it never replaces a summary unless asked). It follows the project open in HodeIA by reading `config.json` at every call, opens the project database as is (never created nor migrated) and loads the E5 embedder on the first search only. All SQL goes through the repositories, as in the app.
+`Hodeia --mcp` starts a headless `QCoreApplication` that speaks MCP over stdin/stdout (`McpServer` + `McpStdioTransport`); logs go to stderr and `Hodeia-mcp.log` (rotated like `Hodeia.log`: `Hodeia-mcp.1.log`…), never to stdout. With `HODEIA_TEST_MODE` set it uses Qt's test folders (`QStandardPaths::setTestModeEnabled`): the tests never touch the user's settings, projects or logs. `McpLibrary` registers the tools:
+
+| Tool | What it does |
+| --- | --- |
+| `search_library`, `list_papers`, `get_summary`, `get_citations` | Read the library |
+| `get_page` | A page's text; says where the text of each chunk starts and ends (`last_page` of the chunk, new imports only), and when it may read badly (OCR, `[formula]`) |
+| `get_page_image` | A page's image (MCP `image` content block), scaled down as for HodeIA's own models (`PageImage::scaledForModel`) |
+| `list_projects` | The projects, their paper count, and the one open in HodeIA |
+| `get_memory` | The project's memory (see [Project memory](#project-memory)) and the number of proposals waiting |
+| `save_summary` | Store a summary (never replaces one unless asked) |
+| `remember` | Propose a note for the project's memory, or save it at once with `user_asked` |
+
+By default a tool works on the project open in HodeIA (`config.json` is read at every call); every tool takes an optional `project` (a name, never a path) to work on another one, and its answer then says so. The server opens a project database as is (never created nor migrated) and loads the E5 embedder on the first search only. All SQL goes through the repositories, as in the app.
+
+### Project memory
+
+Notes on a project (its subject, audience, decisions, the user's preferences) given to the agents: a Markdown file, `Projects/<name>/memory.md`, that the user may edit by hand (`ProjectMemory`). Two sections, headings in English or French: **Memory** (served to the agents) and **Agent proposals** (`- [2026-12-08, model] text`, waiting for the user).
+
+- **Proposals** — `remember` only proposes: one paragraph (no heading can be injected), at most 500 characters, duplicates ignored. A note is served once the user saved it (its wording may be changed first).
+- **At the user's request** — when the user explicitly asked to remember something, the agent calls `remember` with `user_asked`: the note goes into Memory at once, with a hidden mark (`<!-- saved: date, model -->`) until the user keeps or removes it. The prompt forbids `user_asked` because of a paper, a page or a tool result; a note a crafted PDF slipped in still shows to the user at once.
+- **Served** — the in-app agent gets the Memory section in its system prompt (`Prompts::agentMemory`, at most 6000 characters, cut at a line), as notes and not instructions; `get_memory` reads the current one (a resumed session keeps the one it started with).
+- **Writes** — HodeIA and the MCP server (another process) both write it: each change re-reads the file under a lock file (`memory.md.lock`), then replaces it atomically (`QSaveFile`).
+- **In HodeIA** — `ProjectMemoryController` (QML `projectMemoryController`) watches the file: a proposal or a saved note opens `MemoryReviewWindow` at once (also at startup, or when a project with notes to review is opened); **Project → Project Memory...** (`ProjectMemoryWindow`) edits the Memory section or opens the file in the user's editor.
+- **Projects** — clearing a project keeps its memory; deleting it removes it with the folder.
 
 ### Agent mode
 
-`AgentChatController` (QML `agentChat`) holds one live `Agents::Connection` for the open conversation. Each session gets `SessionOptions` with HodeIA's system prompt, the `hodeia` MCP server (`Hodeia --mcp`), its tools pre-approved (`allowedTools`), `tools = false`, `web = true` and streaming. The agent's session id is stored with the conversation (`Conversations` table) and resumed when the conversation is reopened; when the agent cannot resume it, it gets the conversation so far as a transcript. The "Agent" chat backend (`AgentBackend`, used for summaries and classic queries) opens one session per request with `tools = false` and no web.
+`AgentChatController` (QML `agentChat`) holds one live `Agents::Connection` for the open conversation. Each session gets `SessionOptions` with HodeIA's system prompt (with the project's memory), the `hodeia` MCP server (`Hodeia --mcp`), its tools pre-approved (`allowedTools`), `tools = false`, `web = true` and streaming. The agent's session id is stored with the conversation (`Conversations` table) and resumed when the conversation is reopened; when the agent cannot resume it, it gets the conversation so far as a transcript. The "Agent" chat backend (`AgentBackend`, used for summaries and classic queries) opens one session per request with `tools = false` and no web.
 
 ### Connectors and profiles
 
