@@ -52,6 +52,9 @@ QString queryUserMessage(const QString &question, const QString &language);
 /* ── Agent chat (Query window, agent mode) ── */
 
 QString agentSystem(const QString &language);
+/// The project's memory (the notes the user validated) as a section of the
+/// agent's system prompt; empty if @p notes is.
+QString agentMemory(const QString &project, const QString &notes);
 /// The conversation so far, in front of a new message when the agent could
 /// not resume its session.  `turns` are "User: …" / "Assistant: …" lines.
 QString agentTranscript(const QStringList &turns);

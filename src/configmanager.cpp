@@ -607,11 +607,17 @@ std::expected<void, QString> ConfigManager::resetActiveProject() {
         tr("Active project directory does not exist: %1").arg(projectDir)};
   }
 
-  // Remove all contents
+  // Remove all contents but the project's memory (its subject, decisions,
+  // the user's preferences: not data of the papers), and its lock file,
+  // which an agent may hold right now.
+  const QString memory = QFileInfo(AppPaths::projectMemoryPath(name)).fileName();
+  const QStringList kept = {memory, memory + ".lock"};
   dir.setFilter(QDir::AllEntries | QDir::NoDotAndDotDot);
   const QFileInfoList entries = dir.entryInfoList();
   QStringList notRemoved;
   for (const QFileInfo &entry : entries) {
+    if (entry.isFile() && kept.contains(entry.fileName()))
+      continue;
     const bool removed = entry.isDir()
                              ? QDir(entry.absoluteFilePath()).removeRecursively()
                              : QFile::remove(entry.absoluteFilePath());

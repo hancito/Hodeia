@@ -5,6 +5,7 @@
 #include "libraryrepository.h"
 #include "localprompt.h"
 #include "mcplibrary.h"
+#include "projectmemory.h"
 #include "projectstore.h"
 #include "sqlitevec.h"
 #include "zoterorepository.h"
@@ -142,6 +143,7 @@ private slots:
   void getPageImage();
   void pageDoubts();
   void pageBounds();
+  void memory();
 
 private:
   QTemporaryDir *m_dir = nullptr;
@@ -594,4 +596,52 @@ void TestMcpLibrary::pageBounds() {
 }
 
 QTEST_GUILESS_MAIN(TestMcpLibrary)
+// remember only proposes: get_memory serves a note once the user accepted
+// it, and "project" reaches another project's memory.
+void TestMcpLibrary::memory() {
+  auto out = m_lib->getMemory({});
+  QVERIFY(out.has_value());
+  QVERIFY2(out->contains("Memory of project \"Lib\""), qPrintable(*out));
+  QVERIFY(out->contains("(No note yet.)"));
+
+  out = m_lib->remember({{"note", "Le cours vise des L2."}, {"model", "Opus"}});
+  QVERIFY(out.has_value());
+  QVERIFY(out->contains("Proposed for the memory of project \"Lib\""));
+  out = m_lib->getMemory({});
+  QVERIFY(!out->contains("Le cours vise des L2."));
+  QVERIFY(out->contains("1 proposal(s) wait"));
+
+  ProjectMemory file(m_dir->filePath("Projects/Lib/memory.md"), "Lib");
+  QCOMPARE(file.proposals().size(), 1);
+  QCOMPARE(file.proposals().first().author, QString("Opus"));
+  QVERIFY(file.accept("Le cours vise des L2.").has_value());
+  out = m_lib->getMemory({});
+  QVERIFY2(out->contains("- Le cours vise des L2."), qPrintable(*out));
+  QVERIFY(!out->contains("wait"));
+
+  // Empty notes are refused; another project gets its own file.
+  QVERIFY(!m_lib->remember({{"note", "  "}}).has_value());
+  makeOther(m_dir->path());
+  out = m_lib->remember({{"project", "Other"}, {"note", "Sondages."}});
+  QVERIFY(out.has_value());
+  QVERIFY(out->contains("project \"Other\""));
+  QCOMPARE(ProjectMemory(m_dir->filePath("Projects/Other/memory.md"), "Other")
+               .proposals()
+               .first()
+               .author,
+           QString("MCP agent"));
+  out = m_lib->getMemory({{"project", "Other"}});
+  QVERIFY(out->contains("(No note yet.)"));
+  QVERIFY(out->contains("not the one open in HodeIA"));
+
+  // Asked by the user: saved at once, served without its review mark.
+  out = m_lib->remember({{"note", "Cite in APA style."}, {"user_asked", true}});
+  QVERIFY(out.has_value());
+  QVERIFY(out->contains("Saved in the memory"));
+  out = m_lib->getMemory({});
+  QVERIFY2(out->contains("- Cite in APA style.\n"), qPrintable(*out));
+  QVERIFY(!out->contains("saved:"));
+  QCOMPARE(file.savedNotes().size(), 1);
+}
+
 #include "tst_mcplibrary.moc"

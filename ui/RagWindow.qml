@@ -7,8 +7,14 @@ ThemedWindow {
     id: ragwindow
     preferredWidth: 1200
     preferredHeight: 800
-    title: qsTr("HodeIA")
+    // Follows the project open in the main window (its history, its
+    // conversations): say which one.
+    title: qsTr("HodeIA - %1").arg(configManager.lastProject)
     visible: true
+    // Created with the main window as parent, which would make it transient
+    // for it: always stacked above it, so a dialog of the main window (Zotero,
+    // project memory) would open behind this one.  An independent window.
+    transientParent: null
     //icon.source: "qrc:/Resources/hodeia.png"
     // Signal to notify the main app that this window is closing
     signal closed

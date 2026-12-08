@@ -82,6 +82,7 @@ ThemedWindow {
         }
         onRequestDeleteProject: deleteConfirmDialog.open()
         onRequestClearProject: clearProjectDialog.open()
+        onRequestProjectMemory: projectMemoryDialog.open()
         onRequestDeleteModels: deleteModelDialog.open()
         onRequestModelDownload: {
             if (!modelDownloader.downloading && modelDownloader.isInstalled())
@@ -252,7 +253,7 @@ ThemedWindow {
         standardButtons: Dialog.Ok | Dialog.Cancel
         Label {
             width: clearProjectDialog.availableWidth
-            text: qsTr("Clear all data of project \"%1\"? Its papers, summaries and queries will be permanently removed; the empty project is kept.").arg(activeProject)
+            text: qsTr("Clear all data of project \"%1\"? Its papers, summaries and queries will be permanently removed; the empty project and its memory are kept.").arg(activeProject)
             wrapMode: Text.WordWrap
         }
         onAccepted: {
@@ -725,6 +726,25 @@ ThemedWindow {
         function onNewProposals(count) {
             if (!zoteroDialog.opened)
                 footerLabel.text = qsTr("Zotero: %n new PDF(s) to import (Zotero button in the toolbar)", "", count);
+        }
+    }
+
+    // Project memory: notes given to the agents
+    ProjectMemoryWindow {
+        id: projectMemoryDialog
+        onRequestReview: memoryReviewDialog.open()
+    }
+
+    // An agent proposed a note, or saved one the user asked it to: ask the
+    // user at once.
+    MemoryReviewWindow {
+        id: memoryReviewDialog
+    }
+    Connections {
+        target: projectMemoryController
+        function onNeedsReview() {
+            if (!memoryReviewDialog.opened && memoryReviewDialog.pending > 0)
+                memoryReviewDialog.open();
         }
     }
 

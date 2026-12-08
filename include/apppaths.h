@@ -23,6 +23,8 @@ bool isSafeName(const QString &name);
 QString projectsRoot();
 QString projectDbPath(const QString &projectName);
 QString projectImgPath(const QString &projectName);
+/// The project's memory, Projects/<name>/memory.md (ProjectMemory).
+QString projectMemoryPath(const QString &projectName);
 /// The user's model tree (Models/Embedders, Models/Summarizers).
 QString modelsRoot();
 QString embeddersPath();

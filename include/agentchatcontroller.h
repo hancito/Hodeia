@@ -77,8 +77,9 @@ public:
   /// Stop the agent (window closed).
   Q_INVOKABLE void closeAgent();
 
-  /// The instructions given to the agent in mode agentique.
-  static QString systemPrompt(const QString &language);
+  /// The instructions given to the agent in mode agentique, with the
+  /// memory of the active project.
+  QString systemPrompt(const QString &language) const;
   /// HodeIA's MCP server, as given to the agent.
   static Agents::McpServer hodeiaMcpServer();
   /// The conversation so far, for an agent that could not resume it.

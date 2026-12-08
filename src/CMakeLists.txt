@@ -29,6 +29,8 @@ add_library(HodeiaEngine STATIC
     ../include/zoterosync.h
     ../include/zoterocollectionmodel.h
     ../include/zoterocontroller.h
+    ../include/projectmemorycontroller.h
+    ../include/projectmemory.h
     ../include/summary.h
     ../include/query.h
     ../include/summaryproxymodel.h
@@ -85,6 +87,7 @@ add_library(HodeiaEngine STATIC
     configmanager.cpp
     database.cpp
     projectstore.cpp
+    projectmemory.cpp
     libraryrepository.cpp
     mcpserver.cpp
     mcpstdio.cpp
@@ -96,6 +99,7 @@ add_library(HodeiaEngine STATIC
     zoterosync.cpp
     zoterocollectionmodel.cpp
     zoterocontroller.cpp
+    projectmemorycontroller.cpp
     summary.cpp
     query.cpp
     summaryproxymodel.cpp
@@ -289,7 +293,8 @@ set_source_files_properties(../ui/Style.qml  PROPERTIES QT_QML_SINGLETON_TYPE TR
 set(_QML_FILES
     Colors.qml Fonts.qml Main.qml MyMenuBar.qml DisplayPane.qml
     SummaryDbPane.qml RagWindow.qml RagDbPane.qml QueryPane.qml
-    BackendWindow.qml MyToolBar.qml ZoteroWindow.qml
+    BackendWindow.qml MyToolBar.qml ZoteroWindow.qml ProjectMemoryWindow.qml
+    MemoryReviewWindow.qml
     ConversationListPane.qml ConversationPane.qml StyledSwitch.qml
     # Shared styled components (see Style.qml)
     Style.qml PopupBackground.qml CheckIndicator.qml StyledButton.qml
@@ -320,6 +325,8 @@ qt_add_qml_module(Hodeia
         ${CMAKE_SOURCE_DIR}/ui/BackendWindow.qml
         ${CMAKE_SOURCE_DIR}/ui/MyToolBar.qml
         ${CMAKE_SOURCE_DIR}/ui/ZoteroWindow.qml
+        ${CMAKE_SOURCE_DIR}/ui/ProjectMemoryWindow.qml
+        ${CMAKE_SOURCE_DIR}/ui/MemoryReviewWindow.qml
         ${CMAKE_SOURCE_DIR}/ui/ConversationListPane.qml
         ${CMAKE_SOURCE_DIR}/ui/ConversationPane.qml
         ${CMAKE_SOURCE_DIR}/ui/StyledSwitch.qml

@@ -9,6 +9,7 @@ MenuBar {
     signal requestSwitchProject(string projectName)
     signal requestDeleteProject
     signal requestClearProject
+    signal requestProjectMemory
     signal requestDeleteModels
     signal requestModelDownload
     signal requestOpenAlexApiKey
@@ -75,6 +76,10 @@ MenuBar {
                     }
                 }
             }
+        }
+        StyledMenuItem {
+            text: qsTr("Project Memory...")
+            onTriggered: menuBar.requestProjectMemory()
         }
         StyledMenuSeparator {}
         StyledMenuItem {

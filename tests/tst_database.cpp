@@ -5,6 +5,7 @@
 #include "configmanager.h"
 #include "database.h"
 #include "libraryrepository.h"
+#include "projectmemory.h"
 #include "sqlitedb.h"
 #include "summaryproxymodel.h"
 #include "summaryformat.h"
@@ -25,6 +26,7 @@ private slots:
   void cleanup();
 
   void clearReleasesBackgroundConnections();
+  void clearKeepsMemory();
   void operationBlocksProjectChanges();
   void operationWaitsForSwitch();
   void importBlocksDeleteAndClear();
@@ -66,6 +68,18 @@ void TestDatabase::clearReleasesBackgroundConnections() {
   QSignalSpy closing(m_database, &DatabaseManager::databaseClosing);
   QCOMPARE(m_database->clearActiveProject(), QString());
   QCOMPARE(closing.count(), 1);
+  QVERIFY(m_database->isOpen());
+}
+
+// Clearing a project removes its papers, not what the project is about.
+void TestDatabase::clearKeepsMemory() {
+  const QString project = m_config->lastProject();
+  ProjectMemory memory(AppPaths::projectMemoryPath(project), project);
+  QVERIFY(memory.setMemory("- The course is for L2."));
+  QVERIFY(memory.propose("Cite in APA style.", "Opus"));
+  QCOMPARE(m_database->clearActiveProject(), QString());
+  QCOMPARE(memory.memory(), QString("- The course is for L2."));
+  QCOMPARE(memory.proposals().size(), 1);
   QVERIFY(m_database->isOpen());
 }
 

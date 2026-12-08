@@ -24,6 +24,7 @@
 #include "agentguard.h"
 #include "agentprocess.h"
 #include "reindexcontroller.h"
+#include "projectmemorycontroller.h"
 #include "zoterocontroller.h"
 
 #include <QDateTime>
@@ -548,6 +549,9 @@ int main(int argc, char *argv[]) {
   // Conversations with an agent (mode agentique of the Query window).
   AgentChatController agentChat(&configManager, &databaseManager);
 
+  // The active project's memory (memory.md), served to the agents.
+  ProjectMemoryController projectMemoryController(&configManager);
+
   // Zotero connector (reads Zotero, imports through the ingestion)
   ZoteroController zoteroController(&configManager, &databaseManager,
                                     &engineController);
@@ -601,6 +605,8 @@ int main(int argc, char *argv[]) {
   engine.rootContext()->setContextProperty("reindexController",
                                            &reindexController);
   engine.rootContext()->setContextProperty("agentChat", &agentChat);
+  engine.rootContext()->setContextProperty("projectMemoryController",
+                                           &projectMemoryController);
   engine.rootContext()->setContextProperty("updateChecker", &updateChecker);
   engine.rootContext()->setContextProperty("updateInstaller", &updateInstaller);
   engine.rootContext()->setContextProperty("modelDownloader", &modelDownloader);

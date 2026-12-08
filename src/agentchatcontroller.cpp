@@ -7,7 +7,9 @@
 #include "configmanager.h"
 #include "database.h"
 #include "libraryrepository.h"
+#include "apppaths.h"
 #include "metadataresolver.h"
+#include "projectmemory.h"
 #include "zoterorepository.h"
 
 #include <QCoreApplication>
@@ -18,9 +20,10 @@ namespace {
 /// HodeIA's MCP tools (see McpLibrary::registerTools): the agent may use them
 /// without asking.  save_summary is the only write; it never replaces a
 /// summary unless asked to.
-const QStringList kTools{"list_projects", "search_library", "list_papers",
-                         "get_summary",   "get_page",       "get_page_image",
-                         "get_citations", "save_summary"};
+const QStringList kTools{"get_memory",    "remember",       "list_projects",
+                         "search_library", "list_papers",   "get_summary",
+                         "get_page",      "get_page_image", "get_citations",
+                         "save_summary"};
 constexpr const char *kServer = "hodeia";
 /// Title of a new conversation: the start of its first message.
 constexpr int kTitleLength = 60;
@@ -241,8 +244,14 @@ void AgentChatController::dropConnection() {
 
 /* ── A turn ────────────────────────────────────────────────────── */
 
-QString AgentChatController::systemPrompt(const QString &language) {
-  return Prompts::agentSystem(language);
+QString AgentChatController::systemPrompt(const QString &language) const {
+  // The memory as it is when the session starts (a resumed session keeps
+  // the one it started with; get_memory reads the current one).
+  const QString project = m_config->lastProject();
+  const ProjectMemory memory(AppPaths::projectMemoryPath(project), project,
+                             m_config->language());
+  return Prompts::agentSystem(language) +
+         Prompts::agentMemory(project, memory.forPrompt());
 }
 
 Agents::McpServer AgentChatController::hodeiaMcpServer() {
@@ -395,6 +404,10 @@ void AgentChatController::onEvent(const Agents::Event &event) {
       setStatus(tr("Reading a page..."));
     else if (tool.contains("list_projects"))
       setStatus(tr("Listing the projects..."));
+    else if (tool.contains("get_memory"))
+      setStatus(tr("Reading the project's memory..."));
+    else if (tool.contains("remember"))
+      setStatus(tr("Proposing a note for the project's memory..."));
     else if (tool.contains("get_summary"))
       setStatus(tr("Reading a summary..."));
     else if (tool.contains("list_papers"))

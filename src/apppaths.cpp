@@ -32,6 +32,10 @@ QString projectImgPath(const QString &projectName) {
   return projectsRoot() + "/" + projectName + "/IMG";
 }
 
+QString projectMemoryPath(const QString &projectName) {
+  return projectsRoot() + "/" + projectName + "/memory.md";
+}
+
 QString modelsRoot() { return dataDir() + "/Models"; }
 
 QString embeddersPath() { return modelsRoot() + "/Embedders"; }

@@ -54,6 +54,11 @@ public:
   std::expected<QJsonArray, QString> getPageImage(const QJsonObject &args);
   /// The projects, with their paper count and the one open in HodeIA.
   std::expected<QString, QString> listProjects(const QJsonObject &args);
+  /// The project's memory (memory.md): the notes the user validated.
+  std::expected<QString, QString> getMemory(const QJsonObject &args);
+  /// Propose a note for the project's memory; the user validates it in
+  /// HodeIA before it is served.
+  std::expected<QString, QString> remember(const QJsonObject &args);
   std::expected<QString, QString> getCitations(const QJsonObject &args);
   /// Store a summary the agent wrote (HodeIA's summary fields).  An existing
   /// summary is only replaced with "replace": true.
@@ -89,6 +94,7 @@ private:
   QString m_project; ///< project whose database is open
   QString m_activeProject; ///< project open in HodeIA (config.json)
   bool m_zoteroPriority = false; ///< config.json, read at each call
+  QString m_language;            ///< HodeIA's interface language (config.json)
   std::unique_ptr<SqliteVecManager> m_embeddings;
   bool m_modelLoaded = false;
 };

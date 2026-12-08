@@ -9,7 +9,20 @@ Dialog {
     property bool destructive: false
 
     modal: true
+    // Take the keyboard focus from the window behind (a Popup does not by
+    // default): what is typed goes to the dialog, not to the query field.
+    focus: true
     popupType: Popup.Item
+
+    // A dialog may open on its own (an agent proposed a memory note) while
+    // the user works in the other window: bring its window to the front.
+    onAboutToShow: {
+        const window = contentItem.Window.window;
+        if (window !== null && !window.active) {
+            window.raise();
+            window.requestActivate();
+        }
+    }
     padding: 16
     topPadding: 12
 
