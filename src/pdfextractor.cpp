@@ -402,7 +402,7 @@ QList<TextChunk> PdfExtractor::chunkDocumentText(
   //    its page can be resolved exactly.
   struct Sentence {
     QString text;
-    int page;
+    qsizetype offset; // of its first character in `text`
   };
   QList<Sentence> sentences;
   auto addSentence = [&](qsizetype from, qsizetype to) {
@@ -410,7 +410,7 @@ QList<TextChunk> PdfExtractor::chunkDocumentText(
       ++from;
     const QString s = text.mid(from, to - from).trimmed();
     if (!s.isEmpty())
-      sentences.append({s, pageAt(from)});
+      sentences.append({s, from});
   };
   {
     static const QRegularExpression sentRe(QStringLiteral("(?<=[.!?])\\s+"));
@@ -443,16 +443,23 @@ QList<TextChunk> PdfExtractor::chunkDocumentText(
 
   // A sentence longer than the limit (tables, reference lists, OCR without
   // punctuation) is cut at whitespace into pieces of about `target` tokens.
+  //    Each piece knows the pages of its first and last characters: a
+  //    sentence, so a chunk, can run onto the next page.
   struct Piece {
     QString text;
     int page;
+    int lastPage;
     int tokens;
   };
   QList<Piece> pieces;
+  auto pagesOf = [&](qsizetype offset, qsizetype length) {
+    return std::pair{pageAt(offset), pageAt(offset + qMax<qsizetype>(length, 1) - 1)};
+  };
   for (const auto &sent : sentences) {
     const int n = countTokens(sent.text);
     if (n <= hardMax) {
-      pieces.append({sent.text, sent.page, n});
+      const auto [first, last] = pagesOf(sent.offset, sent.text.length());
+      pieces.append({sent.text, first, last, n});
       continue;
     }
     const double charsPerToken = double(sent.text.length()) / n;
@@ -466,8 +473,10 @@ QList<TextChunk> PdfExtractor::chunkDocumentText(
           to = space;
       }
       const QString part = sent.text.mid(from, to - from).trimmed();
-      if (!part.isEmpty())
-        pieces.append({part, sent.page, countTokens(part)});
+      if (!part.isEmpty()) {
+        const auto [first, last] = pagesOf(sent.offset + from, to - from);
+        pieces.append({part, first, last, countTokens(part)});
+      }
       from = to;
     }
   }
@@ -489,6 +498,9 @@ QList<TextChunk> PdfExtractor::chunkDocumentText(
     tc.text = parts.join(' ');
     tc.paperHash = paperHash;
     tc.page = current[qMin(firstNew, int(current.size()) - 1)].page;
+    tc.lastPage = tc.page;
+    for (const auto &pc : current)
+      tc.lastPage = qMax(tc.lastPage, pc.lastPage);
     tc.chunkIdx = chunkIdx++;
     chunks.append(tc);
     maxEmitted = qMax(maxEmitted, currentTokens);
@@ -552,6 +564,10 @@ QList<TextChunk> PdfExtractor::chunkDocumentText(
           obj["has_math"] = true;
         if (meta.formulaLines > 0)
           obj["formula_lines"] = meta.formulaLines;
+        // The chunk runs onto the next page(s): its page's text, rebuilt
+        // from the chunks, holds the start of those pages.
+        if (chunk.lastPage > chunk.page)
+          obj["last_page"] = chunk.lastPage + 1;
 
         chunk.pageMetadata = QJsonDocument(obj).toJson(QJsonDocument::Compact);
       }

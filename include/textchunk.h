@@ -26,4 +26,5 @@ struct TextChunk {
   QString cleanTitle;
   QString citation;
   QString pageMetadata; ///< JSON metadata: figures, tables, scanned, etc.
+  int lastPage = 0; ///< 0-based page of its last character (>= page)
 };

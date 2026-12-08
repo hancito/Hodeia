@@ -92,12 +92,18 @@ McpServer::callTool(const QJsonObject &params) {
   for (const Tool &t : m_tools) {
     if (t.name != name)
       continue;
-    const auto out = t.call(params.value("arguments").toObject());
-    const QString text = out ? *out : out.error();
-    return QJsonObject{
-        {"content",
-         QJsonArray{QJsonObject{{"type", "text"}, {"text", text}}}},
-        {"isError", !out.has_value()}};
+    const QJsonObject args = params.value("arguments").toObject();
+    auto textBlock = [](const QString &text) {
+      return QJsonArray{QJsonObject{{"type", "text"}, {"text", text}}};
+    };
+    if (t.content) {
+      const auto out = t.content(args);
+      return QJsonObject{{"content", out ? *out : textBlock(out.error())},
+                         {"isError", !out.has_value()}};
+    }
+    const auto out = t.call(args);
+    return QJsonObject{{"content", textBlock(out ? *out : out.error())},
+                       {"isError", !out.has_value()}};
   }
   return std::unexpected(
       errorObject(kInvalidParams, QString("Unknown tool: %1").arg(name)));

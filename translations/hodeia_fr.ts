@@ -37,98 +37,108 @@
 <context>
     <name>AgentChatController</name>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="266"/>
+        <location filename="../src/agentchatcontroller.cpp" line="267"/>
         <source>The message could not be saved: %1</source>
         <translation>Le message n’a pas pu être enregistré : %1</translation>
     </message>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="278"/>
+        <location filename="../src/agentchatcontroller.cpp" line="279"/>
         <source>No agent can search the library: add Claude Code or another agent in the Backends window.</source>
         <translation>Aucun agent ne peut chercher dans la bibliothèque : ajoutez Claude Code ou un autre agent dans la fenêtre Backends.</translation>
     </message>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="293"/>
+        <location filename="../src/agentchatcontroller.cpp" line="294"/>
         <source>The conversation could not be created: %1</source>
         <translation>La conversation n’a pas pu être créée : %1</translation>
     </message>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="317"/>
+        <location filename="../src/agentchatcontroller.cpp" line="318"/>
         <source>The agent is working...</source>
         <translation>L’agent travaille…</translation>
     </message>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="332"/>
+        <location filename="../src/agentchatcontroller.cpp" line="333"/>
         <source>The agent backend &quot;%1&quot; is not available: check the Backends window.</source>
         <translation>Le backend d’agent « %1 » n’est pas disponible : vérifiez la fenêtre Backends.</translation>
     </message>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="358"/>
+        <location filename="../src/agentchatcontroller.cpp" line="359"/>
         <source>Starting the agent...</source>
         <translation>Démarrage de l’agent…</translation>
     </message>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="390"/>
+        <location filename="../src/agentchatcontroller.cpp" line="391"/>
         <source>Searching the library...</source>
         <translation>Recherche dans la bibliothèque…</translation>
     </message>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="392"/>
+        <location filename="../src/agentchatcontroller.cpp" line="393"/>
+        <source>Looking at a page...</source>
+        <translation>Examen d’une page…</translation>
+    </message>
+    <message>
+        <location filename="../src/agentchatcontroller.cpp" line="395"/>
         <source>Reading a page...</source>
         <translation>Lecture d’une page…</translation>
     </message>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="394"/>
+        <location filename="../src/agentchatcontroller.cpp" line="397"/>
+        <source>Listing the projects...</source>
+        <translation>Liste des projets…</translation>
+    </message>
+    <message>
+        <location filename="../src/agentchatcontroller.cpp" line="399"/>
         <source>Reading a summary...</source>
         <translation>Lecture d’un résumé…</translation>
     </message>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="396"/>
+        <location filename="../src/agentchatcontroller.cpp" line="401"/>
         <source>Listing the papers...</source>
         <translation>Liste des articles…</translation>
     </message>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="398"/>
+        <location filename="../src/agentchatcontroller.cpp" line="403"/>
         <source>Looking at the citations...</source>
         <translation>Examen des citations…</translation>
     </message>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="400"/>
+        <location filename="../src/agentchatcontroller.cpp" line="405"/>
         <source>Saving a summary...</source>
         <translation>Enregistrement d&apos;un résumé...</translation>
     </message>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="402"/>
+        <location filename="../src/agentchatcontroller.cpp" line="407"/>
         <source>Using %1...</source>
         <translation>Utilisation de %1…</translation>
     </message>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="406"/>
+        <location filename="../src/agentchatcontroller.cpp" line="411"/>
         <source>Thinking...</source>
         <translation>Réflexion…</translation>
     </message>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="409"/>
+        <location filename="../src/agentchatcontroller.cpp" line="414"/>
         <source>Writing the answer...</source>
         <translation>Rédaction de la réponse…</translation>
     </message>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="443"/>
+        <location filename="../src/agentchatcontroller.cpp" line="448"/>
         <source>The agent failed.</source>
         <translation>L’agent a échoué.</translation>
     </message>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="447"/>
+        <location filename="../src/agentchatcontroller.cpp" line="452"/>
         <source>(stopped)</source>
         <translation>(arrêté)</translation>
     </message>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="450"/>
-        <location filename="../src/agentchatcontroller.cpp" line="483"/>
+        <location filename="../src/agentchatcontroller.cpp" line="455"/>
+        <location filename="../src/agentchatcontroller.cpp" line="488"/>
         <source>Stopped before answering.</source>
         <translation>Arrêté avant de répondre.</translation>
     </message>
     <message>
-        <location filename="../src/agentchatcontroller.cpp" line="487"/>
+        <location filename="../src/agentchatcontroller.cpp" line="492"/>
         <source>Stopping...</source>
         <translation>Arrêt…</translation>
     </message>
@@ -2047,12 +2057,12 @@ Vérifiez que le fichier existe et n&apos;est pas utilisé par un autre programm
 <context>
     <name>PdfExtractor</name>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="146"/>
+        <location filename="../src/pdfextractor.cpp" line="271"/>
         <source>Text Recognition Unavailable</source>
         <translation>Reconnaissance de texte indisponible</translation>
     </message>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="147"/>
+        <location filename="../src/pdfextractor.cpp" line="272"/>
         <source>The OCR engine could not start, so scanned pages (images without text) cannot be read. Papers with selectable text are not affected.
 
 The language data may be missing from:
@@ -2067,28 +2077,28 @@ Les données de langue manquent peut-être dans :
 Réinstaller HodeIA devrait corriger le problème.</translation>
     </message>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="510"/>
+        <location filename="../src/pdfextractor.cpp" line="639"/>
         <source>invalid path</source>
         <translation>chemin invalide</translation>
     </message>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="521"/>
-        <location filename="../src/pdfextractor.cpp" line="527"/>
+        <location filename="../src/pdfextractor.cpp" line="650"/>
+        <location filename="../src/pdfextractor.cpp" line="656"/>
         <source>PDF reader initialisation failed</source>
         <translation>échec de l&apos;initialisation du lecteur PDF</translation>
     </message>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="535"/>
+        <location filename="../src/pdfextractor.cpp" line="664"/>
         <source>the file cannot be opened (damaged or not a PDF?)</source>
         <translation>le fichier ne peut pas être ouvert (endommagé ou pas un PDF ?)</translation>
     </message>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="543"/>
+        <location filename="../src/pdfextractor.cpp" line="672"/>
         <source>the pages cannot be read (damaged file?)</source>
         <translation>les pages ne peuvent pas être lues (fichier endommagé ?)</translation>
     </message>
     <message>
-        <location filename="../src/pdfextractor.cpp" line="550"/>
+        <location filename="../src/pdfextractor.cpp" line="679"/>
         <source>too many pages (%1; at most %2)</source>
         <translation>trop de pages (%1 ; %2 au maximum)</translation>
     </message>

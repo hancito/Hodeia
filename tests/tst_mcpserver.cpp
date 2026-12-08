@@ -53,6 +53,7 @@ private slots:
   void legacyToolsList();
   void toolCall();
   void toolError();
+  void toolContent();
   void unknownTool();
   void discover();
   void modernToolsList();
@@ -139,6 +140,39 @@ void TestMcpServer::toolError() {
   QCOMPARE(result["isError"].toBool(), true);
   QCOMPARE(result["content"].toArray()[0].toObject()["text"].toString(),
            QString("text is required"));
+}
+
+// A tool answering with more than text gives its content blocks as they are.
+void TestMcpServer::toolContent() {
+  McpServer server("1.0");
+  McpServer::Tool tool{"see", "See", "An image", QJsonObject{{"type", "object"}},
+                       {}};
+  tool.content = [](const QJsonObject &args)
+      -> std::expected<QJsonArray, QString> {
+    if (!args.contains("page"))
+      return std::unexpected(QString("page is required"));
+    return QJsonArray{QJsonObject{{"type", "text"}, {"text", "p. 1"}},
+                      QJsonObject{{"type", "image"},
+                                  {"data", "iVBORw0KGgo="},
+                                  {"mimeType", "image/png"}}};
+  };
+  server.addTool(std::move(tool));
+  QJsonObject result =
+      send(server, request(3, "tools/call",
+                           {{"name", "see"},
+                            {"arguments", QJsonObject{{"page", 1}}}}))["result"]
+          .toObject();
+  QCOMPARE(result["isError"].toBool(), false);
+  const QJsonArray content = result["content"].toArray();
+  QCOMPARE(content.size(), 2);
+  QCOMPARE(content[1].toObject()["type"].toString(), QString("image"));
+  QCOMPARE(content[1].toObject()["mimeType"].toString(), QString("image/png"));
+  // Its error is a text block, as for the other tools.
+  result = send(server, request(4, "tools/call", {{"name", "see"}}))["result"]
+               .toObject();
+  QCOMPARE(result["isError"].toBool(), true);
+  QCOMPARE(result["content"].toArray()[0].toObject()["text"].toString(),
+           QString("page is required"));
 }
 
 void TestMcpServer::unknownTool() {

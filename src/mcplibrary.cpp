@@ -3,6 +3,7 @@
 #include "apppaths.h"
 #include "citationformat.h"
 #include "libraryrepository.h"
+#include "localprompt.h"
 #include "mcpserver.h"
 #include "metadataresolver.h"
 #include "projectstore.h"
@@ -13,7 +14,10 @@
 #include "summarypromptbuilder.h"
 #include "zoterorepository.h"
 
+#include <QBuffer>
 #include <QDate>
+#include <QDir>
+#include <QImage>
 #include <QDebug>
 #include <QFile>
 #include <QJsonArray>
@@ -104,22 +108,32 @@ QString McpLibrary::outputLanguage() const {
                                                    : Prompts::kDefaultLanguage;
 }
 
-std::expected<void, QString> McpLibrary::openActiveProject() {
+std::expected<void, QString> McpLibrary::readConfig() {
   QFile file(m_paths.configFile);
   if (!file.open(QIODevice::ReadOnly))
     return std::unexpected(QStringLiteral(
         "HodeIA's settings were not found: start HodeIA once and open a "
         "project."));
   const QJsonObject config = QJsonDocument::fromJson(file.readAll()).object();
-  const QString project = config.value("lastProject").toString();
+  m_activeProject = config.value("lastProject").toString();
   // Like the app: Zotero's title, authors, year and journal first.
   m_zoteroPriority = config.value("zoteroPriority").toBool(false);
+  return {};
+}
+
+std::expected<void, QString> McpLibrary::openProject(const QJsonObject &args) {
+  if (auto r = readConfig(); !r)
+    return r;
+  const QString asked = args.value("project").toString().trimmed();
+  const QString project = asked.isEmpty() ? m_activeProject : asked;
   if (project.isEmpty())
-    return std::unexpected(
-        QStringLiteral("No project is active in HodeIA: open one there."));
+    return std::unexpected(QStringLiteral(
+        "No project is open in HodeIA: open one there, or name one with "
+        "\"project\" (list_projects lists them)."));
+  // A name only, never a path: it is joined to the projects folder.
   if (!AppPaths::isSafeName(project))
     return std::unexpected(
-        QStringLiteral("The active project's name is not valid."));
+        QString("\"%1\" is not a project name: use list_projects.").arg(project));
   if (project == m_project && m_db.isOpen())
     return {};
 
@@ -129,7 +143,11 @@ std::expected<void, QString> McpLibrary::openActiveProject() {
       m_paths.projectsRoot + "/" + project + "/" + project + ".db";
   if (!QFile::exists(path))
     return std::unexpected(
-        QString("The database of project \"%1\" was not found.").arg(project));
+        asked.isEmpty()
+            ? QString("The database of project \"%1\" was not found.")
+                  .arg(project)
+            : QString("No project is named \"%1\": use list_projects.")
+                  .arg(project));
   if (auto r = m_db.open(path); !r)
     return std::unexpected(QString("The database of project \"%1\" could not "
                                    "be opened: %2")
@@ -149,6 +167,17 @@ std::expected<void, QString> McpLibrary::openActiveProject() {
   m_project = project;
   qInfo() << "[MCP] Serving project" << project;
   return {};
+}
+
+QString McpLibrary::otherProjectNote() const {
+  if (m_project == m_activeProject)
+    return {};
+  // HodeIA turns marks into citations from the papers of the project open
+  // in it only.
+  return QString("(Project \"%1\", not the one open in HodeIA \"%2\": in "
+                 "HodeIA, cite its papers by authors, year and page, not by "
+                 "their marks.)\n")
+      .arg(m_project, m_activeProject);
 }
 
 std::expected<QString, QString> McpLibrary::resolvePaper(const QString &id) {
@@ -218,7 +247,7 @@ McpLibrary::searchLibrary(const QJsonObject &args) {
     return std::unexpected(QStringLiteral("query is required."));
   const int k =
       std::clamp(args.value("k").toInt(kDefaultResults), 1, kMaxResults);
-  if (auto r = openActiveProject(); !r)
+  if (auto r = openProject(args); !r)
     return std::unexpected(r.error());
 
   // Optional restriction to some papers, checked before loading the model.
@@ -267,7 +296,8 @@ McpLibrary::searchLibrary(const QJsonObject &args) {
   QString out = QString("%1 page(s) of %2 for \"%3\", most "
                         "relevant first. Cite them with their mark.\n")
                     .arg(pages.size())
-                    .arg(scope, query);
+                    .arg(scope, query) +
+                otherProjectNote();
   for (const PageContext &pc : pages) {
     out += "\n" + CitationFormat::pageMark(pc.paperHash, pc.displayPage()) +
            " " + MetadataResolver::paperLabel(pc).sourceForm() + ", p. " +
@@ -279,7 +309,7 @@ McpLibrary::searchLibrary(const QJsonObject &args) {
 
 std::expected<QString, QString>
 McpLibrary::listPapers(const QJsonObject &args) {
-  if (auto r = openActiveProject(); !r)
+  if (auto r = openProject(args); !r)
     return std::unexpected(r.error());
   const QString filter = args.value("filter").toString().trimmed();
   const LibraryRepository repo(m_db);
@@ -359,7 +389,7 @@ McpLibrary::listPapers(const QJsonObject &args) {
   const qsizetype end = qMin(lines.size(), qsizetype(offset) + limit);
   if (offset > 0 || end < lines.size())
     out += QString(", %1–%2 below").arg(offset + 1).arg(end);
-  out += ".\n\n";
+  out += ".\n" + otherProjectNote() + "\n";
   for (qsizetype i = offset; i < end; ++i)
     out += lines[i].text + "\n";
   if (end < lines.size())
@@ -372,7 +402,7 @@ McpLibrary::listPapers(const QJsonObject &args) {
 
 std::expected<QString, QString>
 McpLibrary::getSummary(const QJsonObject &args) {
-  if (auto r = openActiveProject(); !r)
+  if (auto r = openProject(args); !r)
     return std::unexpected(r.error());
   const auto hash = resolvePaper(args.value("paper").toString());
   if (!hash)
@@ -413,7 +443,7 @@ McpLibrary::getSummary(const QJsonObject &args) {
 }
 
 std::expected<QString, QString> McpLibrary::getPage(const QJsonObject &args) {
-  if (auto r = openActiveProject(); !r)
+  if (auto r = openProject(args); !r)
     return std::unexpected(r.error());
   const auto hash = resolvePaper(args.value("paper").toString());
   if (!hash)
@@ -437,15 +467,147 @@ std::expected<QString, QString> McpLibrary::getPage(const QJsonObject &args) {
                                chunks.first().citation) +
                          ", p. " + QString::number(page) +
                          QString(" (of %1)\n\n").arg(lastPage);
-  if (!pages.contains(page - 1))
-    return header + "(No text was extracted from this page: it may be blank "
-                    "or a figure.)\n";
-  return header + pages.value(page - 1) + "\n";
+  // A page's text is rebuilt from the chunks that start on it, and a chunk
+  // can run onto the next pages ("last_page", 1-based, since the import
+  // notes it): the start of a page may be in an earlier page's text, and
+  // its text may hold the start of the next pages.
+  QJsonObject meta;
+  int startsOn = 0; // earliest page whose text holds the start of this one
+  int runsTo = page; // last page this page's text reaches
+  for (const ChunkSearchResult &c : chunks) {
+    if (c.pageMetadata.isEmpty())
+      continue;
+    const QJsonObject m = QJsonDocument::fromJson(c.pageMetadata.toUtf8()).object();
+    const int lastPage = m.value("last_page").toInt(c.page + 1);
+    if (c.page == page - 1) {
+      if (meta.isEmpty())
+        meta = m;
+      runsTo = qMax(runsTo, lastPage);
+    } else if (c.page < page - 1 && lastPage >= page && startsOn == 0) {
+      startsOn = c.page + 1;
+    }
+  }
+  if (!pages.contains(page - 1)) {
+    if (startsOn > 0)
+      return header + otherProjectNote() +
+             QString("(The text of this page is at the end of the text of page "
+                     "%1: read it with get_page %1, or see this page with "
+                     "get_page_image.)\n")
+                 .arg(startsOn);
+    return header + otherProjectNote() +
+           "(No text was extracted from this page: it may be blank or a "
+           "figure. get_page_image shows it.)\n";
+  }
+  QStringList bounds;
+  if (startsOn > 0)
+    bounds << QString("the start of this page is at the end of the text of "
+                      "page %1 (get_page %1)")
+                  .arg(startsOn);
+  if (runsTo > page)
+    bounds << (runsTo == page + 1
+                   ? QString("the end of this text is the start of page %1")
+                         .arg(runsTo)
+                   : QString("the end of this text runs over pages %1 to %2")
+                         .arg(page + 1)
+                         .arg(runsTo));
+  const QString text = pages.value(page - 1);
+  QStringList doubts;
+  if (meta.value("scanned").toBool(false))
+    doubts << "its text was read by OCR, and may have errors";
+  if (text.contains("[formula]"))
+    doubts << "\"[formula]\" marks maths the OCR could not read";
+  else if (meta.value("has_math").toBool(false))
+    doubts << "it has maths (sums, integrals, roots) that the text flattens";
+  QString note;
+  if (!bounds.isEmpty())
+    note += "\n(Page boundaries: " + bounds.join("; ") +
+            ". get_page_image shows exactly what is on this page.)\n";
+  if (!doubts.isEmpty())
+    note += "\n(Check this page with get_page_image before relying on its "
+            "details: " +
+            doubts.join("; ") + ".)\n";
+  return header + otherProjectNote() + text + "\n" + note;
+}
+
+std::expected<QJsonArray, QString>
+McpLibrary::getPageImage(const QJsonObject &args) {
+  if (auto r = openProject(args); !r)
+    return std::unexpected(r.error());
+  const auto hash = resolvePaper(args.value("paper").toString());
+  if (!hash)
+    return std::unexpected(hash.error());
+  const int page = args.value("page").toInt(0);
+  // The page images of an import: IMG/<hash>_page_NNN.png (PdfExtractor).
+  const QString file = QString("%1/%2/IMG/%3_page_%4.png")
+                           .arg(m_paths.projectsRoot, m_project, *hash)
+                           .arg(page, 3, 10, QChar('0'));
+  QImage img;
+  if (page < 1 || !img.load(file)) {
+    const auto row = LibraryRepository(m_db).summary(*hash);
+    const int pageCount = row ? row->pagesNum : 0;
+    if (pageCount > 0 && (page < 1 || page > pageCount))
+      return std::unexpected(QString("%1 has %2 page(s): page must be between "
+                                     "1 and %2.")
+                                 .arg(CitationFormat::paperMark(*hash))
+                                 .arg(pageCount));
+    return std::unexpected(
+        QString("No image of page %1 of %2 was found: import the paper again "
+                "in HodeIA to make it.")
+            .arg(page)
+            .arg(CitationFormat::paperMark(*hash)));
+  }
+  // The size HodeIA sends its own models: the page images are 200 DPI.
+  img = PageImage::scaledForModel(img);
+  QByteArray png;
+  QBuffer buffer(&png);
+  if (!buffer.open(QIODevice::WriteOnly) || !img.save(&buffer, "PNG"))
+    return std::unexpected(QStringLiteral("The page image could not be read."));
+
+  const QString text = CitationFormat::pageMark(*hash, page) + " " +
+                       label(*hash) + ", p. " + QString::number(page) +
+                       QString(" (image, %1×%2)\n").arg(img.width()).arg(img.height()) +
+                       otherProjectNote();
+  return QJsonArray{QJsonObject{{"type", "text"}, {"text", text}},
+                    QJsonObject{{"type", "image"},
+                                {"data", QString::fromLatin1(png.toBase64())},
+                                {"mimeType", "image/png"}}};
+}
+
+std::expected<QString, QString>
+McpLibrary::listProjects(const QJsonObject &) {
+  if (auto r = readConfig(); !r)
+    return std::unexpected(r.error());
+  const QDir root(m_paths.projectsRoot);
+  QStringList lines;
+  for (const QString &name :
+       root.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
+    const QString path = root.filePath(name + "/" + name + ".db");
+    if (!AppPaths::isSafeName(name) || !QFile::exists(path))
+      continue;
+    QString line = "- " + name;
+    if (name == m_activeProject)
+      line += " (open in HodeIA)";
+    // Its own connection: the one of the tools stays on its project.
+    SqliteDb db;
+    if (auto r = db.open(path); !r)
+      line += ": cannot be opened.";
+    else if (ProjectStore::schemaVersion(db) != ProjectStore::currentVersion())
+      line += ": open it once in HodeIA to update its database.";
+    else if (const auto hashes = LibraryRepository(db).paperHashes())
+      line += QString(": %1 paper(s).").arg(hashes->size());
+    lines << line;
+  }
+  if (lines.isEmpty())
+    return QStringLiteral("HodeIA has no projects yet.");
+  return QString("%1 project(s). The tools read the one open in HodeIA "
+                 "unless given \"project\".\n")
+             .arg(lines.size()) +
+         lines.join("\n") + "\n";
 }
 
 std::expected<QString, QString>
 McpLibrary::getCitations(const QJsonObject &args) {
-  if (auto r = openActiveProject(); !r)
+  if (auto r = openProject(args); !r)
     return std::unexpected(r.error());
   const auto hash = resolvePaper(args.value("paper").toString());
   if (!hash)
@@ -542,7 +704,7 @@ QString missingFields(const QJsonObject &s) {
 
 std::expected<QString, QString>
 McpLibrary::saveSummary(const QJsonObject &args) {
-  if (auto r = openActiveProject(); !r)
+  if (auto r = openProject(args); !r)
     return std::unexpected(r.error());
   const auto hash = resolvePaper(args.value("paper").toString());
   if (!hash)
@@ -609,11 +771,27 @@ void McpLibrary::registerTools(McpServer &server) {
   auto bind = [this](Fn fn) {
     return [this, fn](const QJsonObject &a) { return (this->*fn)(a); };
   };
+  // Every tool reads one project: the one open in HodeIA, or the one named.
+  auto add = [&server](McpServer::Tool tool) {
+    QJsonObject properties = tool.inputSchema.value("properties").toObject();
+    properties["project"] = stringProp(
+        "Optional: the project to read, as list_projects names it. Omit for "
+        "the project open in HodeIA.");
+    tool.inputSchema["properties"] = properties;
+    server.addTool(std::move(tool));
+  };
 
   server.addTool(
+      {"list_projects", "List the projects",
+       "The user's HodeIA projects (each a library of papers), their paper "
+       "count, and the one open in HodeIA. Every other tool reads the open "
+       "one unless given \"project\".",
+       schema({}), bind(&McpLibrary::listProjects)});
+
+  add(
       {"search_library", "Search the library",
        "Semantic search over the text of every paper in the user's HodeIA "
-       "library (the project open in HodeIA). Returns the most relevant "
+       "library (the project open in HodeIA, or \"project\"). Returns the most relevant "
        "pages, each with its mark [@id:pN], the paper's authors, year and "
        "title, and the matching passages. Cite what you use with the marks.",
        schema({{"query", stringProp("What to look for, in natural language.")},
@@ -626,7 +804,7 @@ void McpLibrary::registerTools(McpServer &server) {
                                 kMaxPapers)}},
               {"query"}),
        bind(&McpLibrary::searchLibrary)});
-  server.addTool(
+  add(
       {"list_papers", "List the papers",
        "List the papers of the library with their id [@id], authors, year, "
        "title, journal, page count, and whether HodeIA has summarized them. "
@@ -642,20 +820,35 @@ void McpLibrary::registerTools(McpServer &server) {
                                      .arg(kDefaultPapers),
                                  1, kMaxListedPapers)}}),
        bind(&McpLibrary::listPapers)});
-  server.addTool(
+  add(
       {"get_summary", "Get a paper's summary",
        "The structured summary HodeIA generated for a paper: objective, "
        "methodology, findings, limitations, citable summary.",
        schema({{"paper", stringProp(kPaperIdHelp)}}, {"paper"}),
        bind(&McpLibrary::getSummary)});
-  server.addTool(
+  add(
       {"get_page", "Read a page",
        "The full extracted text of one page of a paper, to read a passage in "
-       "context or check a claim.",
+       "context or check a claim. Says when the text may read badly (OCR, "
+       "maths): then check it with get_page_image.",
        schema({{"paper", stringProp(kPaperIdHelp)},
                {"page", intProp("Page number, from 1.", 1, 100000)}},
               {"paper", "page"}),
        bind(&McpLibrary::getPage)});
+  {
+    McpServer::Tool image{
+        "get_page_image", "See a page",
+        "The image of one page of a paper, as printed. Use it when the text "
+        "of get_page is doubtful (get_page says so: OCR of a scan, \"[formula]"
+        "\" for maths it could not read) or to read a formula, table or "
+        "figure.",
+        schema({{"paper", stringProp(kPaperIdHelp)},
+                {"page", intProp("Page number, from 1.", 1, 100000)}},
+               {"paper", "page"}),
+        {}};
+    image.content = [this](const QJsonObject &a) { return getPageImage(a); };
+    add(std::move(image));
+  }
   {
     auto text = [](const QString &d) { return stringProp(d); };
     auto list = [](const QString &d) {
@@ -686,7 +879,7 @@ void McpLibrary::registerTools(McpServer &server) {
         {"title", "authors", "year", "researchObjective", "methodology",
          "coreFindingsAndSignificance", "criticalLimitations",
          "citableSummary"});
-    server.addTool(
+    add(
         {"save_summary", "Save a paper's summary",
          "Store the structured summary you wrote for a paper of the library, "
          "as HodeIA's own summaries: HodeIA lists it, shows it, exports it, "
@@ -709,7 +902,7 @@ void McpLibrary::registerTools(McpServer &server) {
                 {"paper", "summary"}),
          bind(&McpLibrary::saveSummary)});
   }
-  server.addTool(
+  add(
       {"get_citations", "Get a paper's citations",
        "The works a paper cites (references) and the works citing it "
        "(cited_by), from OpenAlex, as APA references with DOIs. Long lists "

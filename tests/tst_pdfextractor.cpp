@@ -179,6 +179,7 @@ private slots:
   void garbledTextLayer();
   void formulaLines();
   void mathInTextLayer();
+  void chunkOverPages();
   void damagedFile();
   void truncatedFile();
   void parallelJpxImages();
@@ -376,6 +377,25 @@ void TestPdfExtractor::mathInTextLayer() {
     if (c.page == 0)
       flagged = flagged || c.pageMetadata.contains("\"has_math\":true");
   QVERIFY(flagged);
+}
+
+void TestPdfExtractor::chunkOverPages() {
+  // A sentence that runs from page 1 onto page 2: the chunk starts on page 1
+  // and notes that it reaches page 2.
+  const QString path = writePdf(
+      "over.pdf",
+      {"The survey design weighs every unit by the inverse of its inclusion "
+       "probability, so that the estimator of the total stays unbiased and",
+       "its variance can be computed from the second order inclusion "
+       "probabilities of the design. A new sentence starts here."});
+  const ExtractionResult r = extract(path);
+  QVERIFY2(r.error.isEmpty(), qPrintable(r.error));
+  QVERIFY(!r.chunks.isEmpty());
+  const TextChunk &first = r.chunks.first();
+  QCOMPARE(first.page, 0);
+  QCOMPARE(first.lastPage, 1);
+  QVERIFY2(first.pageMetadata.contains("\"last_page\":2"),
+           qPrintable(first.pageMetadata));
 }
 
 void TestPdfExtractor::damagedFile() {

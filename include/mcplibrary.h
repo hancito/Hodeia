@@ -4,6 +4,7 @@
 #include "zoterosource.h"
 
 #include <QHash>
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QString>
 #include <expected>
@@ -13,8 +14,9 @@
 class McpServer;
 class SqliteVecManager;
 
-/// The MCP tools over the user's library, for the project active in HodeIA:
-/// search, list, summary, page text, citations (read-only), and saving a
+/// The MCP tools over the user's library: the projects, and in one of them
+/// (the one open in HodeIA unless a call names another, "project"): search,
+/// list, summary, page text and image, citations (read-only), and saving a
 /// summary the agent wrote (the only write).
 ///
 /// Runs in the `Hodeia --mcp` process, next to a possibly open GUI app:
@@ -47,6 +49,11 @@ public:
   std::expected<QString, QString> listPapers(const QJsonObject &args);
   std::expected<QString, QString> getSummary(const QJsonObject &args);
   std::expected<QString, QString> getPage(const QJsonObject &args);
+  /// The image of a page (the one HodeIA shows), to check a text that reads
+  /// badly: OCR, maths, tables, figures.  MCP content: a text and an image.
+  std::expected<QJsonArray, QString> getPageImage(const QJsonObject &args);
+  /// The projects, with their paper count and the one open in HodeIA.
+  std::expected<QString, QString> listProjects(const QJsonObject &args);
   std::expected<QString, QString> getCitations(const QJsonObject &args);
   /// Store a summary the agent wrote (HodeIA's summary fields).  An existing
   /// summary is only replaced with "replace": true.
@@ -55,9 +62,14 @@ public:
 private:
   /// HodeIA's output language (config.json), for the summaries.
   QString outputLanguage() const;
-  /// Open the database of the project active in HodeIA (reopened when it
-  /// changed since the last call).
-  std::expected<void, QString> openActiveProject();
+  /// Read config.json: the project open in HodeIA, zoteroPriority.
+  std::expected<void, QString> readConfig();
+  /// Open the database of the project a call names ("project"), else of the
+  /// one open in HodeIA (reopened when it changed since the last call).
+  std::expected<void, QString> openProject(const QJsonObject &args);
+  /// "" for the project open in HodeIA, else a sentence saying which
+  /// project the answer comes from, and how to cite it.
+  QString otherProjectNote() const;
   /// Full hash of the paper an id names (a hash prefix, possibly written as
   /// a mark "[@id]" or "[@id:p3]").
   std::expected<QString, QString> resolvePaper(const QString &id);
@@ -75,6 +87,7 @@ private:
   Paths m_paths;
   SqliteDb m_db;
   QString m_project; ///< project whose database is open
+  QString m_activeProject; ///< project open in HodeIA (config.json)
   bool m_zoteroPriority = false; ///< config.json, read at each call
   std::unique_ptr<SqliteVecManager> m_embeddings;
   bool m_modelLoaded = false;

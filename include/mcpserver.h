@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QList>
 #include <QObject>
@@ -31,13 +32,16 @@ public:
 
   /// A tool the server exposes.  `call` gets the call's arguments and
   /// returns the text result, or an error message (reported to the model
-  /// as a tool error, isError = true).
+  /// as a tool error, isError = true).  A tool that answers with more than
+  /// text (an image) sets `content` instead: the MCP content blocks.
   struct Tool {
     QString name;
     QString title;
     QString description;
     QJsonObject inputSchema;
     std::function<std::expected<QString, QString>(const QJsonObject &)> call;
+    std::function<std::expected<QJsonArray, QString>(const QJsonObject &)>
+        content = {};
   };
 
   explicit McpServer(QString serverVersion, QObject *parent = nullptr);

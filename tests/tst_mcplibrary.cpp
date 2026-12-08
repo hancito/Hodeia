@@ -3,6 +3,7 @@
 // papers, one summarized with OpenAlex data, one only ingested.
 
 #include "libraryrepository.h"
+#include "localprompt.h"
 #include "mcplibrary.h"
 #include "projectstore.h"
 #include "sqlitevec.h"
@@ -10,6 +11,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QImage>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QTemporaryDir>
@@ -87,6 +89,29 @@ void makeLibrary(const QString &dir) {
                   "VALUES ('" + kIngested + "', 'Carlin.pdf', 1)"));
 }
 
+/// A second project "Other" with one paper, its page 1 OCR'd with maths.
+void makeOther(const QString &dir) {
+  QDir().mkpath(dir + "/Projects/Other/IMG");
+  SqliteDb db;
+  QVERIFY(ProjectStore::open(db, dbPath(dir, "Other")).has_value());
+  SqliteStatement stmt = db.prepare(
+      "INSERT INTO chunks (embedding, paper_hash, page, chunk_idx, "
+      "chunk_text, citation, clean_title, page_metadata) "
+      "VALUES (vec_f32(?), ?, 0, 0, ?, 'Les sondages', 'Les sondages', ?)");
+  (void)stmt.bind(1, QByteArray(384 * int(sizeof(float)), '\0'));
+  (void)stmt.bind(2, QString("cccccccccccc3333333333333333333c"));
+  (void)stmt.bind(3, QString("La variance s'ecrit : [formula]"));
+  (void)stmt.bind(4, QString(R"({"page":1,"scanned":true,"has_math":true})"));
+  QVERIFY(stmt.exec().has_value());
+  QVERIFY(db.exec("INSERT INTO Summaries (paper_hash, title, pages_num) "
+                  "VALUES ('cccccccccccc3333333333333333333c', 'les_sondages', "
+                  "1)"));
+  QImage page(1654, 2339, QImage::Format_RGB888); // A4 at 200 DPI
+  page.fill(Qt::white);
+  QVERIFY(page.save(dir + "/Projects/Other/IMG/"
+                          "cccccccccccc3333333333333333333c_page_001.png"));
+}
+
 } // namespace
 
 class TestMcpLibrary : public QObject {
@@ -112,6 +137,11 @@ private slots:
   void otherSchemaVersion();
   void search();
   void zoteroPriority();
+  void listProjects();
+  void otherProject();
+  void getPageImage();
+  void pageDoubts();
+  void pageBounds();
 
 private:
   QTemporaryDir *m_dir = nullptr;
@@ -455,6 +485,112 @@ void TestMcpLibrary::search() {
   QVERIFY(!lib.searchLibrary({{"query", question}, {"papers", QJsonArray{"ffffff"}}})
                .has_value());
   QVERIFY(!lib.searchLibrary({{"query", question}, {"papers", "abc"}}).has_value());
+}
+
+void TestMcpLibrary::listProjects() {
+  makeOther(m_dir->path());
+  QDir().mkpath(m_dir->filePath("Projects/NoDb")); // a folder, no database
+  const auto out = m_lib->listProjects({});
+  QVERIFY(out.has_value());
+  QVERIFY2(out->contains("2 project(s)"), qPrintable(*out));
+  QVERIFY(out->contains("- Lib (open in HodeIA): 2 paper(s)."));
+  QVERIFY(out->contains("- Other: 1 paper(s)."));
+  QVERIFY(!out->contains("NoDb"));
+}
+
+// "project" reads another project than the one open in HodeIA, call by call.
+void TestMcpLibrary::otherProject() {
+  makeOther(m_dir->path());
+  auto out = m_lib->listPapers({{"project", "Other"}});
+  QVERIFY(out.has_value());
+  QVERIFY2(out->contains("Project \"Other\": 1 paper(s)"), qPrintable(*out));
+  QVERIFY(out->contains("not the one open in HodeIA \"Lib\""));
+  // Without it, back to the open project, without the note.
+  out = m_lib->listPapers({});
+  QVERIFY(out->contains("Project \"Lib\": 2 paper(s)"));
+  QVERIFY(!out->contains("not the one open"));
+  // Names only, never paths; an unknown name is not created.
+  out = m_lib->listPapers({{"project", "../Lib"}});
+  QVERIFY(!out.has_value());
+  QVERIFY(out.error().contains("is not a project name"));
+  out = m_lib->listPapers({{"project", "Gone"}});
+  QVERIFY(out.error().contains("No project is named \"Gone\""));
+  QVERIFY(!QFile::exists(dbPath(m_dir->path(), "Gone")));
+}
+
+void TestMcpLibrary::getPageImage() {
+  makeOther(m_dir->path());
+  auto out = m_lib->getPageImage(
+      {{"project", "Other"}, {"paper", "cccccc"}, {"page", 1}});
+  QVERIFY(out.has_value());
+  QCOMPARE(out->size(), 2);
+  const QJsonObject text = out->at(0).toObject();
+  QVERIFY(text["text"].toString().startsWith("[@cccccccccccc:p1]"));
+  const QJsonObject image = out->at(1).toObject();
+  QCOMPARE(image["type"].toString(), QString("image"));
+  QCOMPARE(image["mimeType"].toString(), QString("image/png"));
+  // Scaled down as HodeIA does for its own models.
+  QImage img;
+  QVERIFY(img.loadFromData(QByteArray::fromBase64(
+      image["data"].toString().toLatin1())));
+  QVERIFY(qint64(img.width()) * img.height() <= PageImage::kModelMaxPixels);
+  QVERIFY(img.height() > 1000); // an A4 page: ~797×1128
+  // A page past the end, and a paper without images.
+  out = m_lib->getPageImage(
+      {{"project", "Other"}, {"paper", "cccccc"}, {"page", 2}});
+  QVERIFY(!out.has_value());
+  QVERIFY2(out.error().contains("between 1 and 1"), qPrintable(out.error()));
+  out = m_lib->getPageImage({{"paper", "aaaaaa"}, {"page", 1}});
+  QVERIFY(!out.has_value());
+  QVERIFY2(out.error().contains("No image of page 1"), qPrintable(out.error()));
+}
+
+// get_page says when a page's text may read badly, and points to the image.
+void TestMcpLibrary::pageDoubts() {
+  makeOther(m_dir->path());
+  auto out = m_lib->getPage({{"project", "Other"}, {"paper", "cccccc"}, {"page", 1}});
+  QVERIFY(out.has_value());
+  QVERIFY2(out->contains("Check this page with get_page_image"), qPrintable(*out));
+  QVERIFY(out->contains("read by OCR"));
+  QVERIFY(out->contains("\"[formula]\" marks maths"));
+  // A page of plain text: no note.
+  out = m_lib->getPage({{"paper", "aaaaaa"}, {"page", 1}});
+  QVERIFY(!out->contains("get_page_image"));
+}
+
+// A chunk that runs onto the next page: get_page says where each page's
+// text really is.
+void TestMcpLibrary::pageBounds() {
+  {
+    SqliteDb db;
+    QVERIFY(ProjectStore::open(db, dbPath(m_dir->path(), "Lib")).has_value());
+    const QString hash = "dddddddddddd4444444444444444444d";
+    auto add = [&](int page, const QString &text, const QString &meta) {
+      SqliteStatement stmt = db.prepare(
+          "INSERT INTO chunks (embedding, paper_hash, page, chunk_idx, "
+          "chunk_text, citation, clean_title, page_metadata) "
+          "VALUES (vec_f32(?), ?, ?, ?, ?, 'T', 'T', ?)");
+      (void)stmt.bind(1, QByteArray(384 * int(sizeof(float)), '\0'));
+      (void)stmt.bind(2, hash);
+      (void)stmt.bind(3, page);
+      (void)stmt.bind(4, page);
+      (void)stmt.bind(5, text);
+      (void)stmt.bind(6, meta);
+      QVERIFY(stmt.exec().has_value());
+    };
+    add(0, "Page one, and the start of page two.", R"({"page":1,"last_page":2})");
+    add(2, "Page three.", R"({"page":3})");
+    QVERIFY(db.exec("INSERT INTO Summaries (paper_hash, title, pages_num) "
+                    "VALUES ('" + hash + "', 'd.pdf', 3)"));
+  }
+  auto page = [&](int n) {
+    return *m_lib->getPage({{"paper", "dddddd"}, {"page", n}});
+  };
+  QVERIFY2(page(1).contains("the end of this text is the start of page 2"),
+           qPrintable(page(1)));
+  QVERIFY2(page(2).contains("at the end of the text of page 1"),
+           qPrintable(page(2)));
+  QVERIFY(!page(3).contains("Page boundaries"));
 }
 
 QTEST_GUILESS_MAIN(TestMcpLibrary)

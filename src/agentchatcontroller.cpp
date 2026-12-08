@@ -18,7 +18,8 @@ namespace {
 /// HodeIA's MCP tools (see McpLibrary::registerTools): the agent may use them
 /// without asking.  save_summary is the only write; it never replaces a
 /// summary unless asked to.
-const QStringList kTools{"search_library", "list_papers", "get_summary", "get_page",
+const QStringList kTools{"list_projects", "search_library", "list_papers",
+                         "get_summary",   "get_page",       "get_page_image",
                          "get_citations", "save_summary"};
 constexpr const char *kServer = "hodeia";
 /// Title of a new conversation: the start of its first message.
@@ -388,8 +389,12 @@ void AgentChatController::onEvent(const Agents::Event &event) {
     const QString tool = event.text;
     if (tool.contains("search_library"))
       setStatus(tr("Searching the library..."));
+    else if (tool.contains("get_page_image"))
+      setStatus(tr("Looking at a page..."));
     else if (tool.contains("get_page"))
       setStatus(tr("Reading a page..."));
+    else if (tool.contains("list_projects"))
+      setStatus(tr("Listing the projects..."));
     else if (tool.contains("get_summary"))
       setStatus(tr("Reading a summary..."));
     else if (tool.contains("list_papers"))

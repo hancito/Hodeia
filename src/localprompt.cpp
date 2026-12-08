@@ -111,15 +111,18 @@ common_chat_params applyChatTemplate(const common_chat_templates *tmpls,
 /* ── PageImage ───────────────────────────────────────────────── */
 
 PageImage PageImage::forModel(const QImage &img) {
+  return fromQImage(scaledForModel(img));
+}
+
+QImage PageImage::scaledForModel(const QImage &img) {
   const qint64 pixels = static_cast<qint64>(img.width()) * img.height();
   if (pixels <= kModelMaxPixels)
-    return fromQImage(img);
+    return img;
   const double scale = std::sqrt(static_cast<double>(kModelMaxPixels) /
                                  static_cast<double>(pixels));
-  return fromQImage(img.scaled(static_cast<int>(img.width() * scale),
-                               static_cast<int>(img.height() * scale),
-                               Qt::IgnoreAspectRatio,
-                               Qt::SmoothTransformation));
+  return img.scaled(static_cast<int>(img.width() * scale),
+                    static_cast<int>(img.height() * scale),
+                    Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
 }
 
 PageImage PageImage::fromQImage(const QImage &img) {

@@ -31,6 +31,11 @@ struct PageImage {
   /// fromQImage() after scaling @p img down (never up, aspect ratio kept) to
   /// at most kModelMaxPixels.
   static PageImage forModel(const QImage &img);
+
+  /// @p img scaled down (never up, aspect ratio kept) to at most
+  /// kModelMaxPixels: what forModel() sends, as an image (the MCP server
+  /// sends it as a PNG).
+  static QImage scaledForModel(const QImage &img);
 };
 
 /// One page: OCR text paired with an optional rendered page image.
