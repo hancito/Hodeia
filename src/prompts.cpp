@@ -83,10 +83,14 @@ QString summarySystem(bool withImages, const QString &language) {
     steps << "The document is provided page by page. Each page's image (when "
              "available) precedes its extracted text."
           << "Use the images to gather broader context and verify data, "
-             "tables, and figures alongside the OCR text.";
+             "tables, and figures alongside the OCR text."
+          << "\"[formula]\" in the text marks maths the text recognition "
+             "could not read: read it from the page image.";
   } else {
     steps << "Read the provided text context extracted from the paper, "
-             "organized page by page.";
+             "organized page by page."
+          << "\"[formula]\" in the text marks maths the text recognition "
+             "could not read: do not guess it.";
   }
   steps << "And respond with high details following this structured schema "
            "and don't put icons:"
@@ -124,6 +128,9 @@ QString querySystem(const QString &language) {
              "Synthesize a cohesive, detailed, comprehensive response answering "
              "the user's query utilizing both\n"
              "the textual evidence and visual figures/tables/charts provided.\n"
+             "\"[formula]\" in the text marks maths the text recognition could "
+             "not read: read it from the page image when there is one, and "
+             "never guess it.\n"
              "\n"
              "Citations: each page context is labelled with a reference number "
              "in square brackets, e.g. [3].\n"

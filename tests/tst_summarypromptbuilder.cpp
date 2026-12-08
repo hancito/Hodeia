@@ -96,14 +96,15 @@ void TestSummaryPrompt::pagesRebuildTheText() {
 
 void TestSummaryPrompt::imagesByMode_data() {
   QTest::addColumn<int>("mode");
-  QTest::addColumn<QList<bool>>("withImage"); // per page 1, 2, 3
+  QTest::addColumn<QList<bool>>("withImage"); // per page 1 to 4
   QTest::newRow("full") << int(VisualMode::Full)
-                        << QList<bool>{true, true, true};
-  // Reduced: figure on page 1, table on page 3, nothing on page 2.
+                        << QList<bool>{true, true, true, true};
+  // Reduced: figure on page 1, table on page 3, unread maths on page 4,
+  // nothing on page 2.
   QTest::newRow("reduced") << int(VisualMode::Reduced)
-                           << QList<bool>{true, false, true};
+                           << QList<bool>{true, false, true, true};
   QTest::newRow("text only") << int(VisualMode::TextOnly)
-                             << QList<bool>{false, false, false};
+                             << QList<bool>{false, false, false, false};
 }
 
 void TestSummaryPrompt::imagesByMode() {
@@ -113,20 +114,21 @@ void TestSummaryPrompt::imagesByMode() {
   QTemporaryDir dir;
   QImage img(8, 8, QImage::Format_RGB888);
   img.fill(Qt::white);
-  for (int n = 1; n <= 3; ++n)
+  for (int n = 1; n <= 4; ++n)
     QVERIFY(img.save(dir.filePath(QString("h_page_%1.png")
                                       .arg(n, 3, 10, QChar('0')))));
 
   const QList<ChunkSearchResult> chunks = {
       chunk(0, "p1", R"({"has_figure": true})"),
       chunk(1, "p2", R"({"has_figure": false})"),
-      chunk(2, "p3", R"({"has_table": true})")};
+      chunk(2, "p3", R"({"has_table": true})"),
+      chunk(3, "p4 [formula]", R"({"has_math": true, "formula_lines": 2})")};
   const PromptPayload p =
       SummaryPrompt::build("h", chunks, VisualMode(mode), dir.path());
 
-  QCOMPARE(p.pageBlocks.size(), size_t(3));
+  QCOMPARE(p.pageBlocks.size(), size_t(4));
   bool any = false;
-  for (int i = 0; i < 3; ++i) {
+  for (int i = 0; i < 4; ++i) {
     QCOMPARE(!p.pageBlocks[i].visualContext.data.empty(), withImage[i]);
     any = any || withImage[i];
   }

@@ -72,7 +72,8 @@ PromptPayload build(const QString &paperHash,
             QJsonDocument::fromJson(c.pageMetadata.toUtf8()).object();
         if (meta.value("has_figure").toBool(false) ||
             meta.value("has_vector_graphics").toBool(false) ||
-            meta.value("has_table").toBool(false))
+            meta.value("has_table").toBool(false) ||
+            meta.value("has_math").toBool(false))
           pagesWithImage.insert(c.page);
       }
     }

@@ -177,6 +177,8 @@ private slots:
   void pageWithoutText();
   void garbledTextLayer_data();
   void garbledTextLayer();
+  void formulaLines();
+  void mathInTextLayer();
   void damagedFile();
   void truncatedFile();
   void parallelJpxImages();
@@ -233,6 +235,7 @@ void TestPdfExtractor::textPages() {
   QCOMPARE(r.pageCount, 2);
   QCOMPARE(r.pageMetadata.size(), 2);
   QVERIFY(!r.pageMetadata[0].isScanned);
+  QVERIFY(!r.pageMetadata[0].hasMath);
   QVERIFY(!r.chunks.isEmpty());
   QString all;
   for (const TextChunk &c : r.chunks)
@@ -319,6 +322,60 @@ void TestPdfExtractor::garbledTextLayer() {
   QVERIFY2(all.contains("choice", Qt::CaseInsensitive), qPrintable(all));
   QVERIFY2(!all.contains(QChar::ReplacementCharacter), qPrintable(all));
   QVERIFY2(!all.contains(QChar(0x00B1)), qPrintable(all)); // ±
+}
+
+void TestPdfExtractor::formulaLines() {
+  // Tesseract on a page of les_sondages.pdf: prose kept, maths marked.
+  const QString ocr = QStringLiteral(
+      "Il sort de tout cela la formule:\n"
+      "v= 2 (Yi-Y,)\n"
+      "\n"
+      "+5 5 (V.-\u0178Y)\n"
+      "m M-1 \u00aben\n"
+      "(5.10)\n"
+      "avec Y = T/N.\n"
+      "Bien que d\u2019un int\u00e9r\u00eat limit\u00e9, la formule (5.10) "
+      "montre qu\u2019on\n"
+      "114 Les sondages");
+  int lines = 0;
+  const QString marked = PdfExtractor::markFormulas(ocr, &lines);
+  QCOMPARE(marked,
+           QStringLiteral(
+               "Il sort de tout cela la formule:\n"
+               "\n"
+               "[formula]\n"
+               "(5.10)\n"
+               "avec [formula]\n"
+               "Bien que d\u2019un int\u00e9r\u00eat limit\u00e9, la "
+               "formule (5.10) montre qu\u2019on\n"
+               "114 Les sondages"));
+  QCOMPARE(lines, 4);
+  // Text without maths is left as it is.
+  const QString prose = QStringLiteral("A line of prose.\n\nAnother one, 12 %.");
+  QCOMPARE(PdfExtractor::markFormulas(prose, &lines), prose);
+  QCOMPARE(lines, 0);
+}
+
+void TestPdfExtractor::mathInTextLayer() {
+  // A sum in the text layer: flattened to text it loses its bounds, so the
+  // page is flagged for its image; one with only "=" and Greek is not.
+  const QString prose =
+      "The mean of the sample is computed over all the observations of the "
+      "survey, as the committee reviews the hybrid choice model. ";
+  const QString path = writePdf(
+      "math.pdf", {prose + "Mean: m = (1/n) \u2211 x_i for i = 1 to n. " + prose,
+                   prose + "Here \u03b1 = 0.05 and \u03bc \u2264 2. " + prose});
+  const ExtractionResult r = extract(path);
+  QVERIFY2(r.error.isEmpty(), qPrintable(r.error));
+  QCOMPARE(r.pageMetadata.size(), 2);
+  QVERIFY(!r.pageMetadata[0].isScanned);
+  QVERIFY(r.pageMetadata[0].hasMath);
+  QVERIFY(!r.pageMetadata[1].hasMath);
+  bool flagged = false;
+  for (const TextChunk &c : r.chunks)
+    if (c.page == 0)
+      flagged = flagged || c.pageMetadata.contains("\"has_math\":true");
+  QVERIFY(flagged);
 }
 
 void TestPdfExtractor::damagedFile() {

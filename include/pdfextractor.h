@@ -41,6 +41,13 @@ public:
   /// file cannot be read.
   static QString fileHash(const QUrl &fileUrl);
 
+  /// @p ocrText with its unreadable lines (Tesseract cannot read maths:
+  /// "V (1) = Z'PZ. Zi = Yil net P= (m-m =)") marked: in a line that is
+  /// mostly neither words nor numbers, the words stay and each run of the
+  /// rest becomes "[formula]"; a formula over several lines gets one marker.
+  /// @p lines (if given) gets the number of lines marked.
+  static QString markFormulas(const QString &ocrText, int *lines = nullptr);
+
 private:
   QList<TextChunk>
   chunkDocumentText(const QString &fullText, const QVector<quint16> &pageMap,

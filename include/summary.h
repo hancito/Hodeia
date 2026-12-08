@@ -17,6 +17,10 @@ struct PageMetadata {
   bool hasTable = false;  ///< Page contains table-like structure (heuristic)
   bool isScanned = false; ///< Page was OCR'd by Tesseract fallback
   int ocrChars = 0;       ///< Characters produced by OCR (0 = native text)
+  int formulaLines = 0;   ///< OCR lines that could not be read: maths, most
+                          ///< often, replaced by "[formula]"
+  bool hasMath = false;   ///< Maths that read badly as text: "[formula]"
+                          ///< lines, or sums, integrals, roots in the text
 };
 
 struct ExtractionResult {
