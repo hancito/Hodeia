@@ -14,8 +14,8 @@
 class SqliteVecManager;
 
 /// Text of a PDF for the library: MuPDF's layout-aware text, Tesseract OCR
-/// for the pages without text, page images for the PDF tab, and chunks
-/// sized for the embedding model.  No database, no Qt object: extract() is
+/// for the pages without readable text, page images for the PDF tab, and
+/// chunks sized for the embedding model.  No database, no Qt object: extract() is
 /// safe to call from several threads at once (one file each).
 class PdfExtractor {
   Q_DECLARE_TR_FUNCTIONS(PdfExtractor)

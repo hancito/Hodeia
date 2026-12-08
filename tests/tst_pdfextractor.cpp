@@ -114,6 +114,59 @@ QByteArray sizedPdf(int pages, int size) {
   return pdf;
 }
 
+/// A scanned page as many scanners make it: the image of the page under an
+/// invisible text layer (3 Tr) in a font whose encoding gives each
+/// character from '!' on one of @p glyphs in turn: names of no Unicode
+/// (MuPDF reads U+FFFD) or of unrelated symbols — text, none of it readable.
+QByteArray garbledScanPdf(const QImage &scan,
+                          const QList<QByteArray> &glyphs) {
+  const QImage gray = scan.convertToFormat(QImage::Format_Grayscale8);
+  QByteArray pixels;
+  for (int y = 0; y < gray.height(); ++y)
+    pixels += QByteArray(reinterpret_cast<const char *>(gray.constScanLine(y)),
+                         gray.width());
+  QByteArray differences;
+  for (int c = 33; c < 127; ++c)
+    differences += "/" + glyphs[c % glyphs.size()] + " ";
+  QByteArray text;
+  for (int line = 0; line < 4; ++line)
+    text += "(" + QByteArray("Garbled scanner text layer ").repeated(3) +
+            ") Tj T* ";
+  const QByteArray content =
+      "q 500 0 0 167 40 600 cm /Im0 Do Q BT 3 Tr /F1 10 Tf 12 TL 40 580 Td " +
+      text + "ET";
+  const QList<QByteArray> objects{
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << "
+      "/Font << /F1 4 0 R >> /XObject << /Im0 5 0 R >> >> /Contents 6 0 R >>",
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding << "
+      "/Type /Encoding /Differences [33 " + differences + "] >> >>",
+      "<< /Type /XObject /Subtype /Image /Width " +
+          QByteArray::number(gray.width()) + " /Height " +
+          QByteArray::number(gray.height()) +
+          " /ColorSpace /DeviceGray /BitsPerComponent 8 /Length " +
+          QByteArray::number(pixels.size()) + " >>\nstream\n" + pixels +
+          "\nendstream",
+      "<< /Length " + QByteArray::number(content.size()) + " >>\nstream\n" +
+          content + "\nendstream"};
+  QByteArray pdf = "%PDF-1.5\n";
+  QList<qsizetype> offsets;
+  for (int n = 0; n < objects.size(); ++n) {
+    offsets << pdf.size();
+    pdf += QByteArray::number(n + 1) + " 0 obj\n" + objects[n] + "\nendobj\n";
+  }
+  const qsizetype xref = pdf.size();
+  pdf += "xref\n0 " + QByteArray::number(objects.size() + 1) +
+         "\n0000000000 65535 f \n";
+  for (qsizetype off : offsets)
+    pdf += QByteArray::number(off).rightJustified(10, '0') + " 00000 n \n";
+  pdf += "trailer\n<< /Size " + QByteArray::number(objects.size() + 1) +
+         " /Root 1 0 R >>\nstartxref\n" + QByteArray::number(xref) +
+         "\n%%EOF\n";
+  return pdf;
+}
+
 } // namespace
 
 class TestPdfExtractor : public QObject {
@@ -122,6 +175,8 @@ class TestPdfExtractor : public QObject {
 private slots:
   void textPages();
   void pageWithoutText();
+  void garbledTextLayer_data();
+  void garbledTextLayer();
   void damagedFile();
   void truncatedFile();
   void parallelJpxImages();
@@ -220,6 +275,50 @@ void TestPdfExtractor::pageWithoutText() {
   for (const TextChunk &c : r.chunks)
     all += c.text + " ";
   QVERIFY2(all.contains("choice", Qt::CaseInsensitive), qPrintable(all));
+}
+
+void TestPdfExtractor::garbledTextLayer_data() {
+  QTest::addColumn<QList<QByteArray>>("glyphs");
+  QList<QByteArray> unmapped;
+  for (int c = 0; c < 94; ++c)
+    unmapped << "zz" + QByteArray::number(c);
+  QTest::newRow("U+FFFD") << unmapped;
+  QTest::newRow("symbols") << QList<QByteArray>{
+      "plusminus", "exclamdown", "section", "degree", "paragraph",
+      "currency", "brokenbar", "guillemotleft", "threequarters"};
+}
+
+void TestPdfExtractor::garbledTextLayer() {
+  // A text layer that cannot be read: OCR reads the page instead.
+  QFETCH(QList<QByteArray>, glyphs);
+  QImage img(1200, 400, QImage::Format_RGB888);
+  img.fill(Qt::white);
+  {
+    QPainter p(&img);
+    QFont font("DejaVu Sans");
+    font.setPixelSize(48);
+    p.setFont(font);
+    p.setPen(Qt::black);
+    p.drawText(QRect(20, 20, 1160, 360), Qt::TextWordWrap,
+               "Scanned page about latent variables and choice models");
+  }
+  const QString path = m_dir.filePath("garbled.pdf");
+  {
+    QFile f(path);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(garbledScanPdf(img, glyphs));
+  }
+  const ExtractionResult r = extract(path);
+  QVERIFY2(r.error.isEmpty(), qPrintable(r.error));
+  QCOMPARE(r.pageMetadata.size(), 1);
+  QVERIFY(r.pageMetadata[0].isScanned);
+  QVERIFY(r.pageMetadata[0].ocrChars > 0);
+  QString all;
+  for (const TextChunk &c : r.chunks)
+    all += c.text + " ";
+  QVERIFY2(all.contains("choice", Qt::CaseInsensitive), qPrintable(all));
+  QVERIFY2(!all.contains(QChar::ReplacementCharacter), qPrintable(all));
+  QVERIFY2(!all.contains(QChar(0x00B1)), qPrintable(all)); // ±
 }
 
 void TestPdfExtractor::damagedFile() {
