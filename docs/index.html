@@ -67,6 +67,7 @@
                 </a>
                 <nav>
                     <a href="#features">Features</a>
+                    <a href="#alternatives">Alternatives</a>
                     <a href="#getting-started">Getting started</a>
                     <a href="#models">Models</a>
                     <a href="#agent-mode">Agent mode</a>
@@ -253,35 +254,116 @@
                     <div class="grid">
                         <article class="card">
                             <h3>Everything stays with you</h3>
-                            <p>Text extraction, OCR, summaries, search and answers all run locally. Your library is a SQLite database in your own data folder.</p>
+                            <p>With a local model, text extraction, OCR, summaries, search and answers all run on your computer. Your library is a SQLite database in your own data folder.</p>
                         </article>
                         <article class="card">
                             <h3>Only what's needed goes out</h3>
                             <p>To find references, HodeIA sends a paper's <strong>title and authors</strong> to OpenAlex, never its content.</p>
                         </article>
                         <article class="card">
-                            <h3>No more limits</h3>
-                            <p>HodeIA can ingest your whole library: you are not limited to a number of papers. Your only limits are your available storage and your RAM.</p>
+                            <h3>You choose what goes out</h3>
+                            <p>
+                                Your papers only leave if the model runs elsewhere. With a remote server, the Anthropic API, or an agent linked to an online model through your subscription
+                                (Claude Code, Codex, Antigravity…), your questions and the excerpts the model reads go to that provider. An agent linked to a local model, such as Qwen Code or
+                                Hermes with Ollama, keeps everything on your computer; only its web searches go out. For confidential documents, choose a local model.
+                            </p>
                         </article>
                     </div>
-                    <h3 class="sub">Fast and native</h3>
+                </div>
+            </section>
+
+            <!-- Alternatives -->
+            <section id="alternatives" class="section alt">
+                <div class="container">
+                    <h2>HodeIA and other tools</h2>
                     <p class="section-lead">
-                        Built in C++ on top of Qt, llama.cpp, MuPDF, Tesseract and SQLite. HodeIA uses a software stack that prioritizes performance and a small memory footprint. HodeIA
-                        automatically uses the best available hardware, with no configuration.
+                        HodeIA works on your own library: the PDFs you import or follow in Zotero. It is free, open source, and runs on your computer. Here is what it can replace, and what
+                        it does not.
                     </p>
-                    <ul class="pills">
-                        <li>C++</li>
-                        <li>Qt 6</li>
-                        <li>llama.cpp</li>
-                        <li>MuPDF</li>
-                        <li>Tesseract</li>
-                        <li>SQLite + sqlite-vec</li>
-                    </ul>
+                    <div class="grid">
+                        <article class="card">
+                            <h3>No limit on papers</h3>
+                            <p>Import your whole library. No credits, no quota of pages or questions. Your only limits are your disk and your memory.</p>
+                        </article>
+                        <article class="card">
+                            <h3>With what you already have</h3>
+                            <p>
+                                No new subscription. Use a free local model, your Ollama or LM Studio server, your API key, or the agent you already use with your account: Claude Code, Codex,
+                                Antigravity, Qwen Code or Hermes. With a local model, nothing leaves your computer.
+                            </p>
+                        </article>
+                        <article class="card">
+                            <h3>Frugal by design</h3>
+                            <p>
+                                For each question, HodeIA finds only the useful pages of your library by semantic search and sends them in one go, instead of sending whole papers to the model again.
+                                Fewer tokens, faster answers, and small local models are enough.
+                            </p>
+                        </article>
+                        <article class="card">
+                            <h3>Fast and native</h3>
+                            <p>Written in C++, with llama.cpp built in: no server to start, no browser, a small memory footprint. HodeIA automatically uses your graphics card or your processor.</p>
+                            <ul class="pills">
+                                <li>C++</li>
+                                <li>Qt 6</li>
+                                <li>llama.cpp</li>
+                                <li>MuPDF</li>
+                                <li>Tesseract</li>
+                                <li>SQLite + sqlite-vec</li>
+                            </ul>
+                        </article>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>If you use…</th>
+                                    <th>HodeIA…</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>A chat with PDF tool</strong>: ChatPDF, AskYourPDF, ChatDOC, Humata, PDF.ai</td>
+                                    <td><strong>Replaces it.</strong> Ask questions about one paper or your whole library, with citations.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>An AI paper reader</strong>: SciSpace, Anara, Paperguide, Scholarcy</td>
+                                    <td><strong>Replaces it for your papers.</strong> Structured summaries, questions, references and the papers that cite them.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>NotebookLM</strong></td>
+                                    <td><strong>Replaces it for research papers.</strong> A summary per paper and answers in an academic style.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>A Zotero AI plugin</strong>: Beaver, llm-for-zotero, Zocrates, Zotero AI Reader</td>
+                                    <td>
+                                        <strong>Replaces it.</strong> HodeIA follows your Zotero collections and never writes to Zotero. Its semantic search finds the right passages even when you do not
+                                        use the paper's words, and it sends only those passages to the model.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>A local RAG app</strong>: AnythingLLM, GPT4All LocalDocs, Kotaemon, PaperQA2</td>
+                                    <td><strong>Replaces it for papers.</strong> OCR and formulas, summaries, references from OpenAlex, MCP tools for agents.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Elicit, Consensus, Undermind</strong></td>
+                                    <td>
+                                        <strong>Complements them.</strong> They search hundreds of millions of papers. HodeIA answers from the papers you have, and its agent mode can search the web for
+                                        the ones you lack.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Connected Papers, ResearchRabbit, Litmaps</strong></td>
+                                    <td><strong>Partly.</strong> HodeIA lists each paper's references and the works that cite it, without a citation graph.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="note">Names are trademarks of their owners. HodeIA is not affiliated with any of them.</p>
                 </div>
             </section>
 
             <!-- Getting started -->
-            <section id="getting-started" class="section alt">
+            <section id="getting-started" class="section">
                 <div class="container">
                     <h2>Getting started</h2>
                     <p class="section-lead">From your first PDF to your first question in a few minutes. Menu and button names are the ones shown in the English interface.</p>
@@ -349,7 +431,7 @@
             </section>
 
             <!-- Models -->
-            <section id="models" class="section">
+            <section id="models" class="section alt">
                 <div class="container">
                     <h2>Models</h2>
                     <p class="section-lead">
@@ -412,7 +494,7 @@
             </section>
 
             <!-- Agent mode -->
-            <section id="agent-mode" class="section alt">
+            <section id="agent-mode" class="section">
                 <div class="container">
                     <h2>Agent mode</h2>
                     <p class="section-lead">
@@ -562,7 +644,7 @@
             </section>
 
             <!-- Zotero -->
-            <section id="zotero" class="section">
+            <section id="zotero" class="section alt">
                 <div class="container">
                     <h2>Zotero</h2>
                     <p class="section-lead">
@@ -605,7 +687,7 @@
             </section>
 
             <!-- Download -->
-            <section id="download" class="section alt">
+            <section id="download" class="section">
                 <div class="container">
                     <h2>Download <span class="version" data-release-version hidden></span></h2>
                     <div class="grid two">
@@ -655,7 +737,7 @@ makepkg -si</code></pre>
             </section>
 
             <!-- FAQ -->
-            <section id="faq" class="section">
+            <section id="faq" class="section alt">
                 <div class="container narrow">
                     <h2>FAQ</h2>
                     <details>
@@ -663,6 +745,8 @@ makepkg -si</code></pre>
                         <p>
                             Not with a local model: everything runs on your machine. Only a paper's title and authors are sent to OpenAlex to find its references. If you configure a remote
                             model server, the paper text is sent to that server — pick one you trust, or host it yourself (Ollama, LM Studio).
+                            In agent mode, the agent's model is what matters: linked to an online model, it sends your questions and the excerpts it reads to that provider; linked to a
+                            local model, nothing goes out except its web searches.
                         </p>
                     </details>
                     <details>
@@ -692,6 +776,40 @@ makepkg -si</code></pre>
                         <p>No. OpenAlex is free without a key. An optional key (<strong>Settings → OpenAlex API Key...</strong>) raises the rate limits if you import many papers.</p>
                     </details>
                     <details>
+                        <summary>Does HodeIA replace Elicit or Consensus?</summary>
+                        <p>Not for finding new papers: Elicit and Consensus search huge paper databases. HodeIA answers from your library. That is where it replaces them: for free, with no limit on the number of papers, and with a local model your papers never leave your computer. To find papers you do not have, agent mode can search the web.</p>
+                    </details>
+                    <details>
+                        <summary>Does HodeIA replace Zotero?</summary>
+                        <p>No, it complements it. Zotero manages your references, your annotations and your citations in Word or LibreOffice. HodeIA reads your papers: it summarizes them and answers your questions with citations. It follows your Zotero collections and proposes their new PDFs, and never writes anything to Zotero.</p>
+                    </details>
+                    <details>
+                        <summary>How is it different from a Zotero AI plugin (Beaver, llm-for-zotero, Zocrates…)?</summary>
+                        <p>These plugins add an AI chat to Zotero. HodeIA is a separate app built for performance: written in C++, with llama.cpp built in, it runs local models without a server. Its semantic search finds the right passages even when your question does not use the paper's words, and only those passages are sent to the model. HodeIA also writes a structured summary of each paper, and fetches its references and the works that cite it.</p>
+                    </details>
+                    <details>
+                        <summary>How is it different from ChatPDF, SciSpace, Anara or Scholarcy?</summary>
+                        <p>These are online services: your PDFs are uploaded to their servers, and free use is limited. HodeIA runs on your computer, with no account or subscription and no limit on the number of papers. You ask questions about your whole library, not just one PDF at a time.</p>
+                    </details>
+                    <details>
+                        <summary>What about NotebookLM?</summary>
+                        <p>NotebookLM is an online Google service, with a limited number of sources per notebook. HodeIA is built for research papers: a structured summary per paper, academic-style answers with citations, and references and citing works from OpenAlex. And with a local model, nothing leaves your computer.</p>
+                    </details>
+                    <details>
+                        <summary>Why not AnythingLLM, GPT4All or another local RAG app?</summary>
+                        <p>They are made to query all kinds of documents. HodeIA is made for papers: OCR of scanned PDFs, unreadable formulas detected and the page image shown to the model, structured summaries, citations with pages, references from OpenAlex, Zotero sync, and MCP tools for agents.</p>
+                    </details>
+                    <details>
+                        <summary>What about Connected Papers, ResearchRabbit or Litmaps?</summary>
+                        <p>They draw citation graphs to discover papers. HodeIA lists each paper's references and the works that cite it, without a graph. They work well together: find papers with them, then read and query them with HodeIA.</p>
+                    </details>
+                    <details>
+                        <summary>Can HodeIA be used for more than papers, for example to prepare a course?</summary>
+                        <p>Yes. Import your textbooks and course materials as PDFs (up to 2000 pages per file) into a project for the course. Ask questions across all of them: “How do these three textbooks present Bayes' theorem?”, “What examples do they give of…?”. Answers cite each book with its pages, so you can find the passages and prepare your materials.</p>
+                        <p>For a book, preferably split the PDF by chapter: HodeIA will summarize each chapter, while a whole book often exceeds what a model can read at once. In agent mode, you can also ask for a lesson plan built from your books, or search the web for recent papers to add.</p>
+                        <p>The same goes for revising for an exam, preparing a thesis or a grant application, or exploring technical documentation in PDF.</p>
+                    </details>
+                    <details>
                         <summary>Is there a macOS version?</summary>
                         <p>Not yet. The build is prepared for Apple Silicon (Metal) but has not been tested or released.</p>
                     </details>
@@ -699,7 +817,7 @@ makepkg -si</code></pre>
             </section>
 
             <!-- Contribute -->
-            <section id="contribute" class="section alt">
+            <section id="contribute" class="section">
                 <div class="container">
                     <h2>Contribute</h2>
                     <p class="section-lead">HodeIA is free software and contributions are welcome.</p>

@@ -4,6 +4,8 @@
 
 HodeIA helps you manage, summarize, and search through your collection of academic papers. Import PDFs, get AI-generated structured summaries, pull their reference lists, and ask questions across your entire library.
 
+A **free, open-source and local alternative** to ChatPDF, SciSpace, NotebookLM or Scholarcy for your own papers, and to Elicit or Consensus when your questions are about the papers you already have. With a local model, the text of your papers never leaves your computer. See [HodeIA as an alternative](#hodeia-as-an-alternative).
+
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](https://opensource.org/licenses/AGPL-3.0)
 [![C++23](https://img.shields.io/badge/C++-23-blue.svg)]
 [![Platform: Linux · Windows](https://img.shields.io/badge/Platform-Linux%20%C2%B7%20Windows-green.svg)]
@@ -30,6 +32,24 @@ HodeIA helps you manage, summarize, and search through your collection of academ
 HodeIA organizes your research into **projects**. Each project is an isolated workspace with its own database and summaries, so you can keep a separate project per research topic, course, or grant.
 
 Full architecture, pipeline detail, database schema, and per-platform build instructions live in [docs/TECHNICAL.md](docs/TECHNICAL.md).
+
+---
+
+## HodeIA as an alternative
+
+HodeIA works on **your own library**: the PDFs you import or follow in Zotero. It is free, open source, and runs on your computer, with a local model or a server of your choice.
+
+| If you use... | HodeIA can... |
+| --- | --- |
+| **Chat with PDF tools**: ChatPDF, AskYourPDF, ChatDOC, Humata, PDF.ai | Replace them: ask questions across one paper or the whole library, with citations |
+| **Research PDF readers**: SciSpace, Anara, Paperguide, Scholarcy | Replace them for your own papers: structured summaries, questions, references and citing works |
+| **NotebookLM** | Replace it for research papers, with summaries per paper and answers in an academic style |
+| **Zotero AI plugins**: Beaver, llm-for-zotero, Zocrates, Zotero AI Reader | Replace them: HodeIA follows your Zotero collections, reads Zotero only and never writes to it |
+| **Local RAG apps**: AnythingLLM, GPT4All LocalDocs, Kotaemon, PaperQA2 | Replace them for papers: OCR and formulas, summaries, references from OpenAlex, MCP tools for agents |
+| **Elicit, Consensus, Undermind** | Complement them: these search hundreds of millions of papers; HodeIA answers from the papers you have, and its agent mode can search the web for the ones you lack |
+| **Connected Papers, ResearchRabbit, Litmaps** | Partly: HodeIA lists each paper's references and the works that cite it, without a citation graph |
+
+Names are trademarks of their owners. HodeIA is not affiliated with any of them.
 
 ---
 

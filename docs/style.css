@@ -93,8 +93,15 @@ code {
   color: var(--fg);
 }
 .brand:hover { text-decoration: none; }
-.nav nav { display: flex; gap: 1.4rem; }
-.nav nav a { color: var(--muted); font-weight: 500; }
+.nav nav { display: flex; gap: 0.9rem; margin-left: 1.5rem; }
+.nav nav a { color: var(--muted); font-weight: 500; font-size: 0.9rem; white-space: nowrap; }
+/* Between the phone layout and full width, the least needed links go first. */
+@media (max-width: 1150px) {
+  .nav nav a[href="#getting-started"], .nav nav a[href="#models"] { display: none; }
+}
+@media (max-width: 960px) {
+  .nav nav a[href="#agent-mode"], .nav nav a[href="#zotero"] { display: none; }
+}
 .nav nav a:hover { color: var(--fg); text-decoration: none; }
 
 /* Hero */
@@ -183,6 +190,7 @@ code {
 
 /* Table */
 .table-wrap { overflow-x: auto; }
+.grid + .table-wrap { margin-top: 2rem; }
 table {
   width: 100%;
   border-collapse: collapse;
@@ -219,7 +227,7 @@ tr:last-child td { border-bottom: none; }
   .hero-logo { order: -1; }
   .hero-logo img { max-width: 180px; }
   .nav nav a:not(.gh):not(.lang) { display: none; }
-  .nav nav { gap: 0.9rem; }
+  .nav nav { gap: 0.9rem; margin-left: 0; }
 }
 
 /* Language switcher */
