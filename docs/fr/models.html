@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script>
+            try {
+                var t = localStorage.getItem("hodeia-theme");
+                if (t) document.documentElement.setAttribute("data-theme", t);
+            } catch (e) {}
+        </script>
+        <title>Quel modèle d'IA locale pour résumer vos articles scientifiques ? — HodeIA</title>
+        <meta
+            name="description"
+            content="Choisissez le modèle de HodeIA : un modèle local GGUF (Qwen3.5, Gemma4) sur votre carte graphique ou votre processeur, Ollama, LM Studio, une API compatible OpenAI ou Anthropic, ou un agent. Modèles recommandés selon votre VRAM."
+        />
+        <link rel="canonical" href="https://hancito.github.io/Hodeia/fr/models" />
+        <link rel="alternate" hreflang="en" href="https://hancito.github.io/Hodeia/models" />
+        <link rel="alternate" hreflang="fr" href="https://hancito.github.io/Hodeia/fr/models" />
+        <link rel="alternate" hreflang="x-default" href="https://hancito.github.io/Hodeia/models" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="HodeIA" />
+        <meta property="og:url" content="https://hancito.github.io/Hodeia/fr/models" />
+        <meta property="og:title" content="Quel modèle d'IA locale pour résumer vos articles scientifiques ?" />
+        <meta property="og:description" content="Modèles locaux recommandés selon votre matériel, API compatibles OpenAI ou Anthropic, et agents." />
+        <meta property="og:image" content="https://hancito.github.io/Hodeia/assets/og-image.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="Logo et slogan de HodeIA" />
+        <meta property="og:locale" content="fr_FR" />
+        <meta property="og:locale:alternate" content="en_US" />
+        <meta name="twitter:card" content="summary_large_image" />
+
+        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#1e1e2e" media="(prefers-color-scheme: dark)" />
+        <link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png" />
+        <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+        <link rel="stylesheet" href="../style.css" />
+    </head>
+    <body>
+        <a class="skip" href="#backends">Aller au contenu</a>
+        <header class="nav">
+            <div class="container nav-inner">
+                <a class="brand" href="./">
+                    <img src="../assets/favicon-64.png" alt="" width="32" height="32" />
+                    <span>HodeIA</span>
+                </a>
+                <nav>
+                    <a href="./#features">Fonctionnalités</a>
+                    <a href="alternatives">Alternatives</a>
+                    <a href="./#getting-started">Bien commencer</a>
+                    <a href="models" aria-current="page">Modèles</a>
+                    <a href="./#agent-mode">Mode agentique</a>
+                    <a href="./#zotero">Zotero</a>
+                    <a href="./#download">Téléchargement</a>
+                    <a href="./#faq">FAQ</a>
+                    <a href="https://github.com/hancito/Hodeia" class="gh">GitHub</a>
+                    <a href="../models" class="lang" hreflang="en" lang="en" title="English version">EN</a>
+                    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Basculer entre thème clair et sombre" title="Basculer entre thème clair et sombre">
+                        <span class="sun" aria-hidden="true">☀</span><span class="moon" aria-hidden="true">☾</span>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <main id="top">
+            <!-- En-tête -->
+            <section class="hero">
+                <div class="container">
+                    <h1>Quel modèle pour <span class="accent">résumer et interroger vos articles ?</span></h1>
+                    <p class="lead">
+                        HodeIA fait tourner les modèles directement sur votre carte graphique ou votre processeur, sans serveur. Il peut aussi utiliser une API compatible OpenAI ou
+                        Anthropic (Ollama, LM Studio, un fournisseur en ligne...) ou un agent installé sur votre ordinateur. Vous pouvez en configurer plusieurs et passer de l'un à l'autre.
+                    </p>
+                    <div class="cta">
+                        <a class="btn primary" href="#recommended">Modèles recommandés</a>
+                        <a class="btn" href="./">Découvrir HodeIA</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Backends -->
+            <section id="backends" class="section alt">
+                <div class="container">
+                    <h2>Trois façons de faire tourner l'IA</h2>
+                    <div class="grid">
+                        <article class="card">
+                            <h3>Local (llama.cpp)</h3>
+                            <p>Un modèle GGUF sur votre carte graphique (CUDA ou Vulkan) ou votre processeur. Gratuit, et rien ne quitte votre ordinateur.</p>
+                        </article>
+                        <article class="card">
+                            <h3>API compatible OpenAI ou Anthropic</h3>
+                            <p>
+                                Ollama, LM Studio, ou tout serveur et fournisseur compatible avec l'API d'OpenAI ou d'Anthropic, sur votre machine, votre réseau ou en ligne, avec votre clé
+                                si besoin. Le texte envoyé au modèle part chez ce serveur.
+                            </p>
+                        </article>
+                        <article class="card">
+                            <h3>Agent</h3>
+                            <p>Claude Code, Codex, Antigravity, Qwen Code ou Hermes, avec votre propre compte. Voir le <a href="agents">mode agentique</a>.</p>
+                        </article>
+                    </div>
+                    <p class="note">
+                        Tout se règle dans le menu <strong>Modèles</strong> : <strong>Ajouter un modèle local...</strong> pour un fichier GGUF, <strong>Gérer les backends...</strong>
+                        pour une API compatible OpenAI ou Anthropic, ou un agent (nom, API, adresse ou agent, clé optionnelle, puis <strong>Vérifier la connexion</strong>), et
+                        <strong>Modèles → Backend</strong> pour choisir celui à utiliser. Le modèle en cours se choisit dans la liste <strong>Modèle actif</strong> de la barre d'outils.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Modèles recommandés -->
+            <section id="recommended" class="section">
+                <div class="container">
+                    <h2>Modèles locaux recommandés</h2>
+                    <p class="section-lead">
+                        Au premier démarrage, si aucun modèle local n'est disponible, HodeIA vous propose de télécharger un petit modèle <strong>Qwen3.5-0.8B</strong> (766 Mo). Vous pouvez aussi le
+                        faire plus tard avec <strong>Modèles → Télécharger le modèle par défaut...</strong>. Ce modèle est proposé pour débuter ; il n'est pas vraiment recommandé.
+                        Pour des résumés corrects sur une machine modeste, utilisez les modèles 2B indiqués dans le tableau ci-dessous. Ces modèles ont été testés avec HodeIA.
+                    </p>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Modèle</th>
+                                    <th>Taille (Q4)</th>
+                                    <th>VRAM / RAM min.</th>
+                                    <th>Idéal pour</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><a href="https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/tree/main">Qwen3.5-2B</a></td>
+                                    <td>~1,4 Go</td>
+                                    <td>~6 Go</td>
+                                    <td>Matériel modeste, GPU intégré</td>
+                                </tr>
+                                <tr>
+                                    <td><a href="https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/tree/main">Gemma4-2B</a></td>
+                                    <td>~3 Go</td>
+                                    <td>~6 Go</td>
+                                    <td>GPU intégré, meilleur que le 0.8B</td>
+                                </tr>
+                                <tr>
+                                    <td><a href="https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/tree/main">Qwen3.5-4B</a></td>
+                                    <td>~2,5 Go</td>
+                                    <td>~6 Go</td>
+                                    <td>Résumés au quotidien</td>
+                                </tr>
+                                <tr>
+                                    <td><a href="https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/tree/main">Gemma4-4B</a></td>
+                                    <td>~6 Go</td>
+                                    <td>~8 Go</td>
+                                    <td>Bon raisonnement polyvalent</td>
+                                </tr>
+                                <tr>
+                                    <td><a href="https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/tree/main">Qwen3.5-9B</a></td>
+                                    <td>~5 Go</td>
+                                    <td>~8 Go</td>
+                                    <td>Haute qualité, GPU dédié</td>
+                                </tr>
+                                <tr>
+                                    <td><a href="https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/tree/main">Gemma4-12B</a></td>
+                                    <td>~7 Go</td>
+                                    <td>~12 Go</td>
+                                    <td>Meilleure qualité, 12 Go de VRAM ou plus</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="note">
+                        Choisissez le plus gros modèle que votre mémoire peut contenir. Les tailles sont données en quantification Q4 (Q4_K_XL), le meilleur compromis entre qualité et
+                        taille ; si vous avez de la VRAM en réserve, les versions Q5, Q6 ou Q8 du même modèle sont plus précises. Une machine sans carte graphique peut faire tourner les
+                        modèles 2B et 4B, plus lentement.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Ajouter un modèle -->
+            <section id="add" class="section alt">
+                <div class="container narrow">
+                    <h2>Ajouter un modèle local</h2>
+                    <ol>
+                        <li>
+                            Téléchargez un fichier <strong>GGUF</strong> depuis <a href="https://huggingface.co">Hugging Face</a>. <a href="https://huggingface.co/unsloth">Unsloth AI</a>
+                            publie les familles <a href="https://huggingface.co/collections/unsloth/qwen35">Qwen3.5</a> et <a href="https://huggingface.co/collections/unsloth/gemma-4">Gemma4</a>.
+                            Prenez aussi son fichier <strong>MMProj</strong> si vous voulez que le modèle voie les images des pages (figures, tableaux, formules).
+                        </li>
+                        <li>Ajoutez-le avec <strong>Modèles → Ajouter un modèle local...</strong> : le fichier GGUF, plus son fichier MMProj optionnel.</li>
+                        <li>Choisissez-le dans la liste <strong>Modèle actif</strong>. HodeIA utilise automatiquement le meilleur matériel disponible, sans configuration.</li>
+                    </ol>
+                    <div class="cta">
+                        <a class="btn primary" href="./#download">Télécharger HodeIA</a>
+                        <a class="btn" href="./#getting-started">Bien commencer</a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <div class="container">
+                <p>
+                    HodeIA est un logiciel libre distribué sous licence
+                    <a href="https://github.com/hancito/Hodeia/blob/master/LICENSE">GNU AGPL-3.0</a>. Mentions des composants tiers :
+                    <a href="https://github.com/hancito/Hodeia/blob/master/NOTICE">NOTICE</a>. Icônes : <a href="https://fontawesome.com">Font Awesome</a> (CC BY 4.0).
+                </p>
+                <p>
+                    <a href="https://github.com/hancito/Hodeia">GitHub</a> · <a href="https://github.com/hancito/Hodeia/blob/master/docs/TECHNICAL.md">Documentation technique</a> ·
+                    <a href="https://github.com/hancito/Hodeia/issues">Signaler un problème</a>
+                </p>
+            </div>
+        </footer>
+
+        <script src="../site.js" defer></script>
+    </body>
+</html>

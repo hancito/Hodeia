@@ -209,6 +209,7 @@ tr:last-child td { border-bottom: none; }
 
 .note { color: var(--muted); margin-top: 2rem; }
 .note + .note { margin-top: 1rem; }
+.note + .cta { margin-top: 1rem; }
 
 /* Footer */
 .footer {

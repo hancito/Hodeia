@@ -11,4 +11,44 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://hancito.github.io/Hodeia/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hancito.github.io/Hodeia/fr/"/>
   </url>
+  <url>
+    <loc>https://hancito.github.io/Hodeia/alternatives</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hancito.github.io/Hodeia/alternatives"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hancito.github.io/Hodeia/fr/alternatives"/>
+  </url>
+  <url>
+    <loc>https://hancito.github.io/Hodeia/fr/alternatives</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hancito.github.io/Hodeia/alternatives"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hancito.github.io/Hodeia/fr/alternatives"/>
+  </url>
+  <url>
+    <loc>https://hancito.github.io/Hodeia/zotero</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hancito.github.io/Hodeia/zotero"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hancito.github.io/Hodeia/fr/zotero"/>
+  </url>
+  <url>
+    <loc>https://hancito.github.io/Hodeia/fr/zotero</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hancito.github.io/Hodeia/zotero"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hancito.github.io/Hodeia/fr/zotero"/>
+  </url>
+  <url>
+    <loc>https://hancito.github.io/Hodeia/agents</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hancito.github.io/Hodeia/agents"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hancito.github.io/Hodeia/fr/agents"/>
+  </url>
+  <url>
+    <loc>https://hancito.github.io/Hodeia/fr/agents</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hancito.github.io/Hodeia/agents"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hancito.github.io/Hodeia/fr/agents"/>
+  </url>
+  <url>
+    <loc>https://hancito.github.io/Hodeia/models</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hancito.github.io/Hodeia/models"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hancito.github.io/Hodeia/fr/models"/>
+  </url>
+  <url>
+    <loc>https://hancito.github.io/Hodeia/fr/models</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hancito.github.io/Hodeia/models"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hancito.github.io/Hodeia/fr/models"/>
+  </url>
 </urlset>

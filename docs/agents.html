@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script>
+            try {
+                var t = localStorage.getItem("hodeia-theme");
+                if (t) document.documentElement.setAttribute("data-theme", t);
+            } catch (e) {}
+        </script>
+        <title>Claude Code, Codex, Antigravity, Qwen Code or Hermes on your research papers — HodeIA</title>
+        <meta
+            name="description"
+            content="Converse with Claude Code, Codex, Antigravity, Qwen Code or Hermes about your library of research papers, with your own subscription. HodeIA gives them its search tools and forbids everything else."
+        />
+        <link rel="canonical" href="https://hancito.github.io/Hodeia/agents" />
+        <link rel="alternate" hreflang="en" href="https://hancito.github.io/Hodeia/agents" />
+        <link rel="alternate" hreflang="fr" href="https://hancito.github.io/Hodeia/fr/agents" />
+        <link rel="alternate" hreflang="x-default" href="https://hancito.github.io/Hodeia/agents" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="HodeIA" />
+        <meta property="og:url" content="https://hancito.github.io/Hodeia/agents" />
+        <meta property="og:title" content="HodeIA: your research papers with Claude Code, Codex and other agents" />
+        <meta property="og:description" content="A coding agent that searches your library, reads the pages it needs and answers with citations, with your own subscription or a local model." />
+        <meta property="og:image" content="https://hancito.github.io/Hodeia/assets/og-image.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="HodeIA logo and tagline" />
+        <meta property="og:locale" content="en_US" />
+        <meta property="og:locale:alternate" content="fr_FR" />
+        <meta name="twitter:card" content="summary_large_image" />
+
+        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#1e1e2e" media="(prefers-color-scheme: dark)" />
+        <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
+        <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <a class="skip" href="#what">Skip to content</a>
+        <header class="nav">
+            <div class="container nav-inner">
+                <a class="brand" href="./">
+                    <img src="assets/favicon-64.png" alt="" width="32" height="32" />
+                    <span>HodeIA</span>
+                </a>
+                <nav>
+                    <a href="./#features">Features</a>
+                    <a href="alternatives">Alternatives</a>
+                    <a href="./#getting-started">Getting started</a>
+                    <a href="./#models">Models</a>
+                    <a href="agents" aria-current="page">Agent mode</a>
+                    <a href="./#zotero">Zotero</a>
+                    <a href="./#download">Download</a>
+                    <a href="./#faq">FAQ</a>
+                    <a href="https://github.com/hancito/Hodeia" class="gh">GitHub</a>
+                    <a href="fr/agents" class="lang" hreflang="fr" lang="fr" title="Version française">FR</a>
+                    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+                        <span class="sun" aria-hidden="true">☀</span><span class="moon" aria-hidden="true">☾</span>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <main id="top">
+            <!-- Header -->
+            <section class="hero">
+                <div class="container">
+                    <h1>Your research papers with <span class="accent">Claude Code, Codex, Antigravity, Qwen Code or Hermes</span></h1>
+                    <p class="lead">
+                        In agent mode, you converse with a coding agent installed on your computer: it searches your library itself, reads the summaries and pages it needs, answers
+                        with citations and suggests ways to take the research further. HodeIA does not ship the agent: you install it and log in with your own account, then HodeIA
+                        connects to it. No API key to enter in HodeIA.
+                    </p>
+                    <div class="cta">
+                        <a class="btn primary" href="#install">Install an agent</a>
+                        <a class="btn" href="./">Discover HodeIA</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- What the agent does -->
+            <section id="what" class="section alt">
+                <div class="container">
+                    <h2>What the agent does</h2>
+                    <div class="grid">
+                        <article class="card">
+                            <h3>It searches your library</h3>
+                            <p>Search, paper list, summaries, pages and their images, citations: it calls HodeIA's tools itself and answers with the sources.</p>
+                        </article>
+                        <article class="card">
+                            <h3>It searches the web</h3>
+                            <p>To find papers missing from your library, or to add recent work to an answer.</p>
+                        </article>
+                        <article class="card">
+                            <h3>It remembers the project</h3>
+                            <p>Each project keeps notes for the agents: its topic, its audience, your decisions and your preferences. Each new conversation starts with these notes.</p>
+                        </article>
+                        <article class="card">
+                            <h3>It touches nothing else</h3>
+                            <p>HodeIA forbids it commands and changing or deleting files, even when the agent's settings allow them elsewhere.</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Install the agent -->
+            <section id="install" class="section">
+                <div class="container">
+                    <h2>Install the agent</h2>
+                    <p class="section-lead">
+                        <strong>HodeIA uses the agent's command-line version (CLI)</strong>: <code>claude</code>, <code>codex</code>, <code>agy</code>, <code>qwen</code> or
+                        <code>hermes</code>. Desktop apps (Claude Desktop, the Codex app, the Antigravity IDE...) usually do not install it and are not enough: install the CLI with the
+                        commands below, even if you already have the app, then log in with your account.
+                    </p>
+                    <div class="tabs" data-tabs>
+                        <div class="tab-list" role="tablist" aria-label="Agents">
+                            <button type="button" role="tab" id="agent-tab-claude" aria-controls="agent-claude" aria-selected="true">Claude Code</button>
+                            <button type="button" role="tab" id="agent-tab-codex" aria-controls="agent-codex" aria-selected="false" tabindex="-1">Codex</button>
+                            <button type="button" role="tab" id="agent-tab-antigravity" aria-controls="agent-antigravity" aria-selected="false" tabindex="-1">Antigravity</button>
+                            <button type="button" role="tab" id="agent-tab-qwen" aria-controls="agent-qwen" aria-selected="false" tabindex="-1">Qwen Code</button>
+                            <button type="button" role="tab" id="agent-tab-hermes" aria-controls="agent-hermes" aria-selected="false" tabindex="-1">Hermes Agent</button>
+                        </div>
+                        <div class="tab-panel card" role="tabpanel" id="agent-claude" aria-labelledby="agent-tab-claude" tabindex="0">
+                            <h3 class="tab-panel-title">Claude Code</h3>
+                            <p>By Anthropic. It needs a Claude Pro, Max, Team or Enterprise subscription, or a Console account: the free plan does not include Claude Code.</p>
+                            <p class="tab-label">Linux and macOS</p>
+                            <pre><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+                            <p class="tab-label">Windows (PowerShell)</p>
+                            <pre><code>irm https://claude.ai/install.ps1 | iex</code></pre>
+                            <p class="tab-label">Log in</p>
+                            <p>Run <code>claude</code> in a terminal and follow the page that opens in your browser. <a href="https://code.claude.com/docs/en/setup">Documentation</a></p>
+                            <p class="tab-label">If HodeIA does not find the agent</p>
+                            <p>Add its folder to the PATH. On Windows (PowerShell), then reopen <strong>Manage Backends</strong>:</p>
+                            <pre><code>[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:USERPROFILE\.local\bin", "User")</code></pre>
+                            <p>On Linux, then log out and back in:</p>
+                            <pre><code>echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.profile</code></pre>
+                        </div>
+                        <div class="tab-panel card" role="tabpanel" id="agent-codex" aria-labelledby="agent-tab-codex" tabindex="0">
+                            <h3 class="tab-panel-title">Codex</h3>
+                            <p>By OpenAI. It needs a ChatGPT account (Plus, Pro, Business, Edu or Enterprise) or an OpenAI API key.</p>
+                            <p class="tab-label">Linux and macOS</p>
+                            <pre><code>curl -fsSL https://chatgpt.com/codex/install.sh | sh</code></pre>
+                            <p class="tab-label">Windows (PowerShell)</p>
+                            <pre><code>powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"</code></pre>
+                            <p class="tab-label">Log in</p>
+                            <p><code>codex login</code>. <a href="https://developers.openai.com/codex/cli">Documentation</a></p>
+                            <p>In HodeIA, Codex can read files on your computer, but never change them.</p>
+                            <p class="tab-label">If HodeIA does not find the agent</p>
+                            <p>Add its folder to the PATH. On Windows (PowerShell), then reopen <strong>Manage Backends</strong>:</p>
+                            <pre><code>[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin", "User")</code></pre>
+                            <p>On Linux, then log out and back in:</p>
+                            <pre><code>echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.profile</code></pre>
+                        </div>
+                        <div class="tab-panel card" role="tabpanel" id="agent-antigravity" aria-labelledby="agent-tab-antigravity" tabindex="0">
+                            <h3 class="tab-panel-title">Antigravity</h3>
+                            <p>By Google. It needs a personal Google account (Free, Pro or Ultra), a Google Cloud project or a Gemini API key; Google Workspace accounts do not include it.</p>
+                            <p class="tab-label">Linux and macOS</p>
+                            <pre><code>curl -fsSL https://antigravity.google/cli/install.sh | bash</code></pre>
+                            <p class="tab-label">Windows (PowerShell)</p>
+                            <pre><code>irm https://antigravity.google/cli/install.ps1 | iex</code></pre>
+                            <p class="tab-label">Log in</p>
+                            <p>Run <code>agy</code> and choose “Google OAuth”, or run <code>agy acp --login</code>. <a href="https://antigravity.google/docs/getting-started">Documentation</a></p>
+                            <p class="tab-label">If HodeIA does not find the agent</p>
+                            <p>Add its folder to the PATH. On Windows (PowerShell), then reopen <strong>Manage Backends</strong>:</p>
+                            <pre><code>[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\agy\bin", "User")</code></pre>
+                            <p>On Linux, then log out and back in:</p>
+                            <pre><code>echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.profile</code></pre>
+                        </div>
+                        <div class="tab-panel card" role="tabpanel" id="agent-qwen" aria-labelledby="agent-tab-qwen" tabindex="0">
+                            <h3 class="tab-panel-title">Qwen Code</h3>
+                            <p>By Alibaba's Qwen team. It works with a Qwen subscription, another provider's API key or a local model (Ollama, vLLM): with a local model, nothing leaves your computer.</p>
+                            <p class="tab-label">Linux and macOS</p>
+                            <pre><code>curl -fsSL https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/installation/install-qwen-standalone.sh | bash</code></pre>
+                            <p class="tab-label">Windows (PowerShell)</p>
+                            <pre><code>irm https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/installation/install-qwen-standalone.ps1 | iex</code></pre>
+                            <p class="tab-label">Log in</p>
+                            <p>Run <code>qwen</code>, then <code>/auth</code>. <a href="https://github.com/QwenLM/qwen-code">Documentation</a></p>
+                            <p class="tab-label">If HodeIA does not find the agent</p>
+                            <p>Add its folder to the PATH. On Windows (PowerShell), then reopen <strong>Manage Backends</strong>:</p>
+                            <pre><code>[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\qwen-code\bin", "User")</code></pre>
+                            <p>On Linux, then log out and back in:</p>
+                            <pre><code>echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.profile</code></pre>
+                        </div>
+                        <div class="tab-panel card" role="tabpanel" id="agent-hermes" aria-labelledby="agent-tab-hermes" tabindex="0">
+                            <h3 class="tab-panel-title">Hermes Agent</h3>
+                            <p>By Nous Research. It works with Nous Portal, OpenRouter, OpenAI or your own model server, local ones included.</p>
+                            <p class="tab-label">Linux and macOS</p>
+                            <pre><code>curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash</code></pre>
+                            <p class="tab-label">Windows (PowerShell)</p>
+                            <pre><code>iex (irm https://hermes-agent.nousresearch.com/install.ps1)</code></pre>
+                            <p class="tab-label">Log in</p>
+                            <p><code>hermes setup</code> picks the provider and the model. <a href="https://github.com/NousResearch/hermes-agent">Documentation</a></p>
+                            <p>HodeIA creates a <code>hodeia</code> Hermes profile limited to the web; your usual Hermes configuration is left unchanged.</p>
+                            <p class="tab-label">If HodeIA does not find the agent</p>
+                            <p>Add its folder to the PATH. On Windows (PowerShell), then reopen <strong>Manage Backends</strong>:</p>
+                            <pre><code>[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\hermes\bin", "User")</code></pre>
+                            <p>On Linux, then log out and back in:</p>
+                            <pre><code>echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.profile</code></pre>
+                        </div>
+                    </div>
+                    <p class="note tabs-note">
+                        These installers need no Node.js: the agents that use it bring their own. On Windows, if PowerShell refuses to run the script, run the command as
+                        <code>powershell -ExecutionPolicy ByPass -c "…"</code>.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Connect it -->
+            <section id="connect" class="section alt">
+                <div class="container">
+                    <h2>Connect it to HodeIA</h2>
+                    <ol class="steps four">
+                        <li class="card">
+                            <h3>Install and log in to the agent</h3>
+                            <p>
+                                Install the <strong>command-line version</strong> of the agent of your choice (tabs above), even if you already use its app (Claude Desktop, the
+                                Codex app, the Antigravity IDE...): HodeIA starts the agent's command (<code>claude</code>, <code>codex</code>, <code>agy</code>, <code>qwen</code>,
+                                <code>hermes</code>), which the apps usually do not install. Run it once in a terminal to log in and check that it answers before coming back to HodeIA:
+                                HodeIA uses exactly this installation, with its subscription and its models.
+                            </p>
+                        </li>
+                        <li class="card">
+                            <h3>Add the backend</h3>
+                            <p>
+                                Open <strong>Models → Manage Backends...</strong>, choose the <em>Agent</em> API, then your agent in the <strong>Agent</strong> list (if it is not
+                                found, HodeIA tells you how to install it). Name the backend and leave the <strong>Command</strong> empty, unless the agent is installed outside the
+                                PATH. <strong>Check Connection</strong> starts the agent and lists its models; finish with <strong>Add Backend</strong>.
+                            </p>
+                        </li>
+                        <li class="card">
+                            <h3>Select it</h3>
+                            <p>
+                                Choose this backend in <strong>Models → Backend</strong>, then a model in the <strong>Active Model</strong> list (<em>default</em> lets the agent
+                                choose).
+                            </p>
+                        </li>
+                        <li class="card">
+                            <h3>Converse</h3>
+                            <p>
+                                Open <strong>Query your library</strong> and turn on <strong>Agent mode</strong>. Click <strong>New Conversation</strong>, type your question and
+                                <strong>Send</strong>. You see the answer as it is written and the tools the agent calls; <strong>Stop</strong> interrupts the answer. Conversations are
+                                kept in the project and resume where you left them.
+                            </p>
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- Data and memory -->
+            <section id="data" class="section">
+                <div class="container narrow">
+                    <h2>Your data and the project memory</h2>
+                    <p class="note">
+                        The agent works on your library through HodeIA's tools (search, list of papers, summaries, pages and their images, citations, saving a summary,
+                        your other projects when you ask for them) and can search the web,
+                        for instance to find papers that are not in your library. HodeIA forbids everything else (commands, changing or deleting files), even if the agent's own
+                        settings allow it elsewhere; for Hermes Agent, HodeIA creates a <code>hodeia</code> profile limited to the web for this. However, your questions, its web
+                        searches and the passages it reads are sent to the agent's provider (Anthropic, OpenAI, Google...), under the terms of your account. To keep everything on
+                        your machine, set up an agent such as Qwen Code or Hermes Agent with a local model.
+                    </p>
+                    <p class="note">
+                        <strong>Project memory.</strong> Each project keeps notes for the agents: its subject, its audience, your decisions and preferences. When you say something
+                        lasting, the agent proposes a note and HodeIA asks you to save it (you may reword it). When you explicitly ask it to remember something, the agent saves it
+                        at once and HodeIA shows it to you, to keep or remove. Every new conversation starts with these notes. <strong>Project → Project Memory...</strong> shows
+                        and edits them; they are a Markdown file, <code>memory.md</code>, in the project's folder.
+                    </p>
+                    <div class="cta">
+                        <a class="btn primary" href="./#download">Download HodeIA</a>
+                        <a class="btn" href="zotero">HodeIA and Zotero</a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <div class="container">
+                <p>
+                    HodeIA is free software released under the
+                    <a href="https://github.com/hancito/Hodeia/blob/master/LICENSE">GNU AGPL-3.0</a>. Third-party notices:
+                    <a href="https://github.com/hancito/Hodeia/blob/master/NOTICE">NOTICE</a>. Icons: <a href="https://fontawesome.com">Font Awesome</a> (CC BY 4.0).
+                </p>
+                <p>
+                    <a href="https://github.com/hancito/Hodeia">GitHub</a> · <a href="https://github.com/hancito/Hodeia/blob/master/docs/TECHNICAL.md">Technical docs</a> ·
+                    <a href="https://github.com/hancito/Hodeia/issues">Issues</a>
+                </p>
+            </div>
+        </footer>
+
+        <script src="site.js" defer></script>
+    </body>
+</html>

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script>
+            try {
+                var t = localStorage.getItem("hodeia-theme");
+                if (t) document.documentElement.setAttribute("data-theme", t);
+            } catch (e) {}
+        </script>
+        <title>Zotero and local AI: summarize and query your Zotero library — HodeIA</title>
+        <meta
+            name="description"
+            content="HodeIA brings AI to your Zotero library: structured summaries, questions across your collections with citations, references and citing works. Free, open source, local, with no plugin or subscription, and never changes Zotero."
+        />
+        <link rel="canonical" href="https://hancito.github.io/Hodeia/zotero" />
+        <link rel="alternate" hreflang="en" href="https://hancito.github.io/Hodeia/zotero" />
+        <link rel="alternate" hreflang="fr" href="https://hancito.github.io/Hodeia/fr/zotero" />
+        <link rel="alternate" hreflang="x-default" href="https://hancito.github.io/Hodeia/zotero" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="HodeIA" />
+        <meta property="og:url" content="https://hancito.github.io/Hodeia/zotero" />
+        <meta property="og:title" content="HodeIA for Zotero: summarize and query your library with local AI" />
+        <meta property="og:description" content="Summaries, questions with citations, references and citing works for your Zotero collections. Free, open source and local." />
+        <meta property="og:image" content="https://hancito.github.io/Hodeia/assets/og-image.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="HodeIA logo and tagline" />
+        <meta property="og:locale" content="en_US" />
+        <meta property="og:locale:alternate" content="fr_FR" />
+        <meta name="twitter:card" content="summary_large_image" />
+
+        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#1e1e2e" media="(prefers-color-scheme: dark)" />
+        <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
+        <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <a class="skip" href="#what">Skip to content</a>
+        <header class="nav">
+            <div class="container nav-inner">
+                <a class="brand" href="./">
+                    <img src="assets/favicon-64.png" alt="" width="32" height="32" />
+                    <span>HodeIA</span>
+                </a>
+                <nav>
+                    <a href="./#features">Features</a>
+                    <a href="alternatives">Alternatives</a>
+                    <a href="./#getting-started">Getting started</a>
+                    <a href="./#models">Models</a>
+                    <a href="./#agent-mode">Agent mode</a>
+                    <a href="zotero" aria-current="page">Zotero</a>
+                    <a href="./#download">Download</a>
+                    <a href="./#faq">FAQ</a>
+                    <a href="https://github.com/hancito/Hodeia" class="gh">GitHub</a>
+                    <a href="fr/zotero" class="lang" hreflang="fr" lang="fr" title="Version française">FR</a>
+                    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+                        <span class="sun" aria-hidden="true">☀</span><span class="moon" aria-hidden="true">☾</span>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <main id="top">
+            <!-- Header -->
+            <section class="hero">
+                <div class="container">
+                    <h1>Your Zotero library, <span class="accent">summarized and queried by local AI</span></h1>
+                    <p class="lead">
+                        HodeIA follows your Zotero collections, summarizes each paper and answers your questions across all of them, with citations and pages. No plugin, no subscription,
+                        and it never changes your Zotero library.
+                    </p>
+                    <div class="cta">
+                        <a class="btn primary" href="./#download">Download</a>
+                        <a class="btn" href="./">Discover HodeIA</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- What HodeIA adds -->
+            <section id="what" class="section alt">
+                <div class="container">
+                    <h2>What HodeIA adds to Zotero</h2>
+                    <p class="section-lead">Zotero keeps your references and citations. HodeIA reads the papers and puts them to work.</p>
+                    <div class="grid">
+                        <article class="card">
+                            <h3>A summary per paper</h3>
+                            <p>Title, authors, journal, year, objective, methodology, findings, limitations and a citable abstract, written in the language you choose.</p>
+                        </article>
+                        <article class="card">
+                            <h3>Questions across your collections</h3>
+                            <p>Ask a question about all the papers of the project: the answer brings your papers together, with the citation and pages of each source.</p>
+                        </article>
+                        <article class="card">
+                            <h3>References and citing works</h3>
+                            <p>For each paper, HodeIA fetches from OpenAlex the works it cites and the works that cite it, as APA-style bibliographies.</p>
+                        </article>
+                        <article class="card">
+                            <h3>Zotero stays untouched</h3>
+                            <p>HodeIA reads Zotero's database and never writes to it: your collections, notes, annotations and files stay as they are.</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- How it works -->
+            <section id="how" class="section">
+                <div class="container">
+                    <h2>How it works</h2>
+                    <p class="section-lead">Four steps, once per project.</p>
+                    <ol class="steps four">
+                        <li class="card">
+                            <h3>Open Zotero in HodeIA</h3>
+                            <p>
+                                Click the <strong>Zotero</strong> button of the toolbar. HodeIA finds Zotero's data folder; otherwise, choose the folder that holds
+                                <code>zotero.sqlite</code> (<strong>Browse...</strong>).
+                            </p>
+                        </li>
+                        <li class="card">
+                            <h3>Follow collections</h3>
+                            <p>
+                                In <strong>Collections followed by this project</strong>, tick the collections you want (ticking a collection ticks its sub-collections), then
+                                <strong>Save Selection</strong>. Each project follows its own collections.
+                            </p>
+                        </li>
+                        <li class="card">
+                            <h3>Import the new PDFs</h3>
+                            <p>
+                                The PDFs of these collections that are not in the project yet appear under <strong>New PDFs</strong>. Tick the ones you want, then
+                                <strong>Import</strong>. <strong>Ignore</strong> removes them from the proposals; <strong>Propose Again</strong> brings them back.
+                            </p>
+                        </li>
+                        <li class="card">
+                            <h3>Stay up to date</h3>
+                            <p>
+                                While HodeIA is open, it sees what you add in Zotero: the <strong>Zotero</strong> button shows the number of new PDFs. Nothing is imported without you.
+                            </p>
+                        </li>
+                    </ol>
+                    <p class="note">
+                        PDFs that Zotero has not downloaded to this computer yet are flagged: download them in Zotero and they will be proposed. An option names papers with Zotero's
+                        title, authors, year and journal instead of the summary's.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Details -->
+            <section id="details" class="section alt">
+                <div class="container narrow">
+                    <h2>Good to know</h2>
+                    <ul>
+                        <li><strong>No Zotero account or API key:</strong> HodeIA reads Zotero's database on your computer, not the online service.</li>
+                        <li><strong>Zotero can stay open:</strong> HodeIA reads a copy of the database, with your latest additions.</li>
+                        <li><strong>Your library and your groups:</strong> group libraries and linked files are supported, as well as the files Zotero stores.</li>
+                        <li><strong>No duplicates:</strong> a PDF already in the project is recognized by its content, even if it changed name or collection.</li>
+                        <li><strong>Nothing is lost:</strong> if a PDF leaves Zotero or the followed collections, the paper and its summary stay in HodeIA.</li>
+                        <li>
+                            <strong>One project per topic:</strong> each HodeIA project follows its own collections, for example one project per thesis, course or grant
+                            application.
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Plugins -->
+            <section id="plugins" class="section">
+                <div class="container narrow">
+                    <h2>HodeIA or a Zotero AI plugin</h2>
+                    <p>
+                        Beaver, llm-for-zotero or Zocrates add an AI chat to Zotero. HodeIA is a separate app built for performance: written in C++, with llama.cpp built in, it runs local
+                        models without a server. Its semantic search finds the right passages even when your question does not use the paper's words, and only those passages are sent to the
+                        model. HodeIA also writes a structured summary of each paper, and fetches its references and the works that cite it.
+                    </p>
+                    <p>
+                        HodeIA works with what you already have: a free local model, your Ollama or LM Studio server, your API key, or the agent you use with your account. With a local
+                        model, nothing leaves your computer. See the <a href="alternatives">full comparison</a>.
+                    </p>
+                    <div class="cta">
+                        <a class="btn primary" href="./#download">Download HodeIA</a>
+                        <a class="btn" href="./#getting-started">Getting started</a>
+                    </div>
+                    <p class="note">Zotero is a trademark of the Corporation for Digital Scholarship. HodeIA is not affiliated with Zotero.</p>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <div class="container">
+                <p>
+                    HodeIA is free software released under the
+                    <a href="https://github.com/hancito/Hodeia/blob/master/LICENSE">GNU AGPL-3.0</a>. Third-party notices:
+                    <a href="https://github.com/hancito/Hodeia/blob/master/NOTICE">NOTICE</a>. Icons: <a href="https://fontawesome.com">Font Awesome</a> (CC BY 4.0).
+                </p>
+                <p>
+                    <a href="https://github.com/hancito/Hodeia">GitHub</a> · <a href="https://github.com/hancito/Hodeia/blob/master/docs/TECHNICAL.md">Technical docs</a> ·
+                    <a href="https://github.com/hancito/Hodeia/issues">Issues</a>
+                </p>
+            </div>
+        </footer>
+
+        <script src="site.js" defer></script>
+    </body>
+</html>

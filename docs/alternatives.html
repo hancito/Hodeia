@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script>
+            try {
+                var t = localStorage.getItem("hodeia-theme");
+                if (t) document.documentElement.setAttribute("data-theme", t);
+            } catch (e) {}
+        </script>
+        <title>Free, local alternative to Elicit, ChatPDF, SciSpace and NotebookLM — HodeIA</title>
+        <meta
+            name="description"
+            content="HodeIA is a free, open-source and local alternative to Elicit, Consensus, ChatPDF, SciSpace, NotebookLM and Zotero AI plugins: no subscription, no limit on papers, with your own models."
+        />
+        <link rel="canonical" href="https://hancito.github.io/Hodeia/alternatives" />
+        <link rel="alternate" hreflang="en" href="https://hancito.github.io/Hodeia/alternatives" />
+        <link rel="alternate" hreflang="fr" href="https://hancito.github.io/Hodeia/fr/alternatives" />
+        <link rel="alternate" hreflang="x-default" href="https://hancito.github.io/Hodeia/alternatives" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="HodeIA" />
+        <meta property="og:url" content="https://hancito.github.io/Hodeia/alternatives" />
+        <meta property="og:title" content="HodeIA, the free and local alternative to Elicit, ChatPDF and SciSpace" />
+        <meta property="og:description" content="Query and summarize your research papers with no subscription and no limit on papers, using a local model or the one you already have." />
+        <meta property="og:image" content="https://hancito.github.io/Hodeia/assets/og-image.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="HodeIA logo and tagline" />
+        <meta property="og:locale" content="en_US" />
+        <meta property="og:locale:alternate" content="fr_FR" />
+        <meta name="twitter:card" content="summary_large_image" />
+
+        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#1e1e2e" media="(prefers-color-scheme: dark)" />
+        <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
+        <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <a class="skip" href="#why">Skip to content</a>
+        <header class="nav">
+            <div class="container nav-inner">
+                <a class="brand" href="./">
+                    <img src="assets/favicon-64.png" alt="" width="32" height="32" />
+                    <span>HodeIA</span>
+                </a>
+                <nav>
+                    <a href="./#features">Features</a>
+                    <a href="alternatives" aria-current="page">Alternatives</a>
+                    <a href="./#getting-started">Getting started</a>
+                    <a href="./#models">Models</a>
+                    <a href="./#agent-mode">Agent mode</a>
+                    <a href="./#zotero">Zotero</a>
+                    <a href="./#download">Download</a>
+                    <a href="./#faq">FAQ</a>
+                    <a href="https://github.com/hancito/Hodeia" class="gh">GitHub</a>
+                    <a href="fr/alternatives" class="lang" hreflang="fr" lang="fr" title="Version française">FR</a>
+                    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+                        <span class="sun" aria-hidden="true">☀</span><span class="moon" aria-hidden="true">☾</span>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <main id="top">
+            <!-- Header -->
+            <section class="hero">
+                <div class="container">
+                    <h1>A free and local alternative to <span class="accent">Elicit, ChatPDF, SciSpace and NotebookLM</span></h1>
+                    <p class="lead">
+                        HodeIA summarizes and queries your research papers: the PDFs you import or follow in Zotero. It is open source, free, with no subscription and no limit on papers, and
+                        works with a local model or the one you already have.
+                    </p>
+                    <div class="cta">
+                        <a class="btn primary" href="./#download">Download</a>
+                        <a class="btn" href="./">Discover HodeIA</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Why HodeIA -->
+            <section id="why" class="section alt">
+                <div class="container">
+                    <h2>Why switch</h2>
+                    <div class="grid">
+                        <article class="card">
+                            <h3>No limit on papers</h3>
+                            <p>Import your whole library. No credits, no quota of pages or questions. Your only limits are your disk and your memory.</p>
+                        </article>
+                        <article class="card">
+                            <h3>With what you already have</h3>
+                            <p>
+                                No new subscription. Use a free local model, your Ollama or LM Studio server, your API key, or the agent you already use with your account: Claude Code, Codex,
+                                Antigravity, Qwen Code or Hermes. With a local model, nothing leaves your computer.
+                            </p>
+                        </article>
+                        <article class="card">
+                            <h3>Frugal by design</h3>
+                            <p>
+                                For each question, HodeIA finds only the useful pages of your library by semantic search and sends them in one go, instead of sending whole papers to the model again.
+                                Fewer tokens, faster answers, and small local models are enough.
+                            </p>
+                        </article>
+                        <article class="card">
+                            <h3>Fast and native</h3>
+                            <p>Written in C++, with llama.cpp built in: no server to start, no browser, a small memory footprint. HodeIA automatically uses your graphics card or your processor.</p>
+                            <ul class="pills">
+                                <li>C++</li>
+                                <li>Qt 6</li>
+                                <li>llama.cpp</li>
+                                <li>MuPDF</li>
+                                <li>Tesseract</li>
+                                <li>SQLite + sqlite-vec</li>
+                            </ul>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Table -->
+            <section id="comparison" class="section">
+                <div class="container">
+                    <h2>What HodeIA replaces</h2>
+                    <p class="section-lead">HodeIA works on your own library. Here is what it can replace, and what it does not.</p>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>If you use…</th>
+                                    <th>HodeIA…</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>A chat with PDF tool</strong>: ChatPDF, AskYourPDF, ChatDOC, Humata, PDF.ai</td>
+                                    <td><strong>Replaces it.</strong> Ask questions about one paper or your whole library, with citations.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>An AI paper reader</strong>: SciSpace, Anara, Paperguide, Scholarcy</td>
+                                    <td><strong>Replaces it for your papers.</strong> Structured summaries, questions, references and the papers that cite them.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>NotebookLM</strong></td>
+                                    <td><strong>Replaces it for research papers.</strong> A summary per paper and answers in an academic style.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>A Zotero AI plugin</strong>: Beaver, llm-for-zotero, Zocrates, Zotero AI Reader</td>
+                                    <td>
+                                        <strong>Replaces it.</strong> HodeIA follows your Zotero collections and never writes to Zotero. Its semantic search finds the right passages even when you do not
+                                        use the paper's words, and it sends only those passages to the model.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>A local RAG app</strong>: AnythingLLM, GPT4All LocalDocs, Kotaemon, PaperQA2</td>
+                                    <td><strong>Replaces it for papers.</strong> OCR and formulas, summaries, references from OpenAlex, MCP tools for agents.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Elicit, Consensus, Undermind</strong></td>
+                                    <td>
+                                        <strong>Complements them.</strong> They search hundreds of millions of papers. HodeIA answers from the papers you have, and its agent mode can search the web for
+                                        the ones you lack.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Connected Papers, ResearchRabbit, Litmaps</strong></td>
+                                    <td><strong>Partly.</strong> HodeIA lists each paper's references and the works that cite it, without a citation graph.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tool by tool -->
+            <section id="details" class="section alt">
+                <div class="container narrow">
+                    <h2>Tool by tool</h2>
+
+                    <h3 class="sub" id="elicit">HodeIA or Elicit and Consensus</h3>
+                    <p>
+                        Not for finding new papers: Elicit and Consensus search huge paper databases. HodeIA answers from your library. That is where it replaces them: for free, with no limit
+                        on the number of papers, and with a local model your papers never leave your computer. To find papers you do not have, agent mode can search the web.
+                    </p>
+
+                    <h3 class="sub" id="chatpdf">HodeIA or ChatPDF, SciSpace, Anara and Scholarcy</h3>
+                    <p>
+                        These are online services: your PDFs are uploaded to their servers, and free use is limited. HodeIA runs on your computer, with no account or subscription and no limit
+                        on the number of papers. You ask questions about your whole library, not just one PDF at a time.
+                    </p>
+
+                    <h3 class="sub" id="notebooklm">HodeIA or NotebookLM</h3>
+                    <p>
+                        NotebookLM is an online Google service, with a limited number of sources per notebook. HodeIA is built for research papers: a structured summary per paper,
+                        academic-style answers with citations, and references and citing works from OpenAlex. And with a local model, nothing leaves your computer.
+                    </p>
+
+                    <h3 class="sub" id="zotero-plugins">HodeIA or a Zotero AI plugin</h3>
+                    <p>
+                        Beaver, llm-for-zotero or Zocrates add an AI chat to Zotero. HodeIA is a separate app built for performance: written in C++, with llama.cpp built in, it runs local
+                        models without a server. Its semantic search finds the right passages even when your question does not use the paper's words, and only those passages are sent to the
+                        model. HodeIA also writes a structured summary of each paper, and fetches its references and the works that cite it.
+                    </p>
+
+                    <h3 class="sub" id="zotero">HodeIA and Zotero</h3>
+                    <p>
+                        HodeIA does not replace Zotero, it complements it. Zotero manages your references, your annotations and your citations in Word or LibreOffice. HodeIA reads your
+                        papers: it summarizes them and answers your questions with citations. It follows your Zotero collections and proposes their new PDFs, and never writes anything to
+                        Zotero.
+                    </p>
+
+                    <h3 class="sub" id="local-rag">HodeIA or AnythingLLM, GPT4All and other local RAG apps</h3>
+                    <p>
+                        These apps are made to query all kinds of documents. HodeIA is made for papers: OCR of scanned PDFs, unreadable formulas detected and the page image shown to the
+                        model, structured summaries, citations with pages, references from OpenAlex, Zotero sync, and MCP tools for agents.
+                    </p>
+
+                    <h3 class="sub" id="citation-graphs">HodeIA and Connected Papers, ResearchRabbit or Litmaps</h3>
+                    <p>
+                        They draw citation graphs to discover papers. HodeIA lists each paper's references and the works that cite it, without a graph. They work well together: find papers
+                        with them, then read and query them with HodeIA.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Data -->
+            <section id="privacy" class="section">
+                <div class="container narrow">
+                    <h2>You choose what goes out</h2>
+                    <p>
+                        Your papers only leave if the model runs elsewhere. With an online OpenAI- or Anthropic-compatible API, or an agent linked to an online model through your subscription (Claude
+                        Code, Codex, Antigravity…), your questions and the excerpts the model reads go to that provider. An agent linked to a local model, such as Qwen Code or Hermes with
+                        Ollama, keeps everything on your computer; only its web searches go out. For confidential documents, choose a local model.
+                    </p>
+                    <div class="cta">
+                        <a class="btn primary" href="./#download">Download HodeIA</a>
+                        <a class="btn" href="./#getting-started">Getting started</a>
+                    </div>
+                    <p class="note">Names are trademarks of their owners. HodeIA is not affiliated with any of them.</p>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <div class="container">
+                <p>
+                    HodeIA is free software released under the
+                    <a href="https://github.com/hancito/Hodeia/blob/master/LICENSE">GNU AGPL-3.0</a>. Third-party notices:
+                    <a href="https://github.com/hancito/Hodeia/blob/master/NOTICE">NOTICE</a>. Icons: <a href="https://fontawesome.com">Font Awesome</a> (CC BY 4.0).
+                </p>
+                <p>
+                    <a href="https://github.com/hancito/Hodeia">GitHub</a> · <a href="https://github.com/hancito/Hodeia/blob/master/docs/TECHNICAL.md">Technical docs</a> ·
+                    <a href="https://github.com/hancito/Hodeia/issues">Issues</a>
+                </p>
+            </div>
+        </footer>
+
+        <script src="site.js" defer></script>
+    </body>
+</html>

@@ -268,7 +268,7 @@
                         <article class="card">
                             <h3>Vous choisissez ce qui sort</h3>
                             <p>
-                                Vos articles ne sortent que si le modèle est ailleurs. Avec un serveur distant, l'API d'Anthropic, ou un agent relié à un modèle en ligne par votre abonnement
+                                Vos articles ne sortent que si le modèle est ailleurs. Avec une API en ligne compatible OpenAI ou Anthropic, ou un agent relié à un modèle en ligne par votre abonnement
                                 (Claude Code, Codex, Antigravity…), vos questions et les extraits lus par le modèle partent chez ce fournisseur. Un agent relié à un modèle local, comme Qwen Code
                                 ou Hermes avec Ollama, garde tout sur votre ordinateur ; seules ses recherches web sortent. Pour des documents confidentiels, choisissez un modèle local.
                             </p>
@@ -283,7 +283,6 @@
                     <h2>HodeIA et les autres outils</h2>
                     <p class="section-lead">
                         HodeIA travaille sur votre propre bibliothèque : les PDF que vous importez ou que vous suivez dans Zotero. Il est gratuit, open source, et s'exécute sur votre ordinateur.
-                        Voici ce qu'il peut remplacer, et ce qu'il ne remplace pas.
                     </p>
                     <div class="grid">
                         <article class="card">
@@ -317,53 +316,10 @@
                             </ul>
                         </article>
                     </div>
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Vous utilisez…</th>
-                                    <th>HodeIA…</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><strong>Un outil pour discuter avec un PDF</strong> : ChatPDF, AskYourPDF, ChatDOC, Humata, PDF.ai</td>
-                                    <td><strong>Le remplace.</strong> Posez vos questions sur un article ou sur toute votre bibliothèque, avec les citations.</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Un lecteur d'articles avec IA</strong> : SciSpace, Anara, Paperguide, Scholarcy</td>
-                                    <td><strong>Le remplace pour vos articles.</strong> Résumés structurés, questions, références et articles qui les citent.</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>NotebookLM</strong></td>
-                                    <td><strong>Le remplace pour les articles scientifiques.</strong> Un résumé par article et des réponses de style académique.</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Un plugin IA pour Zotero</strong> : Beaver, llm-for-zotero, Zocrates, Zotero AI Reader</td>
-                                    <td>
-                                        <strong>Le remplace.</strong> HodeIA suit vos collections Zotero sans jamais y écrire. Sa recherche sémantique retrouve les bons passages même quand vous ne
-                                        reprenez pas les mots de l'article, et il n'envoie au modèle que ces passages.
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Une application de RAG locale</strong> : AnythingLLM, GPT4All LocalDocs, Kotaemon, PaperQA2</td>
-                                    <td><strong>La remplace pour les articles.</strong> OCR et formules, résumés, références d'OpenAlex, outils MCP pour les agents.</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Elicit, Consensus, Undermind</strong></td>
-                                    <td>
-                                        <strong>Les complète.</strong> Ils cherchent dans des centaines de millions d'articles. HodeIA répond à partir de ceux que vous avez, et son mode agentique
-                                        peut chercher sur le web ceux qui vous manquent.
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Connected Papers, ResearchRabbit, Litmaps</strong></td>
-                                    <td><strong>En partie.</strong> HodeIA liste les références de chaque article et les travaux qui le citent, sans graphe de citations.</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <p class="note">Il remplace les outils pour discuter avec un PDF (ChatPDF, SciSpace, NotebookLM…) et les plugins IA de Zotero, et complète Elicit ou Consensus pour les articles que vous avez déjà.</p>
+                    <div class="cta">
+                        <a class="btn" href="alternatives">Voir la comparaison complète →</a>
                     </div>
-                    <p class="note">Les noms cités sont des marques de leurs propriétaires. HodeIA n'est affilié à aucun d'entre eux.</p>
                 </div>
             </section>
 
@@ -394,7 +350,7 @@
                             <p>
                                 Sélectionnez le modèle dans la liste <strong>Modèle actif</strong> de la barre d'outils. La liste voisine règle la quantité d'images de pages transmises au modèle :
                                 <em>Texte uniquement</em> (par défaut), <em>Réduit (figures/tableaux)</em> ou <em>Complet (toutes les pages)</em>. Avec un modèle local, les images nécessitent son
-                                fichier MMProj. Ajoutez d'autres modèles avec <strong>Modèles → Ajouter un modèle local...</strong> (voir <a href="#models">Modèles</a>).
+                                fichier MMProj. Ajoutez d'autres modèles avec <strong>Modèles → Ajouter un modèle local...</strong> (voir <a href="models">Modèles</a>).
                             </p>
                         </li>
                         <li class="card">
@@ -442,62 +398,12 @@
                 <div class="container">
                     <h2>Modèles</h2>
                     <p class="section-lead">
-                        Au premier démarrage, si aucun modèle local n'est disponible, HodeIA vous propose de télécharger un petit modèle <strong>Qwen3.5-0.8B</strong> (766 Mo). Vous pouvez aussi le
-                        faire plus tard avec <strong>Modèles → Télécharger le modèle par défaut...</strong>. Ce modèle est proposé pour débuter ; il n'est pas vraiment recommandé.
-                        Pour des résumés corrects sur une machine modeste, utilisez les modèles 2B indiqués dans le tableau ci-dessous. Les modèles ouverts sont téléchargeables au format
-                        <strong>GGUF</strong> depuis <a href="https://huggingface.co">Hugging Face</a>. <a href="https://huggingface.co/unsloth">Unsloth AI</a> est un bon fournisseur. Ensuite,
-                        ajoutez-le avec <strong>Modèles → Ajouter un modèle local...</strong> (un fichier GGUF, plus son fichier MMProj optionnel pour la prise en charge des images). Quelques
-                        recommandations :
+                        HodeIA fait tourner les modèles sur votre carte graphique ou votre processeur, sans serveur, ou utilise une API compatible OpenAI ou Anthropic (Ollama, LM
+                        Studio, un fournisseur en ligne...) ou un agent. Au premier démarrage, il propose un petit modèle pour débuter ; pour de bons résumés, choisissez un modèle de 2B à
+                        12B selon votre mémoire.
                     </p>
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Modèle</th>
-                                    <th>Taille (Q4)</th>
-                                    <th>VRAM / RAM min.</th>
-                                    <th>Idéal pour</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><a href="https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/tree/main">Qwen3.5-2B</a></td>
-                                    <td>~1,4 Go</td>
-                                    <td>~6 Go</td>
-                                    <td>Matériel modeste, GPU intégré</td>
-                                </tr>
-                                <tr>
-                                    <td><a href="https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/tree/main">Gemma4-2B</a></td>
-                                    <td>~3 Go</td>
-                                    <td>~6 Go</td>
-                                    <td>GPU intégré, meilleur que le 0.8B</td>
-                                </tr>
-                                <tr>
-                                    <td><a href="https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/tree/main">Qwen3.5-4B</a></td>
-                                    <td>~2,5 Go</td>
-                                    <td>~6 Go</td>
-                                    <td>Résumés au quotidien</td>
-                                </tr>
-                                <tr>
-                                    <td><a href="https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/tree/main">Gemma4-4B</a></td>
-                                    <td>~6 Go</td>
-                                    <td>~8 Go</td>
-                                    <td>Bon raisonnement polyvalent</td>
-                                </tr>
-                                <tr>
-                                    <td><a href="https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/tree/main">Qwen3.5-9B</a></td>
-                                    <td>~5 Go</td>
-                                    <td>~8 Go</td>
-                                    <td>Haute qualité, GPU dédié</td>
-                                </tr>
-                                <tr>
-                                    <td><a href="https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/tree/main">Gemma4-12B</a></td>
-                                    <td>~7 Go</td>
-                                    <td>~12 Go</td>
-                                    <td>Meilleure qualité, 12 Go de VRAM ou plus</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="cta">
+                        <a class="btn" href="models">Choisir un modèle →</a>
                     </div>
                 </div>
             </section>
@@ -511,145 +417,14 @@
                         dont il a besoin, répond avec des citations et propose des pistes pour poursuivre la recherche. HodeIA ne fournit pas l'agent : vous l'installez et vous vous y
                         connectez avec votre propre compte, puis HodeIA s'y branche. Aucune clé API à saisir dans HodeIA.
                     </p>
-                    <div class="tabs" data-tabs>
-                        <div class="tab-list" role="tablist" aria-label="Agents">
-                            <button type="button" role="tab" id="agent-tab-claude" aria-controls="agent-claude" aria-selected="true">Claude Code</button>
-                            <button type="button" role="tab" id="agent-tab-codex" aria-controls="agent-codex" aria-selected="false" tabindex="-1">Codex</button>
-                            <button type="button" role="tab" id="agent-tab-antigravity" aria-controls="agent-antigravity" aria-selected="false" tabindex="-1">Antigravity</button>
-                            <button type="button" role="tab" id="agent-tab-qwen" aria-controls="agent-qwen" aria-selected="false" tabindex="-1">Qwen Code</button>
-                            <button type="button" role="tab" id="agent-tab-hermes" aria-controls="agent-hermes" aria-selected="false" tabindex="-1">Hermes Agent</button>
-                        </div>
-                        <div class="tab-panel card" role="tabpanel" id="agent-claude" aria-labelledby="agent-tab-claude" tabindex="0">
-                            <h3 class="tab-panel-title">Claude Code</h3>
-                            <p>D'Anthropic. Il faut un abonnement Claude Pro, Max, Team ou Enterprise, ou un compte Console : l'offre gratuite ne donne pas accès à Claude Code.</p>
-                            <p class="tab-label">Linux et macOS</p>
-                            <pre><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
-                            <p class="tab-label">Windows (PowerShell)</p>
-                            <pre><code>irm https://claude.ai/install.ps1 | iex</code></pre>
-                            <p class="tab-label">Connexion</p>
-                            <p>Lancez <code>claude</code> dans un terminal et suivez la page qui s'ouvre dans le navigateur. <a href="https://code.claude.com/docs/en/setup">Documentation</a></p>
-                            <p class="tab-label">Si HodeIA ne trouve pas l'agent</p>
-                            <p>Ajoutez son dossier au PATH. Sous Windows (PowerShell), puis rouvrez <strong>Gérer les backends</strong> :</p>
-                            <pre><code>[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:USERPROFILE\.local\bin", "User")</code></pre>
-                            <p>Sous Linux, puis fermez la session et reconnectez-vous :</p>
-                            <pre><code>echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.profile</code></pre>
-                        </div>
-                        <div class="tab-panel card" role="tabpanel" id="agent-codex" aria-labelledby="agent-tab-codex" tabindex="0">
-                            <h3 class="tab-panel-title">Codex</h3>
-                            <p>D'OpenAI. Il faut un compte ChatGPT (Plus, Pro, Business, Edu ou Enterprise) ou une clé API OpenAI.</p>
-                            <p class="tab-label">Linux et macOS</p>
-                            <pre><code>curl -fsSL https://chatgpt.com/codex/install.sh | sh</code></pre>
-                            <p class="tab-label">Windows (PowerShell)</p>
-                            <pre><code>powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"</code></pre>
-                            <p class="tab-label">Connexion</p>
-                            <p><code>codex login</code>. <a href="https://developers.openai.com/codex/cli">Documentation</a></p>
-                            <p>Dans HodeIA, Codex peut lire des fichiers de votre ordinateur, sans jamais pouvoir les modifier.</p>
-                            <p class="tab-label">Si HodeIA ne trouve pas l'agent</p>
-                            <p>Ajoutez son dossier au PATH. Sous Windows (PowerShell), puis rouvrez <strong>Gérer les backends</strong> :</p>
-                            <pre><code>[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin", "User")</code></pre>
-                            <p>Sous Linux, puis fermez la session et reconnectez-vous :</p>
-                            <pre><code>echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.profile</code></pre>
-                        </div>
-                        <div class="tab-panel card" role="tabpanel" id="agent-antigravity" aria-labelledby="agent-tab-antigravity" tabindex="0">
-                            <h3 class="tab-panel-title">Antigravity</h3>
-                            <p>De Google. Il faut un compte Google personnel (Free, Pro ou Ultra), un projet Google Cloud ou une clé API Gemini ; les comptes Google Workspace n'y donnent pas accès.</p>
-                            <p class="tab-label">Linux et macOS</p>
-                            <pre><code>curl -fsSL https://antigravity.google/cli/install.sh | bash</code></pre>
-                            <p class="tab-label">Windows (PowerShell)</p>
-                            <pre><code>irm https://antigravity.google/cli/install.ps1 | iex</code></pre>
-                            <p class="tab-label">Connexion</p>
-                            <p>Lancez <code>agy</code> et choisissez « Google OAuth », ou lancez <code>agy acp --login</code>. <a href="https://antigravity.google/docs/getting-started">Documentation</a></p>
-                            <p class="tab-label">Si HodeIA ne trouve pas l'agent</p>
-                            <p>Ajoutez son dossier au PATH. Sous Windows (PowerShell), puis rouvrez <strong>Gérer les backends</strong> :</p>
-                            <pre><code>[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\agy\bin", "User")</code></pre>
-                            <p>Sous Linux, puis fermez la session et reconnectez-vous :</p>
-                            <pre><code>echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.profile</code></pre>
-                        </div>
-                        <div class="tab-panel card" role="tabpanel" id="agent-qwen" aria-labelledby="agent-tab-qwen" tabindex="0">
-                            <h3 class="tab-panel-title">Qwen Code</h3>
-                            <p>De l'équipe Qwen d'Alibaba. Il fonctionne avec un abonnement Qwen, la clé API d'un autre fournisseur ou un modèle local (Ollama, vLLM) : avec un modèle local, rien ne quitte votre machine.</p>
-                            <p class="tab-label">Linux et macOS</p>
-                            <pre><code>curl -fsSL https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/installation/install-qwen-standalone.sh | bash</code></pre>
-                            <p class="tab-label">Windows (PowerShell)</p>
-                            <pre><code>irm https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/installation/install-qwen-standalone.ps1 | iex</code></pre>
-                            <p class="tab-label">Connexion</p>
-                            <p>Lancez <code>qwen</code>, puis <code>/auth</code>. <a href="https://github.com/QwenLM/qwen-code">Documentation</a></p>
-                            <p class="tab-label">Si HodeIA ne trouve pas l'agent</p>
-                            <p>Ajoutez son dossier au PATH. Sous Windows (PowerShell), puis rouvrez <strong>Gérer les backends</strong> :</p>
-                            <pre><code>[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\qwen-code\bin", "User")</code></pre>
-                            <p>Sous Linux, puis fermez la session et reconnectez-vous :</p>
-                            <pre><code>echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.profile</code></pre>
-                        </div>
-                        <div class="tab-panel card" role="tabpanel" id="agent-hermes" aria-labelledby="agent-tab-hermes" tabindex="0">
-                            <h3 class="tab-panel-title">Hermes Agent</h3>
-                            <p>De Nous Research. Il fonctionne avec Nous Portal, OpenRouter, OpenAI ou votre propre serveur de modèles, local compris.</p>
-                            <p class="tab-label">Linux et macOS</p>
-                            <pre><code>curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash</code></pre>
-                            <p class="tab-label">Windows (PowerShell)</p>
-                            <pre><code>iex (irm https://hermes-agent.nousresearch.com/install.ps1)</code></pre>
-                            <p class="tab-label">Connexion</p>
-                            <p><code>hermes setup</code> choisit le fournisseur et le modèle. <a href="https://github.com/NousResearch/hermes-agent">Documentation</a></p>
-                            <p>HodeIA crée un profil Hermes <code>hodeia</code> limité au web ; votre configuration Hermes habituelle n'est pas modifiée.</p>
-                            <p class="tab-label">Si HodeIA ne trouve pas l'agent</p>
-                            <p>Ajoutez son dossier au PATH. Sous Windows (PowerShell), puis rouvrez <strong>Gérer les backends</strong> :</p>
-                            <pre><code>[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\hermes\bin", "User")</code></pre>
-                            <p>Sous Linux, puis fermez la session et reconnectez-vous :</p>
-                            <pre><code>echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.profile</code></pre>
-                        </div>
+                    <p>
+                        Compatible avec Claude Code, Codex, Antigravity, Qwen Code et Hermes Agent, dans leur <strong>version en ligne de commande (CLI)</strong> : leurs applications de
+                        bureau ne suffisent pas. L'agent ne peut que chercher dans votre bibliothèque et sur le web, et y enregistrer des résumés et des notes : ni commandes, ni
+                        modification de vos fichiers.
+                    </p>
+                    <div class="cta">
+                        <a class="btn" href="agents">Installer et utiliser un agent →</a>
                     </div>
-                    <p class="note tabs-note">
-                        Ces installateurs ne demandent pas Node.js : les agents qui en ont besoin apportent le leur. Sous Windows, si PowerShell refuse d'exécuter le script, lancez la
-                        commande ainsi : <code>powershell -ExecutionPolicy ByPass -c "…"</code>.
-                    </p>
-                    <ol class="steps four">
-                        <li class="card">
-                            <h3>Installer et connecter l'agent</h3>
-                            <p>
-                                Installez la <strong>version en ligne de commande</strong> de l'agent de votre choix (onglets ci-dessus), même si vous utilisez déjà son application
-                                (Claude Desktop, application Codex, IDE Antigravity...) : HodeIA lance la commande de l'agent (<code>claude</code>, <code>codex</code>, <code>agy</code>,
-                                <code>qwen</code>, <code>hermes</code>), que les applications n'installent généralement pas. Lancez-la une fois dans un terminal pour vous connecter et vérifiez
-                                qu'elle répond avant de revenir à HodeIA : HodeIA utilise exactement cette installation, avec son abonnement et ses modèles.
-                            </p>
-                        </li>
-                        <li class="card">
-                            <h3>Ajouter le backend</h3>
-                            <p>
-                                Ouvrez <strong>Modèles → Gérer les backends...</strong>, choisissez l'API <em>Agent</em>, puis votre agent dans la liste <strong>Agent</strong>
-                                (s'il n'est pas trouvé, HodeIA indique comment l'installer). Donnez un nom au backend et laissez la <strong>Commande</strong> vide, sauf si l'agent est
-                                installé hors du PATH. <strong>Vérifier la connexion</strong> démarre l'agent et liste ses modèles ; terminez avec <strong>Ajouter un backend</strong>.
-                            </p>
-                        </li>
-                        <li class="card">
-                            <h3>Le sélectionner</h3>
-                            <p>
-                                Choisissez ce backend dans <strong>Modèles → Backend</strong>, puis un modèle dans la liste <strong>Modèle actif</strong> (<em>default</em> laisse l'agent
-                                choisir).
-                            </p>
-                        </li>
-                        <li class="card">
-                            <h3>Converser</h3>
-                            <p>
-                                Ouvrez <strong>Interroger votre bibliothèque</strong> et activez <strong>Mode agentique</strong>. Cliquez sur <strong>Nouvelle conversation</strong>, posez votre
-                                question et <strong>Envoyer</strong>. Vous voyez la réponse s'écrire et les outils que l'agent appelle ; <strong>Arrêter</strong> interrompt la réponse. Les
-                                conversations sont conservées dans le projet et reprennent là où vous les avez laissées.
-                            </p>
-                        </li>
-                    </ol>
-                    <p class="note">
-                        L'agent travaille sur votre bibliothèque à travers les outils de HodeIA (recherche, liste des articles, résumés, pages et leurs images, citations,
-                        enregistrement d'un résumé, vos autres projets quand vous le demandez) et peut chercher sur le web, par exemple pour trouver des articles absents de votre bibliothèque. HodeIA lui interdit tout le reste (commandes,
-                        modification ou suppression de fichiers), même si les réglages de l'agent l'autorisent ailleurs ; pour Hermes Agent, HodeIA crée à cet effet un profil
-                        <code>hodeia</code> limité au web. En revanche, vos questions, ses recherches web et les passages qu'il lit sont envoyés au fournisseur de l'agent
-                        (Anthropic, OpenAI, Google...), selon les conditions de votre compte. Pour tout garder sur votre machine, configurez un agent comme Qwen Code ou Hermes Agent
-                        avec un modèle local.
-                    </p>
-                    <p class="note">
-                        <strong>Mémoire du projet.</strong> Chaque projet garde des notes pour les agents : son sujet, son public, vos décisions et vos préférences. Quand vous
-                        dites quelque chose de durable, l'agent propose une note et HodeIA vous demande de l'enregistrer (vous pouvez la reformuler). Quand vous lui demandez
-                        explicitement de retenir quelque chose, l'agent l'enregistre aussitôt et HodeIA vous la montre, pour la garder ou la retirer. Chaque nouvelle conversation
-                        commence avec ces notes. <strong>Projet → Mémoire du projet...</strong> permet de les voir et de les modifier ; c'est un fichier Markdown,
-                        <code>memory.md</code>, dans le dossier du projet.
-                    </p>
                 </div>
             </section>
 
@@ -695,6 +470,9 @@
                         Les PDF que Zotero n'a pas encore téléchargés sur cet ordinateur sont signalés : téléchargez-les dans Zotero, ils seront alors proposés. Une option nomme les
                         articles avec le titre, les auteurs, l'année et la revue de Zotero plutôt qu'avec ceux du résumé.
                     </p>
+                    <div class="cta">
+                        <a class="btn" href="zotero">Tout savoir sur HodeIA et Zotero →</a>
+                    </div>
                 </div>
             </section>
 
@@ -769,7 +547,7 @@ makepkg -si</code></pre>
                     <details>
                         <summary>Quel modèle choisir ?</summary>
                         <p>
-                            Le plus gros que votre VRAM (ou votre RAM) peut contenir — voir le tableau des <a href="#models">Modèles</a>. Commencez avec un modèle 2B et montez en gamme selon
+                            Le plus gros que votre VRAM (ou votre RAM) peut contenir — voir les <a href="models">modèles recommandés</a>. Commencez avec un modèle 2B et montez en gamme selon
                             votre matériel. Le Q4 offre le meilleur compromis taille/qualité ; les Q5 à Q8 sont plus précis si vous avez de la mémoire en réserve.
                         </p>
                     </details>
@@ -792,32 +570,12 @@ makepkg -si</code></pre>
                         </p>
                     </details>
                     <details>
-                        <summary>HodeIA remplace-t-il Elicit ou Consensus ?</summary>
-                        <p>Pas pour chercher de nouveaux articles : Elicit et Consensus interrogent d'immenses bases d'articles. HodeIA répond à partir de votre bibliothèque. C'est là qu'il les remplace : gratuitement, sans limite sur le nombre d'articles, et sans que vos articles quittent votre ordinateur avec un modèle local. Pour trouver des articles que vous n'avez pas, le mode agentique peut chercher sur le web.</p>
+                        <summary>Quelle différence avec Elicit, ChatPDF, NotebookLM ou les plugins IA de Zotero ?</summary>
+                        <p>HodeIA travaille sur votre propre bibliothèque, sans abonnement ni limite d'articles, avec un modèle local ou celui que vous avez déjà. Il remplace les outils pour discuter avec un PDF et les plugins IA de Zotero, et complète Elicit ou Consensus, qui cherchent dans d'immenses bases d'articles. Voir la <a href="alternatives">comparaison outil par outil</a>.</p>
                     </details>
                     <details>
                         <summary>HodeIA remplace-t-il Zotero ?</summary>
                         <p>Non, il le complète. Zotero gère vos références, vos annotations et vos citations dans Word ou LibreOffice. HodeIA lit vos articles : il les résume et répond à vos questions avec les citations. Il suit vos collections Zotero et propose leurs nouveaux PDF, sans jamais rien écrire dans Zotero.</p>
-                    </details>
-                    <details>
-                        <summary>Quelle différence avec un plugin IA pour Zotero (Beaver, llm-for-zotero, Zocrates…) ?</summary>
-                        <p>Ces plugins ajoutent une discussion avec l'IA dans Zotero. HodeIA est une application à part, pensée pour la performance : écrite en C++, avec llama.cpp intégré, elle fait tourner les modèles locaux sans serveur. Sa recherche sémantique retrouve les bons passages même quand votre question ne reprend pas les mots de l'article, et seuls ces passages sont envoyés au modèle. HodeIA rédige aussi un résumé structuré de chaque article, et récupère ses références et les travaux qui le citent.</p>
-                    </details>
-                    <details>
-                        <summary>Quelle différence avec ChatPDF, SciSpace, Anara ou Scholarcy ?</summary>
-                        <p>Ce sont des services en ligne : vos PDF sont envoyés sur leurs serveurs, et l'usage gratuit est limité. HodeIA fonctionne sur votre ordinateur, sans compte ni abonnement, sans limite sur le nombre d'articles. Vous posez vos questions sur toute votre bibliothèque, pas seulement sur un PDF à la fois.</p>
-                    </details>
-                    <details>
-                        <summary>Et NotebookLM ?</summary>
-                        <p>NotebookLM est un service de Google, en ligne, avec un nombre limité de sources par carnet. HodeIA est fait pour les articles scientifiques : un résumé structuré par article, des réponses de style académique avec citations, les références et les travaux citants grâce à OpenAlex. Et avec un modèle local, rien ne quitte votre ordinateur.</p>
-                    </details>
-                    <details>
-                        <summary>Pourquoi pas AnythingLLM, GPT4All ou une autre application de RAG locale ?</summary>
-                        <p>Elles servent à interroger toutes sortes de documents. HodeIA est fait pour les articles : OCR des PDF numérisés, repérage des formules illisibles avec l'image de la page montrée au modèle, résumés structurés, citations avec les pages, références d'OpenAlex, suivi de Zotero, et des outils MCP pour les agents.</p>
-                    </details>
-                    <details>
-                        <summary>Et Connected Papers, ResearchRabbit ou Litmaps ?</summary>
-                        <p>Ils dessinent des graphes de citations pour découvrir des articles. HodeIA liste les références de chaque article et les travaux qui le citent, sans graphe. Les deux se complètent : trouvez des articles avec eux, lisez-les et interrogez-les avec HodeIA.</p>
                     </details>
                     <details>
                         <summary>HodeIA peut-il servir à autre chose qu'aux articles, par exemple préparer un cours ?</summary>

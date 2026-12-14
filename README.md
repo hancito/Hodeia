@@ -16,7 +16,7 @@ A **free, open-source and local alternative** to ChatPDF, SciSpace, NotebookLM o
 
 ## Features
 
-- **Local AI first**: HodeIA is built around a local-AI-first strategy, a performance-focused stack (C++, llama.cpp, Qt, SQLite) keeps it fast and lightweight. If you prefer, you can also point it at a model server (Ollama, LM Studio, or any OpenAI-compatible API) for faster inference.
+- **Local AI first**: HodeIA is built around a local-AI-first strategy, a performance-focused stack (C++, llama.cpp, Qt, SQLite) keeps it fast and lightweight. If you prefer, you can also point it at a model server (Ollama, LM Studio, or any OpenAI- or Anthropic-compatible API) for faster inference.
 - **Import PDF papers**: Add individual files or whole folders. HodeIA extracts the text automatically, and falls back to OCR for scanned documents and for unreadable text layers. Formulas the OCR cannot read are marked `[formula]`, and the models are shown the page image instead.
 - **Zotero**: Follow Zotero collections in a project; HodeIA proposes their new PDFs and imports the ones you pick. It only reads Zotero, never writes to it.
 - **Summarize your papers**: Get a structured summary per paper — title, authors, journal, year, topics, research objective, methodology, key findings, limitations, and a citable abstract.
@@ -68,8 +68,7 @@ HodeIA can run models **locally** or against a **remote** endpoint — and you c
 | Backend               | Description                                                     |
 | --------------------- | --------------------------------------------------------------- |
 | **Local (llama.cpp)** | Run GGUF models directly on your GPU (CUDA / Vulkan) or CPU     |
-| **Remote API**        | Connect to Ollama, LM Studio, or any OpenAI-compatible endpoint |
-| **Anthropic API**     | Claude models with your Anthropic API key                       |
+| **Remote API**        | Connect to Ollama, LM Studio, or any OpenAI- or Anthropic-compatible endpoint, with your API key if needed |
 | **Agent**             | A coding agent installed on your computer, with your own login (see [Agent mode](#agent-mode)) |
 
 Everything is managed in the **Models** menu: add a GGUF model you downloaded with **Models → Add Local Model...**, or add a remote endpoint or an agent in **Models → Manage Backends...** (name, API, URL or agent, optional API key, then **Check Connection**), then select it in **Models → Backend**. The model in use is picked in the **Active Model** list of the toolbar.
