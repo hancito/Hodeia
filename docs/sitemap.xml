@@ -51,4 +51,14 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://hancito.github.io/Hodeia/models"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://hancito.github.io/Hodeia/fr/models"/>
   </url>
+  <url>
+    <loc>https://hancito.github.io/Hodeia/mcp</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hancito.github.io/Hodeia/mcp"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hancito.github.io/Hodeia/fr/mcp"/>
+  </url>
+  <url>
+    <loc>https://hancito.github.io/Hodeia/fr/mcp</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hancito.github.io/Hodeia/mcp"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://hancito.github.io/Hodeia/fr/mcp"/>
+  </url>
 </urlset>

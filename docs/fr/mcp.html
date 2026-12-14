@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script>
+            try {
+                var t = localStorage.getItem("hodeia-theme");
+                if (t) document.documentElement.setAttribute("data-theme", t);
+            } catch (e) {}
+        </script>
+        <title>Serveur MCP pour vos articles scientifiques : Claude, Codex, Cursor — HodeIA</title>
+        <meta
+            name="description"
+            content="HodeIA est un serveur MCP pour votre bibliothèque d'articles scientifiques : recherche sémantique, pages, images, résumés et citations dans Claude Code, Claude Desktop, Codex, Cursor ou tout client MCP. Libre, gratuit et local."
+        />
+        <link rel="canonical" href="https://hancito.github.io/Hodeia/fr/mcp" />
+        <link rel="alternate" hreflang="en" href="https://hancito.github.io/Hodeia/mcp" />
+        <link rel="alternate" hreflang="fr" href="https://hancito.github.io/Hodeia/fr/mcp" />
+        <link rel="alternate" hreflang="x-default" href="https://hancito.github.io/Hodeia/mcp" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="HodeIA" />
+        <meta property="og:url" content="https://hancito.github.io/Hodeia/fr/mcp" />
+        <meta property="og:title" content="HodeIA, un serveur MCP pour vos articles scientifiques" />
+        <meta property="og:description" content="Votre bibliothèque d'articles dans Claude Code, Claude Desktop, Codex ou Cursor : recherche, pages, résumés et citations." />
+        <meta property="og:image" content="https://hancito.github.io/Hodeia/assets/og-image.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="Logo et slogan de HodeIA" />
+        <meta property="og:locale" content="fr_FR" />
+        <meta property="og:locale:alternate" content="en_US" />
+        <meta name="twitter:card" content="summary_large_image" />
+
+        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#1e1e2e" media="(prefers-color-scheme: dark)" />
+        <link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png" />
+        <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+        <link rel="stylesheet" href="../style.css" />
+    </head>
+    <body>
+        <a class="skip" href="#what">Aller au contenu</a>
+        <header class="nav">
+            <div class="container nav-inner">
+                <a class="brand" href="./">
+                    <img src="../assets/favicon-64.png" alt="" width="32" height="32" />
+                    <span>HodeIA</span>
+                </a>
+                <nav>
+                    <a href="./#features">Fonctionnalités</a>
+                    <a href="alternatives">Alternatives</a>
+                    <a href="./#getting-started">Bien commencer</a>
+                    <a href="./#models">Modèles</a>
+                    <a href="./#agent-mode">Mode agentique</a>
+                    <a href="./#zotero">Zotero</a>
+                    <a href="./#download">Téléchargement</a>
+                    <a href="./#faq">FAQ</a>
+                    <a href="https://github.com/hancito/Hodeia" class="gh">GitHub</a>
+                    <a href="../mcp" class="lang" hreflang="en" lang="en" title="English version">EN</a>
+                    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Basculer entre thème clair et sombre" title="Basculer entre thème clair et sombre">
+                        <span class="sun" aria-hidden="true">☀</span><span class="moon" aria-hidden="true">☾</span>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <main id="top">
+            <!-- En-tête -->
+            <section class="hero">
+                <div class="container">
+                    <h1>Vos articles scientifiques <span class="accent">dans Claude, Codex et tout client MCP</span></h1>
+                    <p class="lead">
+                        HodeIA est aussi un serveur MCP. Branchez-le sur Claude Code, Claude Desktop, Codex, Cursor ou tout autre client MCP : votre assistant habituel cherche dans votre
+                        bibliothèque, lit les pages, leurs images et les résumés, et cite vos articles. Une seule commande, sans compte ni clé.
+                    </p>
+                    <div class="cta">
+                        <a class="btn primary" href="#connect">Brancher HodeIA</a>
+                        <a class="btn" href="./">Découvrir HodeIA</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ce que le client peut faire -->
+            <section id="what" class="section alt">
+                <div class="container">
+                    <h2>Ce que votre assistant peut faire</h2>
+                    <div class="grid">
+                        <article class="card">
+                            <h3>Chercher par le sens</h3>
+                            <p>La recherche sémantique de HodeIA retrouve les passages utiles dans toute la bibliothèque, même quand la question ne reprend pas les mots de l'article.</p>
+                        </article>
+                        <article class="card">
+                            <h3>Lire les pages et leurs images</h3>
+                            <p>Le texte d'une page, avec un avertissement quand il peut être mal lu (OCR, formules), et l'image de la page pour les figures, tableaux et formules.</p>
+                        </article>
+                        <article class="card">
+                            <h3>Résumés et citations</h3>
+                            <p>La liste des articles, leurs résumés structurés, leurs références et les travaux qui les citent, pour des réponses sourcées.</p>
+                        </article>
+                        <article class="card">
+                            <h3>Mémoire du projet</h3>
+                            <p>Il lit les notes du projet (sujet, décisions, préférences) et peut en proposer de nouvelles, que vous validez dans HodeIA.</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Brancher -->
+            <section id="connect" class="section">
+                <div class="container">
+                    <h2>Brancher HodeIA</h2>
+                    <p class="section-lead">
+                        Installez HodeIA, puis enregistrez la commande <code>hodeia --mcp</code> dans votre client. Sous Windows, la commande est le chemin de <code>Hodeia.exe</code> ;
+                        pour une installation pour tous les utilisateurs, remplacez le dossier par <code>C:\Program Files\Hodeia</code>.
+                    </p>
+                    <div class="tabs" data-tabs>
+                        <div class="tab-list" role="tablist" aria-label="Clients MCP">
+                            <button type="button" role="tab" id="mcp-tab-claude" aria-controls="mcp-claude" aria-selected="true">Claude Code</button>
+                            <button type="button" role="tab" id="mcp-tab-codex" aria-controls="mcp-codex" aria-selected="false" tabindex="-1">Codex</button>
+                            <button type="button" role="tab" id="mcp-tab-desktop" aria-controls="mcp-desktop" aria-selected="false" tabindex="-1">Claude Desktop, Cursor…</button>
+                        </div>
+                        <div class="tab-panel card" role="tabpanel" id="mcp-claude" aria-labelledby="mcp-tab-claude" tabindex="0">
+                            <h3 class="tab-panel-title">Claude Code</h3>
+                            <p class="tab-label">Linux</p>
+                            <pre><code>claude mcp add -s user hodeia -- hodeia --mcp</code></pre>
+                            <p class="tab-label">Windows (PowerShell)</p>
+                            <pre><code>claude mcp add -s user hodeia -- "$env:LOCALAPPDATA\Programs\Hodeia\Hodeia.exe" --mcp</code></pre>
+                            <p><code>-s user</code> rend HodeIA disponible dans tous vos dossiers. Vérifiez avec <code>claude mcp get hodeia</code>.</p>
+                        </div>
+                        <div class="tab-panel card" role="tabpanel" id="mcp-codex" aria-labelledby="mcp-tab-codex" tabindex="0">
+                            <h3 class="tab-panel-title">Codex</h3>
+                            <p class="tab-label">Linux</p>
+                            <pre><code>codex mcp add hodeia -- hodeia --mcp</code></pre>
+                            <p class="tab-label">Windows (PowerShell)</p>
+                            <pre><code>codex mcp add hodeia -- "$env:LOCALAPPDATA\Programs\Hodeia\Hodeia.exe" --mcp</code></pre>
+                        </div>
+                        <div class="tab-panel card" role="tabpanel" id="mcp-desktop" aria-labelledby="mcp-tab-desktop" tabindex="0">
+                            <h3 class="tab-panel-title">Claude Desktop, Cursor…</h3>
+                            <p>Ajoutez HodeIA à la configuration MCP du client (<code>claude_desktop_config.json</code> pour Claude Desktop, <code>mcp.json</code> pour Cursor ou VS Code) :</p>
+                            <p class="tab-label">Linux</p>
+                            <pre><code>{
+  "mcpServers": {
+    "hodeia": { "command": "hodeia", "args": ["--mcp"] }
+  }
+}</code></pre>
+                            <p class="tab-label">Windows</p>
+                            <pre><code>{
+  "mcpServers": {
+    "hodeia": {
+      "command": "C:\\Users\\VOUS\\AppData\\Local\\Programs\\Hodeia\\Hodeia.exe",
+      "args": ["--mcp"]
+    }
+  }
+}</code></pre>
+                            <p>Remplacez <code>VOUS</code> par votre nom d'utilisateur Windows, puis redémarrez le client.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Outils -->
+            <section id="tools" class="section alt">
+                <div class="container">
+                    <h2>Les outils</h2>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Outil</th>
+                                    <th>Ce qu'il fait</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><code>search_library</code></td><td>Recherche sémantique dans la bibliothèque</td></tr>
+                                <tr><td><code>list_papers</code></td><td>La liste des articles du projet</td></tr>
+                                <tr><td><code>get_summary</code></td><td>Le résumé structuré d'un article</td></tr>
+                                <tr><td><code>get_citations</code></td><td>Les références d'un article et les travaux qui le citent</td></tr>
+                                <tr><td><code>get_page</code></td><td>Le texte d'une page, et quand il peut être mal lu (OCR, formules)</td></tr>
+                                <tr><td><code>get_page_image</code></td><td>L'image d'une page</td></tr>
+                                <tr><td><code>list_projects</code></td><td>Vos projets, leur nombre d'articles et le projet ouvert dans HodeIA</td></tr>
+                                <tr><td><code>get_memory</code></td><td>Les notes du projet</td></tr>
+                                <tr><td><code>save_summary</code></td><td>Enregistrer un résumé (un résumé existant n'est remplacé que sur demande explicite)</td></tr>
+                                <tr><td><code>remember</code></td><td>Proposer une note pour la mémoire du projet, que vous validez dans HodeIA</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bon à savoir -->
+            <section id="details" class="section">
+                <div class="container narrow">
+                    <h2>Bon à savoir</h2>
+                    <ul>
+                        <li><strong>Quel projet :</strong> les outils travaillent sur le projet ouvert dans HodeIA ; demandez à votre assistant un autre projet par son nom, il le précisera dans sa réponse.</li>
+                        <li><strong>Vos données :</strong> les passages, résumés et images que lit votre assistant partent chez le fournisseur de son modèle, comme tout ce que vous lui donnez. Avec un client relié à un modèle local, rien ne sort.</li>
+                        <li>
+                            <strong>Pas le même verrou qu'en mode agentique :</strong> dans HodeIA, le mode agentique interdit à l'agent tout ce qui n'est pas la bibliothèque et le web.
+                            Branché sur votre client, HodeIA ajoute ses outils à ceux du client, qui garde ses propres règles et permissions.
+                        </li>
+                        <li><strong>Vos articles ne changent pas :</strong> aucun outil ne supprime ni ne modifie un article ; un résumé existant n'est remplacé que si l'assistant le demande explicitement.</li>
+                    </ul>
+                    <div class="cta">
+                        <a class="btn primary" href="./#download">Télécharger HodeIA</a>
+                        <a class="btn" href="agents">Le mode agentique</a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <div class="container">
+                <p>
+                    HodeIA est un logiciel libre distribué sous licence
+                    <a href="https://github.com/hancito/Hodeia/blob/master/LICENSE">GNU AGPL-3.0</a>. Mentions des composants tiers :
+                    <a href="https://github.com/hancito/Hodeia/blob/master/NOTICE">NOTICE</a>. Icônes : <a href="https://fontawesome.com">Font Awesome</a> (CC BY 4.0).
+                </p>
+                <p>
+                    <a href="https://github.com/hancito/Hodeia">GitHub</a> · <a href="https://github.com/hancito/Hodeia/blob/master/docs/TECHNICAL.md">Documentation technique</a> ·
+                    <a href="https://github.com/hancito/Hodeia/issues">Signaler un problème</a>
+                </p>
+            </div>
+        </footer>
+
+        <script src="../site.js" defer></script>
+    </body>
+</html>
