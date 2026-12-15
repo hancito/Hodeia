@@ -9,6 +9,7 @@ A **free, open-source and local alternative** to ChatPDF, SciSpace, NotebookLM o
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](https://opensource.org/licenses/AGPL-3.0)
 [![C++23](https://img.shields.io/badge/C++-23-blue.svg)]
 [![Platform: Linux · Windows](https://img.shields.io/badge/Platform-Linux%20%C2%B7%20Windows-green.svg)]
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/hancito/hodeia)
 
 > _"HodeIA" — from the Ancient Greek ὁδός (hodós), meaning "path." A fitting name for a tool that guides you through your library and answers your questions._
 
